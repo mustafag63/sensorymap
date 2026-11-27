@@ -15,51 +15,53 @@ function sirala(alanlar, girisSayisi = 3) {
   return girisleriSirala(girisler, dizin)
 }
 
-describe('önerilen giriş sırası', () => {
-  it('doğrulanmış basamaksız → uygun rampalı → diğerleri', () => {
+describe('önerilen giriş sırası (2026-11-27: rampa yalnızca var / yok)', () => {
+  it('doğrulanmış basamaksız → doğrulanmış rampalı → diğerleri', () => {
     const s = sirala([
-      [1, 'rampa_var', 'var', D], [1, 'rampa_durumu', 'uygun', D],
+      [1, 'rampa_var', 'var', D],
       [3, 'basamaksiz', 'var', D],
     ])
     expect(s.map((x) => x.giris.id)).toEqual([3, 1, 2])
     expect(s.map((x) => x.onerilen)).toEqual([true, false, false])
   })
 
-  it('teyitsiz basamaksız ya da önü kapalı rampa öne geçmez; grup içinde sıra korunur', () => {
+  it('teyitsiz basamaksız ya da teyitsiz rampa öne geçmez; grup içinde sıra korunur', () => {
     const s = sirala([
       [1, 'basamaksiz', 'var', T],
-      [2, 'rampa_var', 'var', D], [2, 'rampa_durumu', 'onu_kapali', D],
+      [2, 'rampa_var', 'var', T],
     ])
     expect(s.map((x) => x.giris.id)).toEqual([1, 2, 3])
     expect(s.map((x) => x.sira)).toEqual([2, 2, 2])
   })
 
-  it('doğrulanmış basamaksız ya da uygun rampalı giriş yoksa hiçbir giriş önerilmez', () => {
+  it('doğrulanmış basamaksız ya da doğrulanmış rampalı giriş yoksa hiçbir giriş önerilmez', () => {
     const s = sirala([
       [1, 'basamaksiz', 'var', T],
-      [2, 'rampa_var', 'var', D], [2, 'rampa_durumu', 'onu_kapali', D],
+      [2, 'rampa_var', 'yok', D],
       [3, 'kapi_tipi', 'otomatik', D],
     ])
     expect(s.some((x) => x.onerilen)).toBe(false)
   })
 
-  it('yalnızca uygun rampalı giriş varsa o önerilir', () => {
-    const s = sirala([[2, 'rampa_var', 'var', D], [2, 'rampa_durumu', 'uygun', D]])
+  it('yalnızca rampalı giriş varsa o önerilir', () => {
+    const s = sirala([[2, 'rampa_var', 'var', D]])
     expect(s.map((x) => [x.giris.id, x.onerilen])).toEqual([[2, true], [1, false], [3, false]])
+  })
+
+  it('rampa genişliği ve eğimi sırayı etkilemez (dar rampa da rampalı sayılır)', () => {
+    const s = sirala([[2, 'rampa_var', 'var', D], [2, 'rampa_genislik_cm', '80', D], [2, 'rampa_egim_yuzde', '12', D]])
+    expect(s[0]).toMatchObject({ giris: { id: 2 }, sira: 1, onerilen: true })
   })
 
   it('hiç veri olmayan binada önerilen giriş yok', () => {
     expect(sirala([]).some((x) => x.onerilen)).toBe(false)
   })
 
-  it('rampa uygun ama rampanın varlığı teyitsizse uygun rampalı sayılmaz', () => {
-    const s = sirala([[2, 'rampa_var', 'var', T], [2, 'rampa_durumu', 'uygun', D]])
-    expect(s.find((x) => x.giris.id === 2).sira).toBe(2)
-  })
-
-  it('örnek veride Ana Bina için Kuzey kapısı önerilir', () => {
+  it('örnek veride Ana Bina için Kuzey kapısı önerilir, Güney kapısı (rampalı) ikinci sırada', () => {
     const dizin = dizinOlustur(ornekVeri)
-    expect(girisleriSirala(dizin.girisleri(1), dizin)[0]).toMatchObject({ giris: { id: 1 }, onerilen: true })
+    const s = girisleriSirala(dizin.girisleri(1), dizin)
+    expect(s[0]).toMatchObject({ giris: { id: 1 }, onerilen: true })
+    expect(s[1]).toMatchObject({ giris: { id: 2 }, sira: 1, onerilen: false })
   })
 
   it('örnek veride Kafe Binası için önerilen giriş yok (bilgiler teyitsiz)', () => {

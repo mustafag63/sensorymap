@@ -43,14 +43,14 @@ describe('örnek kaynak: bildirim ve teyit kuralları', () => {
   })
 
   it('doğrulanmış değerle çelişen bildirim değeri silmez, 2 teyitle yer değiştirir', async () => {
-    await kaynak.bildirimGonder({ nesne_turu: 'mekan', nesne_id: 1, alan_adi: 'gun_isigi', deger: 'yok' })
-    expect(await alan('mekan', 1, 'gun_isigi')).toMatchObject({ deger: 'var', durum: 'dogrulanmis' })
-    const b = await bekleyen('mekan', 1, 'gun_isigi')
+    await kaynak.bildirimGonder({ nesne_turu: 'mekan', nesne_id: 1, alan_adi: 'baskin_isik', deger: 'led' })
+    expect(await alan('mekan', 1, 'baskin_isik')).toMatchObject({ deger: 'dogal', durum: 'dogrulanmis' })
+    const b = await bekleyen('mekan', 1, 'baskin_isik')
     kullanici(4)
     await kaynak.teyitEt(b.id)
     kullanici(5)
     await kaynak.teyitEt(b.id)
-    expect(await alan('mekan', 1, 'gun_isigi')).toMatchObject({ deger: 'yok', durum: 'dogrulanmis' })
+    expect(await alan('mekan', 1, 'baskin_isik')).toMatchObject({ deger: 'led', durum: 'dogrulanmis' })
   })
 
   it('doğrulanmış değerle aynı bildirim hemen sonuçlanır', async () => {
@@ -75,6 +75,23 @@ describe('örnek kaynak: bildirim ve teyit kuralları', () => {
     expect(await alan('mekan', 5, 'gurultu_sakin')).toMatchObject({ durum: 'dogrulanmis', kaynak: 'ekip', olcum_cihazi: 'spl_metre' })
     await kaynak.alanKaydet({ nesne_turu: 'giris', nesne_id: 4, alan_adi: 'esik_cm', deger: '1.3', yerinde: false })
     expect(await alan('giris', 4, 'esik_cm')).toMatchObject({ deger: '1.3', durum: 'teyitsiz' })
+  })
+
+  it('kaldırılan alan ve değerler reddedilir (2026-11-27)', async () => {
+    await expect(kaynak.bildirimGonder({ nesne_turu: 'giris', nesne_id: 4, alan_adi: 'rampa_durumu', deger: 'uygun' })).rejects.toThrow()
+    await expect(kaynak.bildirimGonder({ nesne_turu: 'giris', nesne_id: 4, alan_adi: 'rampa_var', deger: 'gerek_yok' })).rejects.toThrow()
+    await expect(kaynak.bildirimGonder({ nesne_turu: 'mekan', nesne_id: 5, alan_adi: 'gun_isigi', deger: 'var' })).rejects.toThrow()
+  })
+
+  it('kullanıcı sayısal gürültü ölçümü bildiremez; ekip iPad + NIOSH ile girebilir', async () => {
+    await expect(kaynak.bildirimGonder({ nesne_turu: 'mekan', nesne_id: 5, alan_adi: 'gurultu_yogun_db', deger: '45' })).rejects.toThrow()
+    await kaynak.alanKaydet({ nesne_turu: 'mekan', nesne_id: 5, alan_adi: 'gurultu_yogun_db', deger: '46.5', yerinde: true, olcum_zamani: '2026-11-27T12:00:00.000Z', olcum_cihazi: 'ipad_niosh' })
+    expect(await alan('mekan', 5, 'gurultu_yogun_db')).toMatchObject({ deger: '46.5', durum: 'dogrulanmis', olcum_cihazi: 'ipad_niosh' })
+  })
+
+  it('açıkta floresan bildirimi kabul edilir', async () => {
+    await kaynak.bildirimGonder({ nesne_turu: 'mekan', nesne_id: 5, alan_adi: 'acik_floresan', deger: 'var' })
+    expect(await alan('mekan', 5, 'acik_floresan')).toMatchObject({ deger: 'var', durum: 'teyitsiz' })
   })
 
   it('bekleyen bildirimler anonim_id içermez', async () => {

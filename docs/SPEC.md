@@ -1,7 +1,7 @@
 # SensoryMap — Site Şartnamesi (v0.1, taslak)
 
 > Bu belge sitenin neyi, nasıl yapacağını tanımlar. Claude Code ve ekip bu belgeyi referans alır.
-> **Kriter listesi Nergis Zeynep'in kesin listesine göre güncellendi** (§2, §4). Eşikleri Sena Nur onaylayacak; değişirse önce bu belge güncellenir, sonra kod.
+> **Kriter listesi Nergis Zeynep'in kesin listesine ve 2026-11-27 ekip kararlarına göre güncellendi** (§2, §4; ayrıntı `docs/KARARLAR.md`). Eşikleri Sena Nur onaylayacak; değişirse önce bu belge güncellenir, sonra kod.
 > Etiket isimleri (Veri Bulunmuyor / Teyit Edilmemiş / Doğrulanmış) hocanın cevabına göre değişebilir; kodda tek bir sabitler dosyasından okunmalı.
 
 ---
@@ -39,12 +39,11 @@ Kaynak: Nergis Zeynep'in kesin kriter listesi; TS 9111 (bina erişilebilirliği)
 | `kapi_tipi` | Kapı tipi | otomatik / elle | Belirlenecek | Hayır (bilgi) |
 | `kapi_acilma` | Kapının açılması | kolay / agir | Belirlenecek | Hayır (bilgi) |
 | `acik_saatler` | Açık olduğu saatler | metin | Örn. "Hafta içi 08:00–22:00" | Hayır (bilgi) |
-| `rampa_var` | Rampa | var / yok / gerek_yok | Gerek yok: giriş zaten basamaksız | **Evet** (bkz. §4) |
-| `rampa_durumu` | Rampanın durumu | uygun / cok_dik / onu_kapali | Uygun: eğim sınırın altında, genişlik ≥ 100 cm ve önü açık | **Evet** (bkz. §4) |
+| `rampa_var` | Rampa | var / yok | Girişte rampa var mı | **Evet** (bkz. §4) |
 | `rampa_genislik_cm` | Rampa genişliği | sayı (cm) | ≥ 100 cm uygun (kampüs için) | Hayır (bilgi, < 100 ise uyarı) |
 | `rampa_egim_yuzde` | Rampa eğimi | sayı (%) | Yükseklik ≤ 15 cm için %8; daha yüksekte %7–%5 | Hayır (bilgi) |
 
-Rampa ayrıntıları (`rampa_durumu`, `rampa_genislik_cm`, `rampa_egim_yuzde`) yalnızca `rampa_var = var` iken anlamlıdır; kartta rampa yoksa gizlenir.
+Rampa ayrıntıları (`rampa_genislik_cm`, `rampa_egim_yuzde`) isteğe bağlı bilgidir, filtreye girmez; yalnızca `rampa_var = var` iken anlamlıdır, kartta rampa yoksa gizlenir. (2026-11-27: `rampa_durumu` kaldırıldı.)
 
 ### 2.2 Mekân kriterleri, fiziksel
 
@@ -53,7 +52,7 @@ Rampa ayrıntıları (`rampa_durumu`, `rampa_genislik_cm`, `rampa_egim_yuzde`) y
 | `kat` | Kat | sayı (0 = giriş katı) | Binanın ana giriş seviyesine göre (`mekanlar.kat` sütunu) | Hayır (hesapta kullanılır) |
 | `asansor_var` | Asansör | var / yok / gerek_yok | Gerek yok: mekân giriş katında | **Evet** (bkz. §4) |
 | `asansor_calisiyor` | Asansör çalışıyor mu | evet / hayir | Ziyaret sırasında gözlem | **Evet** (bkz. §4) |
-| `asansor_tekerlekli` | Asansör tekerlekli sandalyeye | uygun / uygun_degil | Uygun: kabin ≥ 110 × 140 cm, kapı ≥ 90 cm (TS EN 81-70) | **Evet** (bkz. §4) |
+| `asansor_tekerlekli` | Asansör tekerlekli sandalyeye | uygun / uygun_degil | Uygun: kabin ≥ 110 × 140 cm, kapı ≥ 90 cm (TS EN 81-70) | Hayır (bilgi; 2026-11-27'de filtreden çıktı) |
 | `asansor_kabin` | Asansör kabin ölçüsü | metin (ör. "110x140", cm) | Şerit metreyle | Hayır (bilgi) |
 | `asansor_kapi_cm` | Asansör kapı genişliği | sayı (cm) | ≥ 90 cm uygun | Hayır (bilgi, < 90 ise uyarı) |
 | `ic_kapi_cm` | Mekân kapısı net genişliği | sayı (cm) | ≥ 90 cm uygun | Hayır (bilgi, < 90 ise uyarı) |
@@ -65,19 +64,18 @@ Asansör ayrıntıları yalnızca `asansor_var = var` iken anlamlıdır; kartta 
 
 | Anahtar | Etiket | Seçenekler | Karar kuralı | Filtre mi? |
 | --- | --- | --- | --- | --- |
-| `gurultu_yogun` | Gürültü (yoğun saat) | sessiz / orta / gurultulu | Ses modülü veya SPL metre: Sessiz < 50 dB, Orta 50–70 dB, Gürültülü > 70 dB. **Sayı gösterilmez, sadece aralık** | **Evet** |
+| `gurultu_yogun` | Gürültü (yoğun saat) | sessiz / orta / gurultulu | L_Aeq 10 s, dB(A): Sessiz < 50, Orta 50–70 (iki uç dahil), Gürültülü > 70. **Sayı gösterilmez, sadece aralık** | **Evet** |
+| `gurultu_yogun_db` | Gürültü ölçümü (yoğun saat) | sayı (dB) | Yalnızca ekip girer; kartta sayı gösterilmez. ±3 dB kuralı için (bkz. §4) | **Evet** (Sessiz, Orta gürültü) |
 | `gurultu_sakin` | Gürültü (sakin saat) | sessiz / orta / gurultulu | Aynı aralıklar | Hayır (kartta gösterilir) |
 | `muzik` | Arka plan müziği | var / yok | Ziyaret sırasında gözlem | Hayır (bilgi) |
-| `gun_isigi` | Gün ışığı | var / yok | Belirlenecek | **Evet** ("Doğal ışık") |
-| `yapay_isik` | Yapay ışık türü | led / floresan / diger | Ağırlıklı kaynağa bakılır | Hayır (bilgi) |
+| `baskin_isik` | Baskın ışık | dogal (Ağırlıklı doğal) / led / floresan / los (Loş) | Ana oturma alanındaki baskın kaynak; gün ışığı ve lamba eşitse lamba türü | **Evet** ("Doğal ışık" = dogal) |
 | `acik_floresan` | Açıkta floresan tüp | var / yok | Belirlenecek | **Evet** ("Açıkta floresan yok") |
-| `dogal_aydinlik_alan` | Gün ışığı alan bölüm | var / yok | Belirlenecek (açık soru) | Hayır (bilgi) |
-| `oturma` | Oturma yoğunluğu | seyrek / orta / sik | Seyrek: masalar arası rahatça geçilebiliyor; Sık: geçmek için sandalye çektirmek gerekiyor | **Evet** ("Seyrek oturma") |
+| `oturma` | Oturma yoğunluğu | seyrek / orta / sik | Masalar arası tipik geçiş (TS 9111): Sık < 90 cm ya da sandalyeler birbirine değiyor; Orta ≥ 90 cm; Seyrek ≥ 150 cm | **Evet** ("Seyrek oturma") |
 | `mobilya_duzeni` | Mobilya düzeni | acik / sik_dizilmis | Belirlenecek | Hayır (bilgi) |
 | `sessiz_alan` | Ayrı sessiz köşe/oda | var / yok | Mekân içinde daha sakin, ayrılmış bir bölüm | Hayır (bilgi) |
 | `alternatif_oturma` | Alternatif oturma alanı | var / yok | Belirlenecek | Hayır (bilgi) |
 
-Her gürültü değeri **ölçüm zamanı** ve **ölçüm cihazıyla** (`ses_modulu` / `spl_metre`) saklanır; aynı yer sabah sessiz, öğlen gürültülü olabilir.
+Her gürültü değeri **ölçüm zamanı** ve **ölçüm cihazıyla** (`ses_modulu` / `spl_metre` / `ipad_niosh` = iPad + NIOSH SLM, kalibrasyon referansı) saklanır; aynı yer sabah sessiz, öğlen gürültülü olabilir. (2026-11-27: `gun_isigi`, `yapay_isik`, `dogal_aydinlik_alan` yerine `baskin_isik`.)
 
 Filtrede kullanılmayan alanlar kartta bilgi olarak, her biri durum rozetiyle gösterilir.
 
@@ -112,11 +110,11 @@ Filtre çubuğu (çoklu seçim, **VE** mantığı). Yalnızca **doğrulanmış**
 | Filtre | Mekân ne zaman sağlar? |
 | --- | --- |
 | Basamaksız giriş | Mekânın binasında `basamaksiz = var` olan **en az bir doğrulanmış giriş** var |
-| Rampa var | Binada (`rampa_var = var` **ve** `rampa_durumu = uygun`) **veya** `basamaksiz = var` olan en az bir doğrulanmış giriş var |
-| Asansörle ulaşılabilir | `kat = 0` (giriş katı) **veya** (`asansor_var = var` **ve** `asansor_calisiyor = evet` **ve** `asansor_tekerlekli = uygun`), doğrulanmış |
-| Sessiz | `gurultu_yogun = sessiz`, doğrulanmış |
-| Orta gürültü | `gurultu_yogun ∈ {sessiz, orta}`, doğrulanmış |
-| Doğal ışık | `gun_isigi = var`, doğrulanmış |
+| Rampa var | Binada `rampa_var = var` **veya** `basamaksiz = var` olan en az bir doğrulanmış giriş var |
+| Asansörle ulaşılabilir | `kat = 0` (giriş katı) **veya** (`asansor_var = var` **ve** `asansor_calisiyor = evet`), doğrulanmış |
+| Sessiz | Doğrulanmış `gurultu_yogun_db` varsa: ölçüm **< 47 dB** (47–53 sınıra yakın, sağlamaz). Ölçüm yoksa `gurultu_yogun = sessiz`, doğrulanmış |
+| Orta gürültü | Doğrulanmış `gurultu_yogun_db` varsa: ölçüm ≤ 70 dB. Ölçüm yoksa `gurultu_yogun ∈ {sessiz, orta}`, doğrulanmış |
+| Doğal ışık | `baskin_isik = dogal`, doğrulanmış |
 | Açıkta floresan yok | `acik_floresan = yok`, doğrulanmış |
 | Seyrek oturma | `oturma = seyrek`, doğrulanmış |
 
@@ -128,6 +126,8 @@ Sonuç etiketleri:
 - **Uygun değil:** En az bir kriter doğrulanmış şekilde sağlanmıyor. Varsayılan olarak gizli, "Uygun olmayanları da göster" ile açılır.
 
 Gürültü filtresi yoğun saat değerini kullanır (temkinli tercih). Sakin saat değeri kartta ayrıca gösterilir.
+
+**±3 dB kuralı (2026-11-27):** Kategori ile sayısal ölçüm çelişirse ölçüm esas alınır. Ölçüm teyitsizse sonuç "Bilgi eksik"tir (kategori doğrulanmış olsa bile). Ölçüm yoksa kategoriye göre karar verilir ve kartta "Sınıra yakınlık bilinmiyor" notu çıkar. Orta/Gürültülü sınırındaki 67–73 bandı için karar yoktur, uygulanmaz.
 
 ---
 
@@ -154,7 +154,7 @@ Gürültü filtresi yoğun saat değerini kullanır (temkinli tercih). Sakin saa
 
 ### 5.3 Mekân kartı
 1. Üst: ad, tür, bina, kat, son güncelleme tarihi.
-2. **Binaya nasıl girilir:** binanın girişleri, en erişilebilirden başlayarak: önce doğrulanmış basamaksız, sonra doğrulanmış uygun rampalı, sonra diğerleri. En üstteki giriş yalnızca doğrulanmış basamaksız ya da doğrulanmış uygun rampalıysa "Önerilen giriş" olarak işaretlenir; böyle bir giriş yoksa etiket verilmez ve girişlerin üstünde "Bu bina için doğrulanmış erişilebilir giriş bilgisi yok" yazar.
+2. **Binaya nasıl girilir:** binanın girişleri, en erişilebilirden başlayarak: önce doğrulanmış basamaksız, sonra doğrulanmış rampalı (`rampa_var = var`), sonra diğerleri. En üstteki giriş yalnızca doğrulanmış basamaksız ya da doğrulanmış rampalıysa "Önerilen giriş" olarak işaretlenir; böyle bir giriş yoksa etiket verilmez ve girişlerin üstünde "Bu bina için doğrulanmış erişilebilir giriş bilgisi yok" yazar.
 3. **Fiziksel:** asansör, iç kapı, erişilebilir WC — her biri durum rozetiyle.
 4. **Duyusal:** gürültü (yoğun / sakin saat + ölçüm zamanı), ışık, oturma, sessiz alan, müzik — durum rozetiyle.
 5. Eylemler: "Bilgi ekle / düzelt" (bildirim formu), "Bu bilgiyi teyit et" (her teyitsiz değerin yanında), "Hatalı bilgi bildir", "Ortam sesini ölç" (4. haftada Ali'nin modülü; şimdilik devre dışı düğme + açıklama).

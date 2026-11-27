@@ -86,3 +86,31 @@ Güncelleme listenin özetine ve eşleştirme kararlarına dayanarak yapıldı. 
 - **Açık soru:** "Clear interior door width" (`ic_kapi_cm`) binanın giriş kapısını mı, mekânın kendi kapısını mı kastediyor? Şimdilik mekânın kapısı; giriş kapısı ayrıca `kapi_genisligi_cm`.
 - **Açık soru:** `gun_isigi` ile `dogal_aydinlik_alan` arasındaki fark ne? Şimdilik: `gun_isigi` = mekânda gün ışığı var; `dogal_aydinlik_alan` = gün ışığı alan ayrı bir bölüm var. İkisi de tutuluyor, filtre yalnızca `gun_isigi`na bakıyor.
 - Ayrıca sorulacak: Görev listesindeki Google Forms formu bu listeye dönüşecek mi, ne zaman hazır olur?
+
+## Ekibin kriter kararları (2026-11-27)
+
+Ekip kararları koda ve yeni migration'a (`supabase/migrations/20261127120000_kriter_kararlari.sql`) geçirildi. Eski migration'lar değiştirilmedi. Migration uzak veritabanına henüz **uygulanmadı** (onay sonrası `db push`).
+
+**Kararlar**
+1. **Rampa:** yalnızca var / yok (`gerek_yok` kalktı). `rampa_durumu` kaldırıldı. "Rampa var" = doğrulanmış `rampa_var = var` VEYA `basamaksiz = var` olan bir giriş. Rampa genişliği ve eğimi isteğe bağlı bilgi alanıdır, filtreye girmez.
+2. **Önerilen giriş:** doğrulanmış basamaksız giriş; yoksa doğrulanmış rampalı giriş. İkisi de yoksa "Bu bina için doğrulanmış erişilebilir giriş bilgisi yok".
+3. **Eşik:** ≤ 1,3 cm (Nergis), değişmedi.
+4. **Asansör:** "Asansörle ulaşılabilir" = kat 0 VEYA (`asansor_var = var` VE `asansor_calisiyor = evet`). `asansor_tekerlekli` filtreden çıktı, kartta bilgi olarak kalır.
+5. **Işık:** `gun_isigi`, `yapay_isik`, `dogal_aydinlik_alan` yerine `baskin_isik` (dogal = Ağırlıklı doğal / led / floresan / los = Loş). `acik_floresan` (var / yok) **aynen kaldı**. "Doğal ışık" = `baskin_isik = dogal`; "Açıkta floresan yok" = `acik_floresan = yok` (değişmedi). Bu karar Nergis'in `gun_isigi` / `dogal_aydinlik_alan` açık sorusunu da kapatır.
+6. **Oturma:** seyrek / orta / sik aynı. Karar kuralı (TS 9111): Sık = masalar arası geçiş < 90 cm ya da sandalyeler birbirine değiyor; Orta ≥ 90 cm; Seyrek ≥ 150 cm.
+7. **Gürültü ±3 dB:** yeni sayısal alan `gurultu_yogun_db` (dB, yoğun saat).
+   - "Sessiz": doğrulanmış ölçüm < 47 dB ise sağlar. 47–53 "sınıra yakın" sayılır ve sağlamaz (sonuç "Uygun değil").
+   - "Orta gürültü": doğrulanmış ölçüm ≤ 70 dB ise sağlar. 67–73 bandı için karar olmadığından uygulanmaz.
+   - Kategori ile sayı çelişirse **sayı** esas alınır.
+   - Ölçüm teyitsizse sonuç "Bilgi eksik"tir (kategori doğrulanmış "sessiz" olsa bile; ölçüm sınıra yakın çıkabilir).
+   - Ölçüm yoksa kategoriye göre karar verilir; kartta "Sınıra yakınlık bilinmiyor" notu çıkar.
+   - dB sayısı kartta gösterilmez (SPEC §7); kartta yalnızca not ("sınıra yakın", "çelişiyor", "doğrulanmadı") çıkar. Sayı panelde görünür.
+   - Sayısal ölçümü yalnızca ekip girer; kullanıcı bildirim formunda listelenmez ve `bildirimler_yalniz_ekip_alani_check` kısıtı veritabanında da reddeder.
+8. **Ölçüm cihazı:** `ipad_niosh` = "iPad + NIOSH SLM (kalibrasyon referansı)" eklendi; `alanlar_olcum_cihazi_check` kısıtı yeni migration'da yeniden tanımlandı.
+
+**Uygulama ayrıntıları**
+- Migration, kaldırılan alan ve değerlere ait `alanlar` ve `bildirimler` satırlarını siler (teyitler cascade ile). Uzak veritabanı şu an boş; eski verili bir veritabanında da yerel Postgres 15'te denendi.
+- Filtrelerde sayısal ölçüm `FILTRELER[].olcum` ile tanımlanır (`src/data/kriterler.js`); karar `src/lib/eslesme.js` içinde `olcumluSonuc()` ile verilir. Sınırlar `GURULTU_SINIRLARI` sabitindedir (50 / 70 / ±3).
+- Kategori teyitsiz ama ölçüm doğrulanmışsa ölçüm karar verir (sayı esas kuralı). Kategori hiç yokken doğrulanmış ölçüm de yeterlidir.
+- Örnek veri: Kütüphane 42 dB (Sessiz'de uygun), Çalışma Salonu "sessiz" + 49 dB (sınıra yakın → Sessiz'de uygun değil, Orta gürültüde uygun), Yemekhane ölçümsüz "gürültülü" (bilinmiyor notu). Çalışma Salonu'nun asansörü artık "çalışmıyor" (tekerlekli uygunluğu filtreden çıktığı için "uygun değil" örneği bu şekilde korundu). Kuzey kapısının rampası `yok`.
+- `src/lib/kriterler.test.js` artık her SQL fonksiyonunun ve kısıtın **son** tanımını karşılaştırır.

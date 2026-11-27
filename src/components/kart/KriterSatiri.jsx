@@ -3,8 +3,11 @@ import { durumu } from '../../lib/dizin.js'
 import { METIN, tarihMetni } from '../../sabitler.js'
 import DurumRozeti from '../DurumRozeti.jsx'
 
-/** Bir kriterin etiketi, değeri, durum rozeti ve (varsa) uyarı/ölçüm zamanı. children: teyit/itiraz alanı. */
-export default function KriterSatiri({ kriter, alan, children }) {
+/**
+ * Bir kriterin etiketi, değeri, durum rozeti ve (varsa) uyarı/ölçüm zamanı. children: teyit/itiraz alanı.
+ * notlar: METIN.kart.gurultuNot anahtarları (yoğun saat gürültüsü için ±3 dB notları).
+ */
+export default function KriterSatiri({ kriter, alan, notlar = [], children }) {
   const metin = degerMetni(kriter.anahtar, alan?.deger)
   const sinir = sinirDisi(kriter, alan?.deger)
   const cihaz = olcumCihaziEtiketi(alan?.olcum_cihazi)
@@ -24,6 +27,11 @@ export default function KriterSatiri({ kriter, alan, children }) {
             : METIN.kart.sinirFazla(degerMetni(kriter.anahtar, String(sinir.enFazla)))}
         </p>
       )}
+      {notlar.map((n) => (
+        <p key={n} className="kriter-not">
+          {METIN.kart.gurultuNot[n]}
+        </p>
+      ))}
       {kriter.olcum && alan?.olcum_zamani && (
         <p className="kriter-not">
           {METIN.kart.olcum}: <time dateTime={alan.olcum_zamani}>{tarihMetni(alan.olcum_zamani)}</time>

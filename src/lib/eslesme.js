@@ -35,9 +35,28 @@ function mekanOkuyucu(mekan, dizin) {
   return (alan) => (alan === 'kat' ? { deger: mekan.kat, durum: 'dogrulanmis' } : dizin.alan('mekan', mekan.id, alan))
 }
 
+/**
+ * Sayısal ölçümlü filtre (gürültü, ±3 dB kuralı; 2026-11-27):
+ *  - ölçüm doğrulanmışsa karar ölçüme göre verilir; kategori ile çelişse bile sayı esastır,
+ *  - ölçüm teyitsizse sonuç "eksik"tir (doğrulanmış kategori olsa bile: ölçüm sınıra yakın çıkabilir),
+ *  - ölçüm yoksa kategoriye bakılır.
+ */
+function olcumluSonuc(filtre, oku) {
+  const { alan, enFazla, kapsayici } = filtre.olcum
+  const a = oku(alan)
+  if (!a || a.durum === 'veri_yok') return nesneSonucu(filtre.kosullar, oku)
+  if (a.durum !== 'dogrulanmis') return { sonuc: 'eksik', durum: a.durum }
+  const n = Number(a.deger)
+  const saglar = kapsayici ? n <= enFazla : n < enFazla
+  return { sonuc: saglar ? 'saglar' : 'saglamaz' }
+}
+
 /** Bir filtrenin bir mekân için sonucu. Giriş filtreleri binanın girişlerinden en az birini arar. */
 export function filtreSonucu(filtre, mekan, dizin) {
-  if (filtre.seviye === 'mekan') return nesneSonucu(filtre.kosullar, mekanOkuyucu(mekan, dizin))
+  if (filtre.seviye === 'mekan') {
+    const oku = mekanOkuyucu(mekan, dizin)
+    return filtre.olcum ? olcumluSonuc(filtre, oku) : nesneSonucu(filtre.kosullar, oku)
+  }
 
   const girisler = dizin.girisleri(mekan.bina_id)
   if (girisler.length === 0) return { sonuc: 'eksik', durum: 'veri_yok' }

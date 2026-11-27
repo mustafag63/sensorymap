@@ -15,7 +15,16 @@ export const MEKAN_TURLERI = [
 ]
 
 // Gürültü değerinin hangi cihazla ölçüldüğü (alanlar.olcum_cihazi).
-export const OLCUM_CIHAZLARI = [s('ses_modulu', 'Telefon (ses modülü)'), s('spl_metre', 'SPL metre')]
+export const OLCUM_CIHAZLARI = [
+  s('ses_modulu', 'Telefon (ses modülü)'),
+  s('spl_metre', 'SPL metre'),
+  s('ipad_niosh', 'iPad + NIOSH SLM (kalibrasyon referansı)'),
+]
+
+// Gürültü aralıkları (Sena, 2. hafta): Sessiz < 50, Orta 50–70 (iki uç dahil), Gürültülü > 70 dB(A).
+// Sınırların ±3 dB çevresindeki ölçümler "sınıra yakın" sayılır (47–53 ve 67–73).
+// "Sessiz" filtresi yalnızca yoğun saat ölçümü < 47 dB ise sağlanır (2026-11-27 kararı).
+export const GURULTU_SINIRLARI = { sessizUst: 50, ortaUst: 70, yakinlik: 3 }
 
 const GURULTU = [s('sessiz', 'Sessiz'), s('orta', 'Orta'), s('gurultulu', 'Gürültülü')]
 const VAR_YOK = [s('var', 'Var'), s('yok', 'Yok')]
@@ -25,6 +34,8 @@ const ASANSOR_VARSA = { alan: 'asansor_var', degerler: ['var'] }
 // nesne: 'giris' | 'mekan'; grup: 'fiziksel' | 'duyusal'; tip: 'secim' | 'sayi' | 'metin'
 // uygun: { enAz } ya da { enFazla } → kartta sınır dışı değere uyarı.
 // bagli: üst alan bu değerlerden biri değilse (ör. rampa yok) kartta gizlenir.
+// yalnizEkip: kullanıcı bildirim formunda listelenmez (veritabanı da reddeder).
+// kartta: false → değer kartta satır olarak gösterilmez (ör. dB sayısı; SPEC §7 "sayı değil aralık").
 export const KRITERLER = [
   // §2.1 Giriş kriterleri (fiziksel)
   {
@@ -40,15 +51,7 @@ export const KRITERLER = [
   { anahtar: 'kapi_tipi', nesne: 'giris', grup: 'fiziksel', etiket: 'Kapı tipi', tip: 'secim', secenekler: [s('otomatik', 'Otomatik'), s('elle', 'Elle açılan')] },
   { anahtar: 'kapi_acilma', nesne: 'giris', grup: 'fiziksel', etiket: 'Kapının açılması', tip: 'secim', secenekler: [s('kolay', 'Kolay'), s('agir', 'Ağır')] },
   { anahtar: 'acik_saatler', nesne: 'giris', grup: 'fiziksel', etiket: 'Açık olduğu saatler', tip: 'metin' },
-  {
-    anahtar: 'rampa_var', nesne: 'giris', grup: 'fiziksel', etiket: 'Rampa', tip: 'secim',
-    secenekler: [s('var', 'Var'), s('yok', 'Yok'), s('gerek_yok', 'Gerek yok (basamak yok)')],
-  },
-  {
-    anahtar: 'rampa_durumu', nesne: 'giris', grup: 'fiziksel', etiket: 'Rampanın durumu', tip: 'secim', bagli: RAMPA_VARSA,
-    secenekler: [s('uygun', 'Uygun'), s('cok_dik', 'Çok dik'), s('onu_kapali', 'Önü kapalı')],
-    kararKurali: 'Uygun: eğim sınırın altında, genişlik en az 100 cm ve rampanın önü açık.',
-  },
+  { anahtar: 'rampa_var', nesne: 'giris', grup: 'fiziksel', etiket: 'Rampa', tip: 'secim', secenekler: VAR_YOK },
   {
     anahtar: 'rampa_genislik_cm', nesne: 'giris', grup: 'fiziksel', etiket: 'Rampa genişliği', tip: 'sayi', birim: 'cm',
     uygun: { enAz: 100 }, bagli: RAMPA_VARSA,
@@ -82,19 +85,24 @@ export const KRITERLER = [
 
   // §2.3 Mekân kriterleri, duyusal
   { anahtar: 'gurultu_yogun', nesne: 'mekan', grup: 'duyusal', etiket: 'Gürültü (yoğun saat)', tip: 'secim', secenekler: GURULTU, olcum: true },
+  {
+    anahtar: 'gurultu_yogun_db', nesne: 'mekan', grup: 'duyusal', etiket: 'Gürültü ölçümü (yoğun saat)', tip: 'sayi', birim: 'dB',
+    olcum: true, yalnizEkip: true, kartta: false,
+    kararKurali: 'L_Aeq, 10 saniye, dB(A). 47–53 dB "sınıra yakın" sayılır; "Sessiz" filtresi için ölçüm 47 dB’in altında olmalı.',
+  },
   { anahtar: 'gurultu_sakin', nesne: 'mekan', grup: 'duyusal', etiket: 'Gürültü (sakin saat)', tip: 'secim', secenekler: GURULTU, olcum: true },
   { anahtar: 'muzik', nesne: 'mekan', grup: 'duyusal', etiket: 'Arka plan müziği', tip: 'secim', secenekler: VAR_YOK },
-  { anahtar: 'gun_isigi', nesne: 'mekan', grup: 'duyusal', etiket: 'Gün ışığı', tip: 'secim', secenekler: VAR_YOK },
   {
-    anahtar: 'yapay_isik', nesne: 'mekan', grup: 'duyusal', etiket: 'Yapay ışık türü', tip: 'secim',
-    secenekler: [s('led', 'LED'), s('floresan', 'Floresan'), s('diger', 'Diğer')],
+    anahtar: 'baskin_isik', nesne: 'mekan', grup: 'duyusal', etiket: 'Baskın ışık', tip: 'secim',
+    secenekler: [s('dogal', 'Ağırlıklı doğal'), s('led', 'LED'), s('floresan', 'Floresan'), s('los', 'Loş')],
+    kararKurali: 'Ana oturma alanındaki baskın ışık kaynağı; gün ışığı ve lamba eşitse lamba türü yazılır.',
   },
   { anahtar: 'acik_floresan', nesne: 'mekan', grup: 'duyusal', etiket: 'Açıkta floresan tüp', tip: 'secim', secenekler: VAR_YOK },
-  { anahtar: 'dogal_aydinlik_alan', nesne: 'mekan', grup: 'duyusal', etiket: 'Gün ışığı alan bölüm', tip: 'secim', secenekler: VAR_YOK },
   {
     anahtar: 'oturma', nesne: 'mekan', grup: 'duyusal', etiket: 'Oturma yoğunluğu', tip: 'secim',
     secenekler: [s('seyrek', 'Seyrek'), s('orta', 'Orta'), s('sik', 'Sık')],
-    kararKurali: 'Seyrek: masalar arası rahatça geçilebiliyor; Sık: geçmek için sandalye çektirmek gerekiyor.',
+    kararKurali:
+      'Masalar arası tipik geçiş genişliği (TS 9111): Sık < 90 cm ya da sandalyeler birbirine değiyor; Orta ≥ 90 cm; Seyrek ≥ 150 cm.',
   },
   {
     anahtar: 'mobilya_duzeni', nesne: 'mekan', grup: 'duyusal', etiket: 'Mobilya düzeni', tip: 'secim',
@@ -108,20 +116,29 @@ export const KRITERLER = [
 // listesidir (VE). Seçilen filtreler kendi aralarında VE ile birleşir.
 // seviye 'giris': mekânın binasındaki girişlerden en az biri sağlamalı.
 // 'kat' koşulu mekanlar tablosundaki kat sütunundan okunur (ekip verisi, doğrulanmış sayılır).
+// olcum: { alan, enFazla } → bu sayısal ölçüm doğrulanmışsa karar kategoriye değil ölçüme göre
+// verilir (sağlar: ölçüm < enFazla ya da ≤ enFazla, bkz. kapsayici). Ölçüm teyitsizse sonuç "eksik";
+// ölçüm hiç yoksa `kosullar` (kategori) kullanılır. Ayrıntı: src/lib/eslesme.js
 const k = (alan, ...degerler) => ({ alan, degerler })
+const { sessizUst, ortaUst, yakinlik } = GURULTU_SINIRLARI
 export const FILTRELER = [
   { anahtar: 'basamaksiz', etiket: 'Basamaksız giriş', seviye: 'giris', kosullar: [[k('basamaksiz', 'var')]] },
-  {
-    anahtar: 'rampa', etiket: 'Rampa var', seviye: 'giris',
-    kosullar: [[k('rampa_var', 'var'), k('rampa_durumu', 'uygun')], [k('basamaksiz', 'var')]],
-  },
+  { anahtar: 'rampa', etiket: 'Rampa var', seviye: 'giris', kosullar: [[k('rampa_var', 'var')], [k('basamaksiz', 'var')]] },
   {
     anahtar: 'asansor', etiket: 'Asansörle ulaşılabilir', seviye: 'mekan',
-    kosullar: [[k('kat', 0)], [k('asansor_var', 'var'), k('asansor_calisiyor', 'evet'), k('asansor_tekerlekli', 'uygun')]],
+    kosullar: [[k('kat', 0)], [k('asansor_var', 'var'), k('asansor_calisiyor', 'evet')]],
   },
-  { anahtar: 'sessiz', etiket: 'Sessiz', seviye: 'mekan', kosullar: [[k('gurultu_yogun', 'sessiz')]] },
-  { anahtar: 'orta_gurultu', etiket: 'Orta gürültü', seviye: 'mekan', kosullar: [[k('gurultu_yogun', 'sessiz', 'orta')]] },
-  { anahtar: 'dogal_isik', etiket: 'Doğal ışık', seviye: 'mekan', kosullar: [[k('gun_isigi', 'var')]] },
+  {
+    anahtar: 'sessiz', etiket: 'Sessiz', seviye: 'mekan', kosullar: [[k('gurultu_yogun', 'sessiz')]],
+    // Sınıra yakın (47–53) ölçüm de Sessiz sayılmaz: yalnızca < 47 dB.
+    olcum: { alan: 'gurultu_yogun_db', enFazla: sessizUst - yakinlik, kapsayici: false },
+  },
+  {
+    anahtar: 'orta_gurultu', etiket: 'Orta gürültü', seviye: 'mekan', kosullar: [[k('gurultu_yogun', 'sessiz', 'orta')]],
+    // 70 dB "Orta"dır; 67–73 bandı için karar yok, uygulanmaz.
+    olcum: { alan: 'gurultu_yogun_db', enFazla: ortaUst, kapsayici: true },
+  },
+  { anahtar: 'dogal_isik', etiket: 'Doğal ışık', seviye: 'mekan', kosullar: [[k('baskin_isik', 'dogal')]] },
   { anahtar: 'floresan_yok', etiket: 'Açıkta floresan yok', seviye: 'mekan', kosullar: [[k('acik_floresan', 'yok')]] },
   { anahtar: 'seyrek_oturma', etiket: 'Seyrek oturma', seviye: 'mekan', kosullar: [[k('oturma', 'seyrek')]] },
 ]
@@ -179,6 +196,37 @@ export function kriterGorunur(kriter, oku) {
   const ust = oku(kriter.bagli.alan)
   if (!ust || ust.durum === 'veri_yok') return true
   return kriter.bagli.degerler.includes(ust.deger)
+}
+
+/**
+ * Sayısal gürültü ölçümünün aralığı ve sınıra yakınlığı.
+ * @returns {{ kategori: 'sessiz'|'orta'|'gurultulu', yakin: 'sessiz_orta'|'orta_gurultulu'|null } | null}
+ */
+export function gurultuOlcumu(db) {
+  if (db == null || db === '') return null
+  const n = Number(db)
+  if (Number.isNaN(n)) return null
+  const kategori = n < sessizUst ? 'sessiz' : n <= ortaUst ? 'orta' : 'gurultulu'
+  const yakin = Math.abs(n - sessizUst) <= yakinlik ? 'sessiz_orta' : Math.abs(n - ortaUst) <= yakinlik ? 'orta_gurultulu' : null
+  return { kategori, yakin }
+}
+
+/**
+ * Kartta yoğun saat gürültüsünün altında gösterilecek notlar (dB sayısı gösterilmez).
+ * kategoriAlan: gurultu_yogun satırı, olcumAlan: gurultu_yogun_db satırı (ya da null).
+ * @returns {Array<'bilinmiyor'|'sessiz_orta'|'orta_gurultulu'|'celiski'|'olcum_teyitsiz'>}
+ */
+export function gurultuNotlari(kategoriAlan, olcumAlan) {
+  const kategoriVar = kategoriAlan && kategoriAlan.durum !== 'veri_yok'
+  const olcumVar = olcumAlan && olcumAlan.durum !== 'veri_yok'
+  if (!olcumVar) return kategoriVar ? ['bilinmiyor'] : []
+  const o = gurultuOlcumu(olcumAlan.deger)
+  if (!o) return []
+  const notlar = []
+  if (olcumAlan.durum !== 'dogrulanmis') notlar.push('olcum_teyitsiz')
+  if (o.yakin) notlar.push(o.yakin)
+  if (kategoriVar && kategoriAlan.deger !== o.kategori) notlar.push('celiski')
+  return notlar
 }
 
 // supabase/migrations içindeki gecerli_kriter() ile aynı kurallar.

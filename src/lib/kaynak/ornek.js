@@ -1,7 +1,7 @@
 // Örnek veri kaynağı: Supabase bağlanana kadar her şey bellekte tutulur.
 // Kurallar supabase/migrations/*_durum_fonksiyonlari.sql ile aynıdır.
 import { ornekVeri } from '../../data/ornekVeri.js'
-import { gecerliDeger } from '../../data/kriterler.js'
+import { gecerliDeger, kriterBul } from '../../data/kriterler.js'
 import { METIN } from '../../sabitler.js'
 
 const db = structuredClone(ornekVeri)
@@ -82,6 +82,8 @@ export async function verileriGetir() {
 
 export async function bildirimGonder({ nesne_turu, nesne_id, alan_adi, deger }) {
   if (!gecerliDeger(nesne_turu, alan_adi, deger)) throw hata('gecersizDeger')
+  // Veritabanındaki bildirimler_yalniz_ekip_alani_check ile aynı: sayısal ölçümü yalnızca ekip girer.
+  if (kriterBul(alan_adi)?.yalnizEkip) throw hata('gecersizDeger')
   if (!nesneVar(nesne_turu, nesne_id)) throw hata('kayitYok')
   const bildirim = { id: yeniId('bildirimler'), nesne_turu, nesne_id, alan_adi, deger, anonim_id: anonimKimlik(), tarih: simdi(), durum: 'bekliyor' }
   db.bildirimler.push(bildirim)

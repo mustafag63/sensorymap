@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import { useVeri } from '../../lib/veriBaglami.js'
 import { girisleriSirala } from '../../lib/girisSirasi.js'
-import { kriterGorunur, mekanTuruEtiketi, nesneKriterleri } from '../../data/kriterler.js'
+import { gurultuNotlari, kriterGorunur, mekanTuruEtiketi, nesneKriterleri } from '../../data/kriterler.js'
 import { METIN, tarihMetni } from '../../sabitler.js'
 import KriterSatiri from './KriterSatiri.jsx'
 import TeyitAlani from './TeyitAlani.jsx'
@@ -135,11 +135,15 @@ export default function MekanKarti() {
             <h3 id="kart-duyusal">{METIN.kart.duyusal}</h3>
             <ul className="kriter-listesi">
               {nesneKriterleri('mekan', 'duyusal')
+                .filter((k) => k.kartta !== false)
                 .filter((k) => kriterGorunur(k, (ad) => dizin.alan('mekan', mekan.id, ad)))
                 .map((k) => {
                 const alan = dizin.alan('mekan', mekan.id, k.anahtar)
+                // Yoğun saat gürültüsünde sayısal ölçümden gelen notlar (dB sayısı gösterilmez).
+                const notlar =
+                  k.anahtar === 'gurultu_yogun' ? gurultuNotlari(alan, dizin.alan('mekan', mekan.id, 'gurultu_yogun_db')) : []
                 return (
-                  <KriterSatiri key={k.anahtar} kriter={k} alan={alan}>
+                  <KriterSatiri key={k.anahtar} kriter={k} alan={alan} notlar={notlar}>
                     <TeyitAlani nesne_turu="mekan" nesne_id={mekan.id} alan={alan} />
                   </KriterSatiri>
                 )

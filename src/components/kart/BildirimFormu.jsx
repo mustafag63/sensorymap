@@ -5,6 +5,8 @@ import { useVeri } from '../../lib/veriBaglami.js'
 import { METIN } from '../../sabitler.js'
 
 // Seçenekler ve doğrulama yalnızca kriterler.js'den gelir.
+// Yalnızca ekibin girdiği alanlar (ör. sayısal gürültü ölçümü) bu formda listelenmez.
+const bildirilebilir = (nesne) => nesneKriterleri(nesne).filter((k) => !k.yalnizEkip)
 function DegerGirisi({ id, kriter, deger, setDeger }) {
   if (kriter.tip === 'secim') {
     return (
@@ -41,7 +43,7 @@ export default function BildirimFormu({ mekan, girisler, kapat }) {
   ]
   const [hedefAnahtari, setHedefAnahtari] = useState(hedefler[0].anahtar)
   const hedef = hedefler.find((h) => h.anahtar === hedefAnahtari)
-  const kriterler = nesneKriterleri(hedef.nesne_turu)
+  const kriterler = bildirilebilir(hedef.nesne_turu)
   const [kriterAnahtari, setKriterAnahtari] = useState(kriterler[0].anahtar)
   const kriter = kriterBul(kriterAnahtari)
   const [deger, setDeger] = useState('')
@@ -50,7 +52,7 @@ export default function BildirimFormu({ mekan, girisler, kapat }) {
 
   const hedefSec = (anahtar) => {
     setHedefAnahtari(anahtar)
-    setKriterAnahtari(nesneKriterleri(hedefler.find((h) => h.anahtar === anahtar).nesne_turu)[0].anahtar)
+    setKriterAnahtari(bildirilebilir(hedefler.find((h) => h.anahtar === anahtar).nesne_turu)[0].anahtar)
     setDeger('')
   }
 

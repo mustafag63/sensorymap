@@ -73,6 +73,14 @@ export const METIN = {
     duyusal: 'Duyusal',
     olcum: 'Ölçüm',
     gurultuNotu: 'Gürültü sayı olarak değil aralık olarak gösterilir. Telefon ölçümü yaklaşıktır, desibelmetre değildir.',
+    // Yoğun saat gürültüsü için ±3 dB notları (src/data/kriterler.js gurultuNotlari).
+    gurultuNot: {
+      bilinmiyor: 'Sınıra yakınlık bilinmiyor: sayısal ölçüm yok.',
+      sessiz_orta: 'Ölçüm Sessiz/Orta sınırına yakın (±3 dB); “Sessiz” filtresinde uygun sayılmaz.',
+      orta_gurultulu: 'Ölçüm Orta/Gürültülü sınırına yakın (±3 dB).',
+      celiski: 'Sayısal ölçüm bu aralıkla çelişiyor; filtrelerde ölçüm esas alınır.',
+      olcum_teyitsiz: 'Sayısal ölçüm henüz doğrulanmadı; filtrelerde “Bilgi eksik” sayılır.',
+    },
     sinirAz: (sinir) => `Önerilen en az ${sinir}`,
     sinirFazla: (sinir) => `Önerilen en fazla ${sinir}`,
     olcumCihazi: 'Cihaz',

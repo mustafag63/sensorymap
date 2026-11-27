@@ -2,7 +2,7 @@
 
 > Kaynak: [`docs/SPEC.md`](SPEC.md) §6. SQL: [`supabase/migrations/`](../supabase/migrations/), örnek veri: [`supabase/seed.sql`](../supabase/seed.sql).
 >
-> Kriter listesi Nergis'in kesin listesine göre güncellendi; Sena Nur'un eşikleri onaylanınca sınırlar güncellenebilir. Bir kriter değişirse şu üç yer birlikte güncellenir: `src/data/kriterler.js`, `gecerli_kriter()` / `gecerli_kriter_anahtari()` (migration), bu belge. `src/lib/kriterler.test.js`, JS ile SQL listelerinin uyumunu denetler.
+> Kriter listesi Nergis'in kesin listesine göre güncellendi; Sena Nur'un eşikleri onaylanınca sınırlar güncellenebilir. Bir kriter değişirse şu üç yer birlikte güncellenir: `src/data/kriterler.js`, `gecerli_kriter()` / `gecerli_kriter_anahtari()` (yeni bir migration dosyasında `create or replace`; son tanım `20261127120000_kriter_kararlari.sql`), bu belge. `src/lib/kriterler.test.js`, JS ile SQL listelerinin uyumunu denetler.
 
 ## Gizlilik ilkesi
 
@@ -47,29 +47,27 @@ Nergis Zeynep'in kesin listesine göre (SPEC §2). Sayılar metin olarak, en faz
 | giris | kapi_tipi | otomatik, elle |
 | giris | kapi_acilma | kolay, agir |
 | giris | acik_saatler | 1–200 karakter metin |
-| giris | rampa_var | var, yok, gerek_yok |
-| giris | rampa_durumu | uygun, cok_dik, onu_kapali |
+| giris | rampa_var | var, yok |
 | giris | rampa_genislik_cm | sayı (≥ 100 uygun) |
 | giris | rampa_egim_yuzde | sayı |
 | mekan | asansor_var | var, yok, gerek_yok |
 | mekan | asansor_calisiyor | evet, hayir |
-| mekan | asansor_tekerlekli | uygun, uygun_degil |
+| mekan | asansor_tekerlekli | uygun, uygun_degil (bilgi; filtrede değil) |
 | mekan | asansor_kabin | 1–200 karakter metin (ör. "110x140") |
 | mekan | asansor_kapi_cm | sayı (≥ 90 uygun) |
 | mekan | ic_kapi_cm | sayı (≥ 90 uygun) |
 | mekan | erisilebilir_wc | var, yok |
 | mekan | gurultu_yogun, gurultu_sakin | sessiz, orta, gurultulu (+ `olcum_zamani`, `olcum_cihazi`) |
+| mekan | gurultu_yogun_db | sayı, dB (yalnızca ekip; `bildirimler` tablosu kabul etmez) |
 | mekan | muzik | var, yok |
-| mekan | gun_isigi | var, yok |
-| mekan | yapay_isik | led, floresan, diger |
+| mekan | baskin_isik | dogal, led, floresan, los |
 | mekan | acik_floresan | var, yok |
-| mekan | dogal_aydinlik_alan | var, yok |
 | mekan | oturma | seyrek, orta, sik |
 | mekan | mobilya_duzeni | acik, sik_dizilmis |
 | mekan | sessiz_alan | var, yok |
 | mekan | alternatif_oturma | var, yok |
 
-`alanlar.olcum_cihazi`: `ses_modulu` (telefon) ya da `spl_metre`; boş olabilir. Kullanıcı bildirimlerinde cihaz bilinmediği için boş kalır; ekip panelden girer.
+`alanlar.olcum_cihazi`: `ses_modulu` (telefon), `spl_metre` ya da `ipad_niosh` (iPad + NIOSH SLM, kalibrasyon referansı); boş olabilir. Kullanıcı bildirimlerinde cihaz bilinmediği için boş kalır; ekip panelden girer.
 
 ## Durum hesabı (veritabanında)
 
