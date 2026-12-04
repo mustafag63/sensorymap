@@ -31,6 +31,7 @@ npm run build        # üretim derlemesi (dist/)
 npm run lint         # oxlint
 npm test             # Vitest birim testleri
 npm run seed         # src/data/ornekVeri.js → supabase/seed.sql
+npm run pilot        # src/data/pilotVeri.js → supabase/pilot.sql (gerçek pilot listesi)
 npm run ekran        # dev sunucusu açıkken: docs/ekran/ ekran görüntüleri
 npm run klavye       # dev sunucusu açıkken: yalnızca klavyeyle tam akış testi
 ```
@@ -46,7 +47,8 @@ npm run klavye       # dev sunucusu açıkken: yalnızca klavyeyle tam akış te
    1. `supabase/migrations/20261106120000_sema.sql`
    2. `supabase/migrations/20261106120100_durum_fonksiyonlari.sql`
    3. `supabase/migrations/20261106120200_rls.sql`
-   4. (İsteğe bağlı) `supabase/seed.sql`: "ÖRNEK" etiketli test verisi. **Gerçek veri girildikten sonra çalıştırmayın**, tabloları siler.
+   4. **Pilot verisi:** `supabase/pilot.sql` (9 bina, 14 giriş, 15 mekân; konumlar tahmini, panelden düzeltilir). Yalnızca boş veritabanına yüklenir, kayıt varsa durur; hiçbir şey silmez.
+   5. (İsteğe bağlı, yalnızca deneme için) `supabase/seed.sql`: "ÖRNEK" etiketli test verisi. **Gerçek veri girildikten sonra çalıştırmayın**, tabloları siler.
 3. **Anonymous sign-in'i aç:** Authentication → Sign In / Providers → *Allow anonymous sign-ins* açık. Kötüye kullanıma karşı Supabase'in önerdiği CAPTCHA korumasını da açmak iyi olur.
 4. **Herkese açık kaydı kapat:** Aynı ekranda *Allow new users to sign up* kapalı olsun (ekip hesapları elle açılır; kayıt formu yok).
 5. **Ekip kullanıcılarını ekle:** Authentication → Users → *Add user → Create new user* (e-posta + şifre, *Auto Confirm User* işaretli). Sonra SQL Editor'de:
