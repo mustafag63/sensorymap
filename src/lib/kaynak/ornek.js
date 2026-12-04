@@ -148,6 +148,29 @@ export async function kayitKaydet(tablo, kayit) {
   return kopya(yeni)
 }
 
+// Veritabanındaki ON DELETE CASCADE ve nesne_temizle() trigger'ının karşılığı:
+// bina silinince girişleri ve mekânları, nesne silinince alanları, bildirimleri ve hata kayıtları gider.
+function nesneyiTemizle(nesne_turu, nesne_id) {
+  const bu = (x) => x.nesne_turu === nesne_turu && x.nesne_id === nesne_id
+  const bildirimIdleri = new Set(db.bildirimler.filter(bu).map((b) => b.id))
+  db.teyitler = db.teyitler.filter((t) => !bildirimIdleri.has(t.bildirim_id))
+  for (const t of ['alanlar', 'bildirimler', 'hata_bildirimleri']) db[t] = db[t].filter((x) => !bu(x))
+}
+
+export async function kayitSil(tablo, id) {
+  if (!['binalar', 'girisler', 'mekanlar'].includes(tablo)) throw hata('yetki')
+  if (!db[tablo].some((x) => x.id === id)) throw hata('kayitYok')
+  if (tablo === 'binalar') {
+    for (const g of db.girisler.filter((x) => x.bina_id === id)) nesneyiTemizle('giris', g.id)
+    for (const m of db.mekanlar.filter((x) => x.bina_id === id)) nesneyiTemizle('mekan', m.id)
+    db.girisler = db.girisler.filter((x) => x.bina_id !== id)
+    db.mekanlar = db.mekanlar.filter((x) => x.bina_id !== id)
+  } else {
+    nesneyiTemizle(tablo === 'girisler' ? 'giris' : 'mekan', id)
+  }
+  db[tablo] = db[tablo].filter((x) => x.id !== id)
+}
+
 export async function alanKaydet({ nesne_turu, nesne_id, alan_adi, deger, yerinde, olcum_zamani, olcum_cihazi }) {
   const bos = deger == null || deger === ''
   if (!bos && !gecerliDeger(nesne_turu, alan_adi, deger)) throw hata('gecersizDeger')

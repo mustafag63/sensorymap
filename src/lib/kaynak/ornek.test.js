@@ -113,3 +113,34 @@ describe('örnek kaynak: bildirim ve teyit kuralları', () => {
     await expect(kaynak.bildirimGonder({ nesne_turu: 'mekan', nesne_id: 5, alan_adi: 'muzik', deger: 'yok' })).resolves.toBeUndefined()
   })
 })
+
+describe('örnek kaynak: kayıt silme (ON DELETE CASCADE + nesne_temizle karşılığı)', () => {
+  it('mekân silinince kriter değerleri ve hata kayıtları da gider', async () => {
+    await kaynak.hataBildir({ nesne_turu: 'mekan', nesne_id: 4, aciklama: 'deneme' })
+    await kaynak.kayitSil('mekanlar', 4)
+    const v = await kaynak.verileriGetir()
+    expect(v.mekanlar.some((m) => m.id === 4)).toBe(false)
+    expect(v.alanlar.some((a) => a.nesne_turu === 'mekan' && a.nesne_id === 4)).toBe(false)
+    expect((await kaynak.hataBildirimleriGetir()).some((h) => h.nesne_turu === 'mekan' && h.nesne_id === 4)).toBe(false)
+  })
+
+  it('bina silinince girişleri, mekânları ve onların alanları da gider', async () => {
+    const once = await kaynak.verileriGetir()
+    const girisIdleri = once.girisler.filter((g) => g.bina_id === 1).map((g) => g.id)
+    const mekanIdleri = once.mekanlar.filter((m) => m.bina_id === 1).map((m) => m.id)
+    expect(girisIdleri.length + mekanIdleri.length).toBeGreaterThan(0)
+    await kaynak.kayitSil('binalar', 1)
+    const v = await kaynak.verileriGetir()
+    expect(v.binalar.some((b) => b.id === 1)).toBe(false)
+    expect(v.girisler.some((g) => g.bina_id === 1)).toBe(false)
+    expect(v.mekanlar.some((m) => m.bina_id === 1)).toBe(false)
+    const kalanAlan = (nt, idler) => v.alanlar.some((a) => a.nesne_turu === nt && idler.includes(a.nesne_id))
+    expect(kalanAlan('giris', girisIdleri) || kalanAlan('mekan', mekanIdleri)).toBe(false)
+    expect(v.binalar.length).toBe(once.binalar.length - 1)
+  })
+
+  it('olmayan kayıt ve izinsiz tablo reddedilir', async () => {
+    await expect(kaynak.kayitSil('mekanlar', 999)).rejects.toThrow()
+    await expect(kaynak.kayitSil('alanlar', 1)).rejects.toThrow()
+  })
+})

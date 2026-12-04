@@ -1116,3 +1116,105 @@ textarea {
   background: var(--sari-zemin);
   font-weight: 600;
 }
+
+/* ---------- Panel: harita, alt kayıtlar, silme ---------- */
+.panel-haritasi h3,
+.binanin-kayitlari h3 {
+  margin: 1rem 0 0.25rem;
+  font-size: 1.05rem;
+}
+
+.panel-haritasi-kutu {
+  height: 26rem;
+  margin: 0.5rem 0 1rem;
+  border: 1px solid var(--cizgi);
+}
+
+.panel-isaret {
+  min-height: 28px;
+  font-size: 0.75rem;
+  gap: 0.25rem;
+}
+
+.panel-isaret-tur {
+  font-weight: 400;
+  opacity: 0.85;
+}
+
+.panel-isaret-bina {
+  background: var(--lacivert);
+  border-color: var(--lacivert);
+  color: #fff;
+}
+
+.panel-isaret-giris {
+  border-color: var(--metin);
+  color: var(--metin);
+}
+
+.panel-isaret.secili {
+  background: #8b1a1a;
+  border-color: #8b1a1a;
+  color: #fff;
+  outline: 3px solid var(--odak);
+}
+
+.isaret-referans {
+  min-height: 24px;
+  border-color: var(--cizgi);
+  color: var(--ikincil-metin);
+  font-size: 0.7rem;
+  font-weight: 600;
+  opacity: 0.8;
+  box-shadow: none;
+  cursor: default;
+}
+
+.dugme-grubu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+}
+
+.binanin-kayitlari {
+  margin: 1.5rem 0;
+  padding: 0.75rem;
+  border: 1px solid #d5d7db;
+  border-radius: 8px;
+}
+
+.binanin-kayitlari .panel-listesi > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.silme-bolumu {
+  margin: 1.5rem 0 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid #d5d7db;
+}
+
+.dugme-tehlike {
+  border-color: #8b1a1a;
+  background: #fff;
+  color: #8b1a1a;
+}
+
+.silme-onayi .dugme-tehlike {
+  background: #8b1a1a;
+  color: #fff;
+}
+
+.silme-onayi {
+  padding: 0.75rem 1rem;
+  border: 2px solid #8b1a1a;
+  border-radius: 8px;
+  background: #fdf1f1;
+}
+
+.silme-onayi p {
+  margin: 0.25rem 0;
+}

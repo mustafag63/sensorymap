@@ -1,9 +1,10 @@
-import { useEffect, useId, useState } from 'react'
+import { useCallback, useEffect, useId, useState } from 'react'
 import { ekipCikisi, ekipGirisi, ekipOturumu, ornekVeriModu, sifreDegistir } from '../lib/veri.js'
 import { useVeri } from '../lib/veriBaglami.js'
 import { METIN } from '../sabitler.js'
 import { useSayfaBasligi } from '../lib/useSayfaBasligi.js'
-import KayitFormu from '../components/panel/KayitFormu.jsx'
+import KayitDuzenleme from '../components/panel/KayitFormu.jsx'
+import PanelHaritasi from '../components/panel/PanelHaritasi.jsx'
 import { BekleyenListesi, HataListesi } from '../components/panel/PanelListeleri.jsx'
 
 // Hesaplar Supabase'de elle açılır; kayıt formu yoktur (SPEC §5.4).
@@ -46,38 +47,49 @@ function GirisFormu({ girdi }) {
   )
 }
 
+// secim: 'yeni:<tablo>' | 'yeni:<tablo>:<binaId>' | '<tablo>:<id>'
 function KayitDuzenleyici() {
   const { dizin } = useVeri()
   const kimlik = useId()
   const [secim, setSecim] = useState('yeni:binalar')
   const [mesaj, setMesaj] = useState('')
-  const [tablo, idMetni] = secim.split(':')
-  const yeni = tablo === 'yeni'
-  const gercekTablo = yeni ? idMetni : tablo
-  const mevcut = yeni ? null : dizin[gercekTablo].find((x) => x.id === Number(idMetni))
+  const [bas, ikinci, ucuncu] = secim.split(':')
+  const yeni = bas === 'yeni'
+  const gercekTablo = yeni ? ikinci : bas
+  const mevcut = yeni ? null : dizin[gercekTablo].find((x) => x.id === Number(ikinci))
+  const varsayilanBina = yeni && ucuncu ? Number(ucuncu) : undefined
+
+  const ac = useCallback(
+    (yeniSecim, yeniMesaj = '') => {
+      setSecim(yeniSecim)
+      setMesaj(typeof yeniMesaj === 'string' ? yeniMesaj : '')
+      // Form haritanın altında; açılan kaydın başına kaydır.
+      requestAnimationFrame(() => document.getElementById(`${kimlik}-secim`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+    },
+    [kimlik],
+  )
 
   return (
     <>
+      <PanelHaritasi secim={secim} sec={ac} />
       <div className="form-alani">
         <label htmlFor={`${kimlik}-secim`}>{METIN.panel.kayitSec}</label>
-        <select
-          id={`${kimlik}-secim`}
-          value={secim}
-          onChange={(e) => {
-            setSecim(e.target.value)
-            setMesaj('')
-          }}
-        >
+        <select id={`${kimlik}-secim`} value={secim} onChange={(e) => ac(e.target.value)}>
           <optgroup label={METIN.panel.yeniKayit}>
             <option value="yeni:binalar">{METIN.panel.yeniBina}</option>
             <option value="yeni:girisler">{METIN.panel.yeniGiris}</option>
             <option value="yeni:mekanlar">{METIN.panel.yeniMekan}</option>
+            {varsayilanBina && (
+              <option value={secim}>
+                {`${secim.startsWith('yeni:girisler') ? METIN.panel.yeniGiris : METIN.panel.yeniMekan} (${dizin.bina(varsayilanBina)?.ad ?? ''})`}
+              </option>
+            )}
           </optgroup>
           {['binalar', 'girisler', 'mekanlar'].map((t) => (
             <optgroup key={t} label={METIN.panel[t]}>
               {dizin[t].map((x) => (
                 <option key={x.id} value={`${t}:${x.id}`}>
-                  {x.ad}
+                  {t === 'binalar' ? x.ad : `${x.ad} (${dizin.bina(x.bina_id)?.ad ?? ''})`}
                 </option>
               ))}
             </optgroup>
@@ -87,14 +99,14 @@ function KayitDuzenleyici() {
       <p className="basari-mesaji" role="status">
         {mesaj}
       </p>
-      <KayitFormu
+      <KayitDuzenleme
         key={secim}
         tablo={gercekTablo}
         mevcut={mevcut}
-        kaydedildi={(t, id) => {
-          setSecim(`${t}:${id}`)
-          setMesaj(METIN.kaydedildi)
-        }}
+        varsayilanBina={varsayilanBina}
+        ac={ac}
+        kaydedildi={(t, id) => ac(`${t}:${id}`, METIN.kaydedildi)}
+        silindi={() => ac('yeni:binalar', METIN.panel.silindi)}
       />
     </>
   )

@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import { MEKAN_TURLERI, gecerliDeger, nesneKriterleri } from '../../data/kriterler.js'
-import { alanKaydet, kayitKaydet } from '../../lib/veri.js'
+import { alanKaydet, kayitKaydet, kayitSil } from '../../lib/veri.js'
 import { useVeri } from '../../lib/veriBaglami.js'
 import { METIN } from '../../sabitler.js'
 import KonumSecici from './KonumSecici.jsx'
@@ -30,14 +30,124 @@ function baslangicKriterleri(nesne, mevcut, dizin) {
   )
 }
 
-/** Bina, giriş ya da mekân ekleme/düzenleme. `mevcut` yoksa yeni kayıt. */
-export default function KayitFormu({ tablo, mevcut, kaydedildi }) {
+const konumVar = (x) => x && x.enlem != null && x.boylam != null
+
+// Konum haritasında referans olarak gösterilecek diğer kayıtlar (kendisi hariç).
+function referanslar(dizin, tablo, mevcutId, binaId) {
+  const r = (t, x) => ({ anahtar: `${t}:${x.id}`, ad: `${METIN.panel.turEtiketi[t]}: ${x.ad}`, enlem: x.enlem, boylam: x.boylam })
+  const kendisiDegil = (t) => (x) => !(t === tablo && x.id === mevcutId)
+  if (tablo === 'binalar') {
+    return [
+      ...dizin.binalar.filter(kendisiDegil('binalar')).map((x) => r('binalar', x)),
+      ...(mevcutId ? dizin.girisleri(mevcutId).map((x) => r('girisler', x)) : []),
+      ...(mevcutId ? dizin.mekanlari(mevcutId).map((x) => r('mekanlar', x)) : []),
+    ]
+  }
+  const bina = binaId ? dizin.bina(binaId) : null
+  if (!bina) return []
+  return [
+    r('binalar', bina),
+    ...dizin.girisleri(bina.id).filter(kendisiDegil('girisler')).map((x) => r('girisler', x)),
+    ...dizin.mekanlari(bina.id).filter(kendisiDegil('mekanlar')).map((x) => r('mekanlar', x)),
+  ]
+}
+
+function BinaninKayitlari({ bina, ac }) {
+  const { dizin } = useVeri()
+  const satir = (tablo, x) => (
+    <li key={`${tablo}:${x.id}`}>
+      <span className="ikincil">{METIN.panel.turEtiketi[tablo]}:</span> {x.ad}{' '}
+      <button type="button" className="dugme dugme-ikincil dugme-kucuk" onClick={() => ac(`${tablo}:${x.id}`)}>
+        {METIN.panel.duzenle}
+      </button>
+    </li>
+  )
+  const girisler = dizin.girisleri(bina.id)
+  const mekanlar = dizin.mekanlari(bina.id)
+  return (
+    <section className="binanin-kayitlari" aria-labelledby={`bina-${bina.id}-kayitlari`}>
+      <h3 id={`bina-${bina.id}-kayitlari`}>{METIN.panel.binaninKayitlari}</h3>
+      {girisler.length + mekanlar.length === 0 ? (
+        <p>{METIN.panel.kayitYok}</p>
+      ) : (
+        <ul className="panel-listesi">{[...girisler.map((x) => satir('girisler', x)), ...mekanlar.map((x) => satir('mekanlar', x))]}</ul>
+      )}
+      <div className="dugme-grubu">
+        <button type="button" className="dugme dugme-ikincil dugme-kucuk" onClick={() => ac(`yeni:girisler:${bina.id}`)}>
+          {METIN.panel.girisEkle}
+        </button>
+        <button type="button" className="dugme dugme-ikincil dugme-kucuk" onClick={() => ac(`yeni:mekanlar:${bina.id}`)}>
+          {METIN.panel.mekanEkle}
+        </button>
+      </div>
+    </section>
+  )
+}
+
+// Silme iki adımlıdır: önce ne silineceği açıkça yazılır, sonra onay istenir.
+function SilmeKutusu({ tablo, mevcut, silindi }) {
+  const { dizin, yenile } = useVeri()
+  const [acik, setAcik] = useState(false)
+  const [hata, setHata] = useState(null)
+  const [siliniyor, setSiliniyor] = useState(false)
+  const uyari =
+    tablo === 'binalar'
+      ? METIN.panel.silBinaUyari(mevcut.ad, dizin.girisleri(mevcut.id).length, dizin.mekanlari(mevcut.id).length)
+      : METIN.panel.silUyari(mevcut.ad)
+
+  const sil = async () => {
+    setSiliniyor(true)
+    setHata(null)
+    try {
+      await kayitSil(tablo, mevcut.id)
+      await yenile()
+      silindi()
+    } catch (err) {
+      setHata(`${METIN.islemHatasi}: ${err.message}`)
+      setSiliniyor(false)
+    }
+  }
+
+  if (!acik) {
+    return (
+      <button type="button" className="dugme dugme-tehlike" onClick={() => setAcik(true)}>
+        {METIN.panel.sil}
+      </button>
+    )
+  }
+  return (
+    <div className="silme-onayi" role="alertdialog" aria-labelledby="silme-baslik" aria-describedby="silme-uyari">
+      <p id="silme-baslik">
+        <strong>{METIN.panel.silBaslik}</strong>
+      </p>
+      <p id="silme-uyari">
+        {uyari} <strong>{METIN.panel.silGeriAlinamaz}</strong>
+      </p>
+      {hata && (
+        <p className="hata-mesaji" role="alert">
+          {hata}
+        </p>
+      )}
+      <div className="dugme-grubu">
+        <button type="button" className="dugme dugme-tehlike" onClick={sil} disabled={siliniyor}>
+          {METIN.panel.silEvet}
+        </button>
+        <button type="button" className="dugme dugme-ikincil" onClick={() => setAcik(false)} disabled={siliniyor} autoFocus>
+          {METIN.panel.vazgec}
+        </button>
+      </div>
+    </div>
+  )
+}
+
+/** Bina, giriş ya da mekân ekleme/düzenleme. `mevcut` yoksa yeni kayıt; varsayilanBina yeni giriş/mekânda önceden seçili bina. */
+function KayitFormu({ tablo, mevcut, kaydedildi, varsayilanBina }) {
   const { dizin, yenile } = useVeri()
   const kimlik = useId()
   const nesne = NESNE[tablo]
   const [kayit, setKayit] = useState(() => ({
     ad: mevcut?.ad ?? '',
-    bina_id: mevcut?.bina_id ?? '',
+    bina_id: mevcut?.bina_id ?? varsayilanBina ?? '',
     tur: mevcut?.tur ?? MEKAN_TURLERI[0].deger,
     kat: mevcut?.kat ?? 0,
     notlar: mevcut?.notlar ?? '',
@@ -50,6 +160,7 @@ export default function KayitFormu({ tablo, mevcut, kaydedildi }) {
   const [hata, setHata] = useState(null)
   const [kaydediliyor, setKaydediliyor] = useState(false)
   const alan = (ad) => (e) => setKayit({ ...kayit, [ad]: e.target.value })
+  const seciliBina = nesne ? dizin.bina(Number(kayit.bina_id)) : null
 
   const kaydet = async (e) => {
     e.preventDefault()
@@ -154,7 +265,13 @@ export default function KayitFormu({ tablo, mevcut, kaydedildi }) {
         </div>
       )}
 
-      <KonumSecici enlem={kayit.enlem} boylam={kayit.boylam} sec={(enlem, boylam) => setKayit((k) => ({ ...k, enlem, boylam }))} />
+      <KonumSecici
+        enlem={kayit.enlem}
+        boylam={kayit.boylam}
+        sec={(enlem, boylam) => setKayit((k) => ({ ...k, enlem, boylam }))}
+        digerleri={referanslar(dizin, tablo, mevcut?.id, Number(kayit.bina_id) || null)}
+        merkez={konumVar(seciliBina) ? [seciliBina.enlem, seciliBina.boylam] : undefined}
+      />
 
       {nesne && (
         <fieldset className="kriter-alanlari">
@@ -175,9 +292,29 @@ export default function KayitFormu({ tablo, mevcut, kaydedildi }) {
           {hata}
         </p>
       )}
-      <button type="submit" className="dugme" disabled={kaydediliyor}>
-        {METIN.panel.kaydet}
-      </button>
+      <div className="dugme-grubu form-sonu">
+        <button type="submit" className="dugme" disabled={kaydediliyor}>
+          {METIN.panel.kaydet}
+        </button>
+      </div>
     </form>
+  )
+}
+
+/**
+ * Form + (mevcut kayıtta) binanın alt kayıtları ve silme.
+ * ac(secim): başka bir kaydı aç ('girisler:5', 'yeni:mekanlar:3' …). silindi(): kayıt silindi.
+ */
+export default function KayitDuzenleme({ tablo, mevcut, kaydedildi, silindi, ac, varsayilanBina }) {
+  return (
+    <>
+      <KayitFormu tablo={tablo} mevcut={mevcut} kaydedildi={kaydedildi} varsayilanBina={varsayilanBina} />
+      {mevcut && tablo === 'binalar' && <BinaninKayitlari bina={mevcut} ac={ac} />}
+      {mevcut && (
+        <div className="silme-bolumu">
+          <SilmeKutusu tablo={tablo} mevcut={mevcut} silindi={silindi} />
+        </div>
+      )}
+    </>
   )
 }

@@ -99,6 +99,13 @@ export async function kayitKaydet(tablo, kayit) {
   return sonuc(sorgu.select().single())
 }
 
+// Bina silinince girişleri ve mekânları ON DELETE CASCADE ile, kriter değerleri,
+// bildirimler ve hata kayıtları nesne_temizle() trigger'ıyla silinir.
+export async function kayitSil(tablo, id) {
+  const silinen = await sonuc(supabase.from(tablo).delete().eq('id', id).select('id'))
+  if (!silinen?.length) throw new Error(METIN.hatalar.yetki)
+}
+
 export async function alanKaydet({ nesne_turu, nesne_id, alan_adi, deger, yerinde, olcum_zamani, olcum_cihazi }) {
   const bos = deger == null || deger === ''
   await sonuc(

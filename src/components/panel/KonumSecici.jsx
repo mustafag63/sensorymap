@@ -1,10 +1,15 @@
 import { useId, useMemo } from 'react'
 import { MapContainer, Marker, TileLayer, useMapEvents } from 'react-leaflet'
 import L from 'leaflet'
+import KaydirmadanOdak from './KaydirmadanOdak.jsx'
 import { CAMPUS_CENTER, TILE_ATTRIBUTION, TILE_URL } from '../../config.js'
 import { DETAY_ZOOM, METIN } from '../../sabitler.js'
 
 const yuvarla = (x) => Math.round(x * 1e6) / 1e6
+const kac = (s) =>
+  String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
+const referansIkonu = (ad) =>
+  L.divIcon({ className: 'isaret-kok', iconSize: null, html: `<span class="isaret isaret-referans">${kac(ad)}</span>` })
 
 function TiklaKoy({ sec }) {
   useMapEvents({ click: (e) => sec(yuvarla(e.latlng.lat), yuvarla(e.latlng.lng)) })
@@ -14,8 +19,10 @@ function TiklaKoy({ sec }) {
 /**
  * Haritaya tıkla → işaretçi düşer → sürükleyerek ince ayar (SPEC §5.4).
  * Sürükleme yapamayanlar için enlem/boylam alanları da var (WCAG 2.5.7).
+ * digerleri: [{ anahtar, ad, enlem, boylam }] — soluk, tıklanamaz referans işaretçileri.
+ * merkez: konum yokken haritanın açılacağı yer (ör. yeni girişte binası).
  */
-export default function KonumSecici({ enlem, boylam, sec }) {
+export default function KonumSecici({ enlem, boylam, sec, digerleri = [], merkez }) {
   const kimlik = useId()
   const var_ = enlem != null && boylam != null && !Number.isNaN(enlem) && !Number.isNaN(boylam)
   const ikon = useMemo(
@@ -27,12 +34,16 @@ export default function KonumSecici({ enlem, boylam, sec }) {
     <fieldset className="konum-secici">
       <legend>{METIN.panel.konum}</legend>
       <p className="ipucu" id={`${kimlik}-ipucu`}>
-        {METIN.panel.konumIpucu}
+        {METIN.panel.konumIpucu} {digerleri.length > 0 && METIN.panel.konumDigerleri}
       </p>
       <div className="konum-haritasi">
-        <MapContainer center={var_ ? [enlem, boylam] : CAMPUS_CENTER} zoom={DETAY_ZOOM} className="campus-map" keyboard>
+        <MapContainer center={var_ ? [enlem, boylam] : (merkez ?? CAMPUS_CENTER)} zoom={DETAY_ZOOM} className="campus-map" keyboard>
           <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} maxZoom={19} />
           <TiklaKoy sec={sec} />
+          <KaydirmadanOdak />
+          {digerleri.map((d) => (
+            <Marker key={d.anahtar} position={[d.enlem, d.boylam]} icon={referansIkonu(d.ad)} interactive={false} keyboard={false} />
+          ))}
           {var_ && (
             <Marker
               position={[enlem, boylam]}
