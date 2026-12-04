@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { useVeri } from '../lib/veriBaglami.js'
-import { filtreleriCoz, sonuclariGrupla } from '../lib/eslesme.js'
+import { sonuclariGrupla } from '../lib/eslesme.js'
 import { METIN } from '../sabitler.js'
 import Harita from '../components/harita/Harita.jsx'
 import FiltreCubugu from '../components/FiltreCubugu.jsx'
@@ -14,7 +14,9 @@ export default function HaritaSayfasi() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
   const fParam = params.get('f')
-  const filtreler = useMemo(() => filtreleriCoz(fParam), [fParam])
+  const tanim = dizin?.tanim
+  // Veri gelmeden filtre bilinmez; arşivlenmiş ya da bilinmeyen filtre URL'de olsa da yok sayılır.
+  const filtreler = useMemo(() => (tanim ? tanim.filtreleriCoz(fParam) : []), [tanim, fParam])
   const liste = params.get('g') === 'liste'
   const hepsi = params.get('hepsi') === '1'
 
@@ -31,12 +33,12 @@ export default function HaritaSayfasi() {
   }
 
   const degistir = (anahtar) => {
-    const simdiki = filtreleriCoz(new URLSearchParams(window.location.search).get('f'))
+    const simdiki = tanim.filtreleriCoz(new URLSearchParams(window.location.search).get('f'))
     const yeni = simdiki.includes(anahtar) ? simdiki.filter((x) => x !== anahtar) : [...simdiki, anahtar]
-    guncelle({ f: filtreleriCoz(yeni.join(',')).join(',') })
+    guncelle({ f: tanim.filtreleriCoz(yeni.join(',')).join(',') })
   }
 
-  const gruplar = useMemo(() => (dizin ? sonuclariGrupla(dizin.mekanlar, filtreler, dizin) : null), [dizin, filtreler])
+  const gruplar = useMemo(() => (dizin ? sonuclariGrupla(dizin.mekanlar, filtreler, dizin, dizin.tanim) : null), [dizin, filtreler])
   const sonuclar = useMemo(() => {
     const m = new Map()
     if (gruplar) for (const [sonuc, ogeler] of Object.entries(gruplar)) for (const o of ogeler) m.set(o.mekan.id, sonuc)

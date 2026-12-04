@@ -1,7 +1,7 @@
 // Ekip panelinin kriter formu ve kayıt listesi için saf yardımcılar (arayüz bilmez).
 // Bir "satır", formdaki tek kriterin hâlidir: { deger, yerinde, olcum_zamani, olcum_cihazi }.
 // Satırlar nesnesi: { [kriterAnahtari]: satir }.
-import { nesneKriterleri } from '../data/kriterler.js'
+// tanim: kriter tanımları (src/lib/tanimlar.js); yalnızca aktif kriterler sayılır ve gösterilir.
 
 export const bosSatir = () => ({ deger: '', yerinde: false, olcum_zamani: '', olcum_cihazi: '' })
 
@@ -18,7 +18,7 @@ export function yerelSaat(iso) {
 /** Kaydedilmiş veriden formun başlangıç satırları. id yoksa (yeni kayıt) hepsi boş. */
 export function kayitSatirlari(dizin, nesne, id) {
   return Object.fromEntries(
-    nesneKriterleri(nesne).map((k) => {
+    dizin.tanim.nesneKriterleri(nesne).map((k) => {
       const a = id != null ? dizin.alan(nesne, id, k.anahtar) : null
       return [
         k.anahtar,
@@ -43,8 +43,8 @@ export function bagliAktif(kriter, satirlar) {
  * Doluluk sayacı. Üst alanı "var" olmayan bağlı kriterler sayılmaz (ör. rampa yoksa rampa genişliği).
  * @returns {{ dolu: number, toplam: number, dogrulanmis: number }}
  */
-export function doluluk(nesne, satirlar, grup) {
-  const gecerli = nesneKriterleri(nesne, grup).filter((k) => bagliAktif(k, satirlar))
+export function doluluk(tanim, nesne, satirlar, grup) {
+  const gecerli = tanim.nesneKriterleri(nesne, grup).filter((k) => bagliAktif(k, satirlar))
   const dolular = gecerli.filter((k) => dolu(satirlar[k.anahtar]))
   return {
     dolu: dolular.length,
@@ -75,9 +75,9 @@ export function satiriTemizle() {
 }
 
 /** Dolu ve geçerli (bağlıysa üst alanı "var") tüm satırları "yerinde doğrulandı" yapar. */
-export function tumunuDogrula(nesne, satirlar) {
+export function tumunuDogrula(tanim, nesne, satirlar) {
   const yeni = { ...satirlar }
-  for (const k of nesneKriterleri(nesne)) {
+  for (const k of tanim.nesneKriterleri(nesne)) {
     if (dolu(yeni[k.anahtar]) && bagliAktif(k, satirlar)) yeni[k.anahtar] = { ...yeni[k.anahtar], yerinde: true }
   }
   return yeni
@@ -91,11 +91,11 @@ export function tumunuDogrula(nesne, satirlar) {
  * - Ölçüm kriterleri (kriterler.js'de olcum: true) hiç kopyalanmaz: her mekânın kendi ölçümüdür.
  * @returns {{ satirlar, kopyalanan: string[], atlanan: string[] }} atlanan: ölçüm kriterlerinin anahtarları
  */
-export function kriterleriKopyala(nesne, hedef, kaynak) {
+export function kriterleriKopyala(tanim, nesne, hedef, kaynak) {
   const satirlar = { ...hedef }
   const kopyalanan = []
   const atlanan = []
-  for (const k of nesneKriterleri(nesne)) {
+  for (const k of tanim.nesneKriterleri(nesne)) {
     if (k.olcum) {
       atlanan.push(k.anahtar)
       continue
@@ -129,7 +129,7 @@ const TABLO_SIRASI = { binalar: 0, girisler: 1, mekanlar: 2 }
  */
 export function kayitListesi(dizin, { metin = '', tur = 'tumu', bos = false, dogrulanmamis = false } = {}) {
   const alt = (tablo, x) => {
-    const d = doluluk(NESNE[tablo], kayitSatirlari(dizin, NESNE[tablo], x.id))
+    const d = doluluk(dizin.tanim, NESNE[tablo], kayitSatirlari(dizin, NESNE[tablo], x.id))
     return { tablo, kayit: x, binaAd: dizin.bina(x.bina_id)?.ad ?? '', doluluk: d, eksik: eksiklik(d) }
   }
   const girisler = dizin.girisler.map((x) => alt('girisler', x))

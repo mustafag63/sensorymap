@@ -1,5 +1,6 @@
 import { useId } from 'react'
-import { OLCUM_CIHAZLARI, degerMetni, kriterBul, sinirDisi } from '../../data/kriterler.js'
+import { OLCUM_CIHAZLARI, sinirDisi } from '../../data/kriterler.js'
+import { useVeri } from '../../lib/veriBaglami.js'
 import { bosSatir, satiriTemizle } from '../../lib/panelKriter.js'
 import { METIN } from '../../sabitler.js'
 import DurumRozeti from '../DurumRozeti.jsx'
@@ -14,12 +15,13 @@ const bosMu = (s) => Object.keys(bosSatir()).every((a) => !s[a])
  */
 export default function KriterDuzenleyici({ kriter, satir, degistir, kayitliDurum = 'veri_yok', degisti = false, aktif = true }) {
   const kimlik = useId()
+  const { kriterBulTum, degerMetni } = useVeri().dizin.tanim
   const guncelle = (ek) => degistir({ ...satir, ...ek })
   const bos = satir.deger === ''
   const sinir = kriter.tip === 'sayi' && !bos ? sinirDisi(kriter, satir.deger) : null
   const etiketEk = <span className="visually-hidden"> ({kriter.etiket})</span>
 
-  const aciklamalar = [kriter.kararKurali && `${kimlik}-kural`, sinir && `${kimlik}-sinir`, !aktif && `${kimlik}-pasif`]
+  const aciklamalar = [kriter.aciklama && `${kimlik}-kural`, sinir && `${kimlik}-sinir`, !aktif && `${kimlik}-pasif`]
     .filter(Boolean)
     .join(' ')
   const ortak = { id: kimlik, disabled: !aktif, 'aria-describedby': aciklamalar || undefined }
@@ -58,7 +60,7 @@ export default function KriterDuzenleyici({ kriter, satir, degistir, kayitliDuru
     girdi = <input {...ortak} type="text" maxLength={200} value={satir.deger} onChange={(e) => guncelle({ deger: e.target.value })} />
   }
 
-  const ust = kriter.bagli && kriterBul(kriter.bagli.alan)
+  const ust = kriter.bagli && kriterBulTum(kriter.bagli.alan)
 
   return (
     <div className={`kriter-duzenleyici${degisti ? ' kriter-degisti' : ''}${aktif ? '' : ' kriter-pasif'}`}>
@@ -97,9 +99,9 @@ export default function KriterDuzenleyici({ kriter, satir, degistir, kayitliDuru
         </button>
       </div>
 
-      {kriter.kararKurali && (
+      {kriter.aciklama && (
         <p id={`${kimlik}-kural`} className="ipucu kriter-ipucu">
-          {kriter.kararKurali}
+          {kriter.aciklama}
         </p>
       )}
       {sinir && (

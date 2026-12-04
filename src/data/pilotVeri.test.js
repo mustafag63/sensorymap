@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { pilotVeri } from './pilotVeri.js'
-import { gecerliDeger } from './kriterler.js'
+import { VARSAYILAN_TANIMLAR as T } from '../lib/tanimlar.js'
 import { dizinOlustur } from '../lib/dizin.js'
 import { mekanEslesmesi } from '../lib/eslesme.js'
 
 const { binalar, girisler, mekanlar, alanlar } = pilotVeri
 const dizin = dizinOlustur(pilotVeri)
 const mekanAdi = (bina, ad) => mekanlar.find((m) => m.ad === ad && binalar.find((b) => b.id === m.bina_id).ad === bina)
-const sonuc = (bina, ad, filtreler) => mekanEslesmesi(mekanAdi(bina, ad), filtreler, dizin).sonuc
+const sonuc = (bina, ad, filtreler) => mekanEslesmesi(mekanAdi(bina, ad), filtreler, dizin, T).sonuc
 
 describe('pilot verisi (CONTEXT §5–§6)', () => {
   it('9 bina, 14 giriş, 15 mekân', () => {
@@ -21,7 +21,7 @@ describe('pilot verisi (CONTEXT §5–§6)', () => {
   })
 
   it('her alan değeri kriter listesine uygun ve tekil', () => {
-    for (const a of alanlar) expect(gecerliDeger(a.nesne_turu, a.alan_adi, a.deger), `${a.alan_adi}=${a.deger}`).toBe(true)
+    for (const a of alanlar) expect(T.gecerliDeger(a.nesne_turu, a.alan_adi, a.deger), `${a.alan_adi}=${a.deger}`).toBe(true)
     const anahtarlar = alanlar.map((a) => `${a.nesne_turu}|${a.nesne_id}|${a.alan_adi}`)
     expect(new Set(anahtarlar).size).toBe(anahtarlar.length)
   })

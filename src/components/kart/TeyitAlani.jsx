@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { degerMetni } from '../../data/kriterler.js'
 import { teyitEt } from '../../lib/veri.js'
 import { useVeri } from '../../lib/veriBaglami.js'
 import { METIN } from '../../sabitler.js'
@@ -72,7 +71,7 @@ export default function TeyitAlani({ nesne_turu, nesne_id, alan }) {
       </p>
       {itirazlar.map((b) => (
         <div key={b.id}>
-          <p className="kriter-not">{METIN.kart.itirazDetay(degerMetni(alan.alan_adi, b.deger))}</p>
+          <p className="kriter-not">{METIN.kart.itirazDetay(dizin.tanim.degerMetni(alan.alan_adi, b.deger))}</p>
           <TeyitDugmesi bildirim={b} onSonuc={setMesaj} />
         </div>
       ))}

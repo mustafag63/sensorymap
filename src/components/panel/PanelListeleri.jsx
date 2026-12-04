@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { degerMetni, kriterBul } from '../../data/kriterler.js'
 import { hataBildirimleriGetir, hataCozuldu } from '../../lib/veri.js'
 import { useVeri } from '../../lib/veriBaglami.js'
 import { METIN, tarihMetni } from '../../sabitler.js'
@@ -95,8 +94,8 @@ export function BekleyenListesi() {
               <td>
                 <NesneLinki dizin={dizin} nesne_turu={b.nesne_turu} nesne_id={b.nesne_id} />
               </td>
-              <td>{kriterBul(b.alan_adi)?.etiket ?? b.alan_adi}</td>
-              <td>{degerMetni(b.alan_adi, b.deger)}</td>
+              <td>{dizin.tanim.kriterBulTum(b.alan_adi)?.etiket ?? b.alan_adi}</td>
+              <td>{dizin.tanim.degerMetni(b.alan_adi, b.deger)}</td>
               <td>{tarihMetni(b.tarih)}</td>
               <td>{METIN.panel.teyit(b.teyit_sayisi)}</td>
             </tr>

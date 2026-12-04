@@ -1,4 +1,5 @@
 // Ham veriden hızlı arama yapısı kurar (saf fonksiyon; arayüz ve eşleşme motoru kullanır).
+import { VARSAYILAN_TANIMLAR, tanimlarOlustur } from './tanimlar.js'
 
 function grupla(liste, anahtar) {
   const m = new Map()
@@ -9,7 +10,15 @@ function grupla(liste, anahtar) {
   return m
 }
 
-export function dizinOlustur({ binalar = [], girisler = [], mekanlar = [], alanlar = [], bekleyenBildirimler = [] }) {
+/**
+ * kriterTanimlari / filtreTanimlari (JS biçiminde) verilmezse kriterler.js varsayılanları kullanılır.
+ * tanimTablolari: false → veritabanında tanım tabloları yok (migration uygulanmamış); panel düzenlemeyi kapatır.
+ */
+export function dizinOlustur({
+  binalar = [], girisler = [], mekanlar = [], alanlar = [], bekleyenBildirimler = [],
+  kriterTanimlari, filtreTanimlari, tanimTablolari = true,
+}) {
+  const tanim = kriterTanimlari ? tanimlarOlustur({ kriterler: kriterTanimlari, filtreler: filtreTanimlari ?? [] }) : VARSAYILAN_TANIMLAR
   const alanMap = new Map(alanlar.map((a) => [`${a.nesne_turu}:${a.nesne_id}:${a.alan_adi}`, a]))
   const binaMap = new Map(binalar.map((b) => [b.id, b]))
   const mekanMap = new Map(mekanlar.map((m) => [m.id, m]))
@@ -18,6 +27,9 @@ export function dizinOlustur({ binalar = [], girisler = [], mekanlar = [], alanl
   const binaMekanlari = grupla(mekanlar, 'bina_id')
 
   return {
+    tanim,
+    tanimTablolari,
+    alanlar,
     binalar,
     girisler,
     mekanlar,

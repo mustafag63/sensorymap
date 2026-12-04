@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { dizinOlustur } from './dizin.js'
-import { filtreSonucu, filtreleriCoz, mekanEslesmesi, sonuclariGrupla } from './eslesme.js'
-import { FILTRELER, filtreBul } from '../data/kriterler.js'
+import { filtreOnizlemesi, filtreSonucu, mekanEslesmesi, sonuclariGrupla } from './eslesme.js'
+import { FILTRELER, KRITERLER } from '../data/kriterler.js'
+import { VARSAYILAN_TANIMLAR as TANIM, tanimlarOlustur } from './tanimlar.js'
+
+const { filtreBul, filtreleriCoz } = TANIM
 import { ornekVeri } from '../data/ornekVeri.js'
 
 const D = 'dogrulanmis'
@@ -24,7 +27,7 @@ function kur({ kat = 1, girisler = [{ id: 1 }], alanlar = [] } = {}) {
 
 const es = (filtreler, secenek) => {
   const { dizin, mekan } = kur(secenek)
-  return mekanEslesmesi(mekan, filtreler, dizin)
+  return mekanEslesmesi(mekan, filtreler, dizin, TANIM)
 }
 
 // "Asansörle ulaşılabilir" için iki doğrulanmış alan (2026-11-27: tekerlekli sandalye uygunluğu filtrede değil).
@@ -361,7 +364,7 @@ describe('uygun ve uygun değil', () => {
 describe('örnek veri', () => {
   const dizin = dizinOlustur(ornekVeri)
   const grupla = (f) => {
-    const g = sonuclariGrupla(dizin.mekanlar, f, dizin)
+    const g = sonuclariGrupla(dizin.mekanlar, f, dizin, TANIM)
     return Object.fromEntries(Object.entries(g).map(([k, v]) => [k, v.map((x) => x.mekan.id)]))
   }
 
@@ -399,5 +402,29 @@ describe('filtreleriCoz', () => {
   it('boş parametre', () => {
     expect(filtreleriCoz(null)).toEqual([])
     expect(filtreleriCoz('')).toEqual([])
+  })
+})
+
+describe('tanımlar parametre olarak gelir (veritabanından yönetilen filtreler)', () => {
+  const { dizin, mekan } = kur({ kat: 0, alanlar: [['mekan', 1, 'baskin_isik', 'led', D], ['mekan', 1, 'muzik', 'yok', D]] })
+
+  it('yeni bir filtre kod değişmeden çalışır', () => {
+    const muziksiz = { anahtar: 'muziksiz', etiket: 'Müzik yok', seviye: 'mekan', kosullar: [[{ alan: 'muzik', degerler: ['yok'] }]], aktif: true, sira: 5 }
+    const tanim = tanimlarOlustur({ kriterler: KRITERLER, filtreler: [...FILTRELER, muziksiz] })
+    expect(mekanEslesmesi(mekan, ['muziksiz'], dizin, tanim).sonuc).toBe('uygun')
+    expect(tanim.filtreler[0].anahtar).toBe('muziksiz') // sira 5: en başta
+  })
+
+  it('arşivlenmiş filtre yok sayılır (URL’de olsa da)', () => {
+    const tanim = tanimlarOlustur({ kriterler: KRITERLER, filtreler: FILTRELER.map((f) => (f.anahtar === 'dogal_isik' ? { ...f, aktif: false } : f)) })
+    expect(tanim.filtreleriCoz('dogal_isik,asansor')).toEqual(['asansor'])
+    expect(mekanEslesmesi(mekan, ['dogal_isik'], dizin, tanim).sonuc).toBeNull()
+    expect(mekanEslesmesi(mekan, ['dogal_isik'], dizin, TANIM).sonuc).toBe('uygun_degil')
+  })
+
+  it('taslak filtre önizlemesi: uygun / eksik / uygun değil sayıları', () => {
+    const taslak = { anahtar: 'x', seviye: 'mekan', kosullar: [[{ alan: 'baskin_isik', degerler: ['led'] }]] }
+    expect(filtreOnizlemesi(taslak, dizin.mekanlar, dizin)).toEqual({ uygun: 1, eksik: 0, uygun_degil: 0 })
+    expect(filtreOnizlemesi({ ...taslak, kosullar: [[{ alan: 'oturma', degerler: ['seyrek'] }]] }, dizin.mekanlar, dizin)).toEqual({ uygun: 0, eksik: 1, uygun_degil: 0 })
   })
 })

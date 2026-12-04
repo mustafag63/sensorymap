@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { KRITERLER, kriterBul, nesneKriterleri } from '../data/kriterler.js'
+import { KRITERLER } from '../data/kriterler.js'
+import { VARSAYILAN_TANIMLAR as T } from './tanimlar.js'
 import { dizinOlustur } from './dizin.js'
 import {
   bagliAktif,
@@ -14,6 +15,8 @@ import {
   satiriTemizle,
   tumunuDogrula,
 } from './panelKriter.js'
+
+const { kriterBul, nesneKriterleri } = T
 
 const satir = (deger, yerinde = false) => ({ ...bosSatir(), deger, yerinde })
 const bosSatirlar = (nesne) => Object.fromEntries(nesneKriterleri(nesne).map((k) => [k.anahtar, bosSatir()]))
@@ -39,28 +42,28 @@ describe('bağlı alanlar', () => {
 
 describe('doluluk sayacı', () => {
   it('boş girişte bağlı alanlar paydaya girmez', () => {
-    expect(doluluk('giris', bosSatirlar('giris'))).toEqual({ dolu: 0, toplam: girisToplam - bagliGiris, dogrulanmis: 0 })
+    expect(doluluk(T, 'giris', bosSatirlar('giris'))).toEqual({ dolu: 0, toplam: girisToplam - bagliGiris, dogrulanmis: 0 })
   })
 
   it('rampa "var" olunca rampa alanları sayılır; doğrulanmışlar ayrı sayılır', () => {
     const s = { ...bosSatirlar('giris'), rampa_var: satir('var', true), rampa_genislik_cm: satir('130'), basamaksiz: satir('var', true) }
-    expect(doluluk('giris', s)).toEqual({ dolu: 3, toplam: girisToplam, dogrulanmis: 2 })
+    expect(doluluk(T, 'giris', s)).toEqual({ dolu: 3, toplam: girisToplam, dogrulanmis: 2 })
   })
 
   it('rampa "yok" iken kayıtlı rampa genişliği sayılmaz', () => {
     const s = { ...bosSatirlar('giris'), rampa_var: satir('yok'), rampa_genislik_cm: satir('130') }
-    expect(doluluk('giris', s)).toEqual({ dolu: 1, toplam: girisToplam - bagliGiris, dogrulanmis: 0 })
+    expect(doluluk(T, 'giris', s)).toEqual({ dolu: 1, toplam: girisToplam - bagliGiris, dogrulanmis: 0 })
   })
 
   it('gruba göre sayar (mekân: fiziksel + duyusal = toplam)', () => {
     const s = bosSatirlar('mekan')
-    const f = doluluk('mekan', s, 'fiziksel')
-    const d = doluluk('mekan', s, 'duyusal')
+    const f = doluluk(T, 'mekan', s, 'fiziksel')
+    const d = doluluk(T, 'mekan', s, 'duyusal')
     expect(f.toplam + d.toplam).toBe(mekanToplam - bagliMekan)
   })
 
   it('boşluk karakteri dolu sayılmaz', () => {
-    expect(doluluk('giris', { ...bosSatirlar('giris'), acik_saatler: satir('  ') }).dolu).toBe(0)
+    expect(doluluk(T, 'giris', { ...bosSatirlar('giris'), acik_saatler: satir('  ') }).dolu).toBe(0)
   })
 
   it('eksiklik: boş alan ve doğrulanmamış değer ayrı', () => {
@@ -92,7 +95,7 @@ describe('toplu "yerinde doğrulandı"', () => {
       rampa_var: satir('yok'),
       rampa_genislik_cm: satir('130'),
     }
-    const y = tumunuDogrula('giris', s)
+    const y = tumunuDogrula(T, 'giris', s)
     expect(y.basamaksiz.yerinde).toBe(true)
     expect(y.rampa_var.yerinde).toBe(true)
     expect(y.rampa_genislik_cm.yerinde).toBe(false) // rampa yok: pasif alan doğrulanmaz
@@ -113,7 +116,7 @@ describe('başka mekândan kopyalama', () => {
 
   it('olcum: true olan hiçbir alanı kopyalamaz', () => {
     const hedef = { ...bosSatirlar('mekan'), gurultu_yogun: satir('orta') }
-    const { satirlar, atlanan } = kriterleriKopyala('mekan', hedef, kaynak)
+    const { satirlar, atlanan } = kriterleriKopyala(T, 'mekan', hedef, kaynak)
     expect(satirlar.gurultu_yogun).toEqual(satir('orta'))
     expect(satirlar.gurultu_sakin).toEqual(bosSatir())
     expect(satirlar.gurultu_yogun_db).toEqual(bosSatir())
@@ -122,7 +125,7 @@ describe('başka mekândan kopyalama', () => {
   })
 
   it('"yerinde doğrulandı" işaretini kopyalamaz', () => {
-    const { satirlar, kopyalanan } = kriterleriKopyala('mekan', bosSatirlar('mekan'), kaynak)
+    const { satirlar, kopyalanan } = kriterleriKopyala(T, 'mekan', bosSatirlar('mekan'), kaynak)
     expect(satirlar.baskin_isik).toEqual(satir('dogal', false))
     expect(satirlar.oturma).toEqual(satir('seyrek', false))
     expect(kopyalanan.sort()).toEqual(['baskin_isik', 'oturma'])
@@ -130,14 +133,14 @@ describe('başka mekândan kopyalama', () => {
 
   it('hedefte aynı değer varsa doğrulamasını korur ve kopyalanan sayılmaz', () => {
     const hedef = { ...bosSatirlar('mekan'), oturma: satir('seyrek', true) }
-    const { satirlar, kopyalanan } = kriterleriKopyala('mekan', hedef, kaynak)
+    const { satirlar, kopyalanan } = kriterleriKopyala(T, 'mekan', hedef, kaynak)
     expect(satirlar.oturma).toEqual(satir('seyrek', true))
     expect(kopyalanan).toEqual(['baskin_isik'])
   })
 
   it('kaynakta boş olan alan hedefteki değeri silmez', () => {
     const hedef = { ...bosSatirlar('mekan'), muzik: satir('var', true) }
-    expect(kriterleriKopyala('mekan', hedef, kaynak).satirlar.muzik).toEqual(satir('var', true))
+    expect(kriterleriKopyala(T, 'mekan', hedef, kaynak).satirlar.muzik).toEqual(satir('var', true))
   })
 })
 

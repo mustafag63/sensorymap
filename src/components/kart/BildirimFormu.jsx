@@ -1,12 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { gecerliDeger, kriterBul, nesneKriterleri } from '../../data/kriterler.js'
 import { bildirimGonder } from '../../lib/veri.js'
 import { useVeri } from '../../lib/veriBaglami.js'
 import { METIN } from '../../sabitler.js'
 
-// Seçenekler ve doğrulama yalnızca kriterler.js'den gelir.
+// Seçenekler ve doğrulama tanımlardan (dizin.tanim) gelir; arşivlenmiş kriterler listelenmez.
 // Yalnızca ekibin girdiği alanlar (ör. sayısal gürültü ölçümü) bu formda listelenmez.
-const bildirilebilir = (nesne) => nesneKriterleri(nesne).filter((k) => !k.yalnizEkip)
+const bildirilebilir = (tanim, nesne) => tanim.nesneKriterleri(nesne).filter((k) => !k.yalnizEkip)
 function DegerGirisi({ id, kriter, deger, setDeger }) {
   if (kriter.tip === 'secim') {
     return (
@@ -30,6 +29,7 @@ function DegerGirisi({ id, kriter, deger, setDeger }) {
 
 export default function BildirimFormu({ mekan, girisler, kapat }) {
   const { dizin, yenile } = useVeri()
+  const { tanim } = dizin
   const kimlik = useId()
   const ilkAlan = useRef(null)
 
@@ -43,23 +43,23 @@ export default function BildirimFormu({ mekan, girisler, kapat }) {
   ]
   const [hedefAnahtari, setHedefAnahtari] = useState(hedefler[0].anahtar)
   const hedef = hedefler.find((h) => h.anahtar === hedefAnahtari)
-  const kriterler = bildirilebilir(hedef.nesne_turu)
+  const kriterler = bildirilebilir(tanim, hedef.nesne_turu)
   const [kriterAnahtari, setKriterAnahtari] = useState(kriterler[0].anahtar)
-  const kriter = kriterBul(kriterAnahtari)
+  const kriter = tanim.kriterBul(kriterAnahtari)
   const [deger, setDeger] = useState('')
   const [hata, setHata] = useState(null)
   const [gonderiliyor, setGonderiliyor] = useState(false)
 
   const hedefSec = (anahtar) => {
     setHedefAnahtari(anahtar)
-    setKriterAnahtari(bildirilebilir(hedefler.find((h) => h.anahtar === anahtar).nesne_turu)[0].anahtar)
+    setKriterAnahtari(bildirilebilir(tanim, hedefler.find((h) => h.anahtar === anahtar).nesne_turu)[0].anahtar)
     setDeger('')
   }
 
   const gonder = async (e) => {
     e.preventDefault()
     const temiz = kriter.tip === 'metin' ? deger.trim() : deger
-    if (!gecerliDeger(hedef.nesne_turu, kriter.anahtar, temiz)) {
+    if (!tanim.gecerliDeger(hedef.nesne_turu, kriter.anahtar, temiz)) {
       setHata(METIN.hatalar.gecersizDeger)
       return
     }
@@ -110,7 +110,7 @@ export default function BildirimFormu({ mekan, girisler, kapat }) {
             </option>
           ))}
         </select>
-        {kriter.kararKurali && <p className="ipucu">{kriter.kararKurali}</p>}
+        {kriter.aciklama && <p className="ipucu">{kriter.aciklama}</p>}
       </div>
       <div className="form-alani">
         <label htmlFor={`${kimlik}-deger`}>

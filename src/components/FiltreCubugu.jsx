@@ -1,12 +1,15 @@
-import { FILTRELER } from '../data/kriterler.js'
+import { useVeri } from '../lib/veriBaglami.js'
 import { METIN } from '../sabitler.js'
 
 export default function FiltreCubugu({ secili, degistir, temizle, liste, gorunumSec }) {
+  const { dizin } = useVeri()
+  // Yalnızca aktif filtreler, panelde belirlenen sırayla.
+  const filtreler = dizin?.tanim.filtreler ?? []
   return (
     <div className="filtre-cubugu">
       <div className="filtre-satiri" role="group" aria-label={METIN.filtre.bolgeEtiketi}>
         <ul className="chipler">
-          {FILTRELER.map((f) => {
+          {filtreler.map((f) => {
             const acik = secili.includes(f.anahtar)
             return (
               <li key={f.anahtar}>

@@ -1,8 +1,10 @@
-// Kriter tanımlarının TEK kaynağı (SPEC §2, §4). Nergis Zeynep'in kesin listesine göre.
-// Arayüz, filtre motoru ve formlar buradan okur. Bir kriter değişirse bu dosya
-// ve supabase/migrations içindeki gecerli_kriter() fonksiyonu birlikte güncellenir
-// (src/lib/kriterler.test.js ikisinin uyumunu denetler).
-// TODO(Sena Nur): Eşikler onaylanınca `uygun` sınırları güncellenecek.
+// VARSAYILAN kriter ve filtre tanımları (SPEC §2, §4). Nergis Zeynep'in kesin listesine göre.
+// 2026-12-04'ten beri canlı sitede tanımların kaynağı veritabanıdır (kriter_tanimlari,
+// filtre_tanimlari; ekip panelden yönetir). Bu dosya yalnızca:
+//  - örnek veri modunun ve testlerin varsayılan kaynağıdır,
+//  - migration 20261204120000'deki başlangıç tanımlarının kaynağıdır (npm run tanim-sql),
+//  - tanım tabloları henüz yoksa (migration uygulanmadan) sitenin yedeğidir.
+// Arayüz tanımlara src/lib/tanimlar.js (dizin.tanim) üzerinden erişir.
 
 const s = (deger, etiket) => ({ deger, etiket })
 
@@ -31,12 +33,13 @@ const VAR_YOK = [s('var', 'Var'), s('yok', 'Yok')]
 const RAMPA_VARSA = { alan: 'rampa_var', degerler: ['var'] }
 const ASANSOR_VARSA = { alan: 'asansor_var', degerler: ['var'] }
 
+// aciklama: alanın altında ipucu olarak gösterilen karar kuralı.
 // nesne: 'giris' | 'mekan'; grup: 'fiziksel' | 'duyusal'; tip: 'secim' | 'sayi' | 'metin'
 // uygun: { enAz } ya da { enFazla } → kartta sınır dışı değere uyarı.
 // bagli: üst alan bu değerlerden biri değilse (ör. rampa yok) kartta gizlenir.
 // yalnizEkip: kullanıcı bildirim formunda listelenmez (veritabanı da reddeder).
 // kartta: false → değer kartta satır olarak gösterilmez (ör. dB sayısı; SPEC §7 "sayı değil aralık").
-export const KRITERLER = [
+const KRITER_LISTESI = [
   // §2.1 Giriş kriterleri (fiziksel)
   {
     anahtar: 'giris_turu', nesne: 'giris', grup: 'fiziksel', etiket: 'Giriş türü', tip: 'secim',
@@ -44,7 +47,7 @@ export const KRITERLER = [
   },
   {
     anahtar: 'basamaksiz', nesne: 'giris', grup: 'fiziksel', etiket: 'Basamaksız giriş', tip: 'secim', secenekler: VAR_YOK,
-    kararKurali: 'Kapıya kadar basamak yok ve eşik en fazla 1,3 cm.',
+    aciklama: 'Kapıya kadar basamak yok ve eşik en fazla 1,3 cm.',
   },
   { anahtar: 'esik_cm', nesne: 'giris', grup: 'fiziksel', etiket: 'Eşik yüksekliği', tip: 'sayi', birim: 'cm', uygun: { enFazla: 1.3 } },
   { anahtar: 'kapi_genisligi_cm', nesne: 'giris', grup: 'fiziksel', etiket: 'Kapı net genişliği', tip: 'sayi', birim: 'cm', uygun: { enAz: 90 } },
@@ -58,7 +61,7 @@ export const KRITERLER = [
   },
   {
     anahtar: 'rampa_egim_yuzde', nesne: 'giris', grup: 'fiziksel', etiket: 'Rampa eğimi', tip: 'sayi', birim: '%', bagli: RAMPA_VARSA,
-    kararKurali: 'Yükseklik 15 cm’e kadar en fazla %8; daha yüksekte %7–%5.',
+    aciklama: 'Yükseklik 15 cm’e kadar en fazla %8; daha yüksekte %7–%5.',
   },
 
   // §2.2 Mekân kriterleri, fiziksel (kat, mekanlar tablosunda ayrı sütundur)
@@ -73,7 +76,7 @@ export const KRITERLER = [
   {
     anahtar: 'asansor_tekerlekli', nesne: 'mekan', grup: 'fiziksel', etiket: 'Asansör tekerlekli sandalyeye', tip: 'secim', bagli: ASANSOR_VARSA,
     secenekler: [s('uygun', 'Uygun'), s('uygun_degil', 'Uygun değil')],
-    kararKurali: 'Uygun: kabin en az 110 × 140 cm, kapı en az 90 cm (TS EN 81-70).',
+    aciklama: 'Uygun: kabin en az 110 × 140 cm, kapı en az 90 cm (TS EN 81-70).',
   },
   { anahtar: 'asansor_kabin', nesne: 'mekan', grup: 'fiziksel', etiket: 'Asansör kabin ölçüsü (cm)', tip: 'metin', bagli: ASANSOR_VARSA },
   {
@@ -88,7 +91,7 @@ export const KRITERLER = [
   {
     anahtar: 'gurultu_yogun_db', nesne: 'mekan', grup: 'duyusal', etiket: 'Gürültü ölçümü (yoğun saat)', tip: 'sayi', birim: 'dB',
     olcum: true, yalnizEkip: true, kartta: false,
-    kararKurali:
+    aciklama:
       'Yoğun saatte ölçülen ortalama ses düzeyi (dB). Referans cihaz: iPad + NIOSH SLM. 47–53 dB “sınıra yakın” sayılır; “Sessiz” filtresi için ölçüm 47 dB’in altında olmalı.',
   },
   { anahtar: 'gurultu_sakin', nesne: 'mekan', grup: 'duyusal', etiket: 'Gürültü (sakin saat)', tip: 'secim', secenekler: GURULTU, olcum: true },
@@ -96,13 +99,13 @@ export const KRITERLER = [
   {
     anahtar: 'baskin_isik', nesne: 'mekan', grup: 'duyusal', etiket: 'Baskın ışık', tip: 'secim',
     secenekler: [s('dogal', 'Ağırlıklı doğal'), s('led', 'LED'), s('floresan', 'Floresan'), s('los', 'Loş')],
-    kararKurali: 'Ana oturma alanındaki baskın ışık kaynağı; gün ışığı ve lamba eşitse lamba türü yazılır.',
+    aciklama: 'Ana oturma alanındaki baskın ışık kaynağı; gün ışığı ve lamba eşitse lamba türü yazılır.',
   },
   { anahtar: 'acik_floresan', nesne: 'mekan', grup: 'duyusal', etiket: 'Açıkta floresan tüp', tip: 'secim', secenekler: VAR_YOK },
   {
     anahtar: 'oturma', nesne: 'mekan', grup: 'duyusal', etiket: 'Oturma yoğunluğu', tip: 'secim',
     secenekler: [s('seyrek', 'Seyrek'), s('orta', 'Orta'), s('sik', 'Sık')],
-    kararKurali:
+    aciklama:
       'Masalar arası tipik geçiş genişliği (TS 9111): Sık < 90 cm ya da sandalyeler birbirine değiyor; Orta ≥ 90 cm; Seyrek ≥ 150 cm.',
   },
   {
@@ -122,7 +125,7 @@ export const KRITERLER = [
 // ölçüm hiç yoksa `kosullar` (kategori) kullanılır. Ayrıntı: src/lib/eslesme.js
 const k = (alan, ...degerler) => ({ alan, degerler })
 const { sessizUst, ortaUst, yakinlik } = GURULTU_SINIRLARI
-export const FILTRELER = [
+const FILTRE_LISTESI = [
   { anahtar: 'basamaksiz', etiket: 'Basamaksız giriş', seviye: 'giris', kosullar: [[k('basamaksiz', 'var')]] },
   { anahtar: 'rampa', etiket: 'Rampa var', seviye: 'giris', kosullar: [[k('rampa_var', 'var')], [k('basamaksiz', 'var')]] },
   {
@@ -144,17 +147,23 @@ export const FILTRELER = [
   { anahtar: 'seyrek_oturma', etiket: 'Seyrek oturma', seviye: 'mekan', kosullar: [[k('oturma', 'seyrek')]] },
 ]
 
-export function kriterBul(anahtar) {
-  return KRITERLER.find((x) => x.anahtar === anahtar)
-}
+// Panelde ve kartta önce gösterilen kriterler: filtrelerin kullandıkları + giriş türü, kapı genişliği, eşik.
+export const TEMEL_KRITERLER = [
+  'giris_turu', 'basamaksiz', 'esik_cm', 'kapi_genisligi_cm', 'rampa_var',
+  'asansor_var', 'asansor_calisiyor', 'gurultu_yogun', 'gurultu_yogun_db', 'baskin_isik', 'acik_floresan', 'oturma',
+]
 
-export function nesneKriterleri(nesne, grup) {
-  return KRITERLER.filter((x) => x.nesne === nesne && (!grup || x.grup === grup))
-}
+// Tanım tablolarının sütunlarına karşılık gelen tam biçim (aktif, sıra, temel …).
+// sira 10'ar artar; araya ekleme ve yer değiştirme kolay olsun.
+export const KRITERLER = KRITER_LISTESI.map((k, i) => ({
+  aciklama: null, birim: null, uygun: null, bagli: null, olcum: false, yalnizEkip: false, kartta: true, secenekler: null,
+  ...k,
+  temel: TEMEL_KRITERLER.includes(k.anahtar),
+  aktif: true,
+  sira: (i + 1) * 10,
+}))
 
-export function filtreBul(anahtar) {
-  return FILTRELER.find((f) => f.anahtar === anahtar)
-}
+export const FILTRELER = FILTRE_LISTESI.map((f, i) => ({ aciklama: null, olcum: null, ...f, aktif: true, sira: (i + 1) * 10 }))
 
 export function mekanTuruEtiketi(tur) {
   return MEKAN_TURLERI.find((t) => t.deger === tur)?.etiket ?? tur
@@ -162,18 +171,6 @@ export function mekanTuruEtiketi(tur) {
 
 export function olcumCihaziEtiketi(cihaz) {
   return OLCUM_CIHAZLARI.find((c) => c.deger === cihaz)?.etiket ?? null
-}
-
-const sayiMetni = (n) => Number(n).toLocaleString('tr-TR')
-
-// Değerin okunabilir metni: seçenek etiketi, birimli sayı ya da serbest metin.
-export function degerMetni(anahtar, deger) {
-  if (deger == null || deger === '') return null
-  const kriter = kriterBul(anahtar)
-  if (!kriter) return String(deger)
-  if (kriter.tip === 'secim') return kriter.secenekler.find((x) => x.deger === deger)?.etiket ?? String(deger)
-  if (kriter.tip === 'sayi') return kriter.birim === '%' ? `%${sayiMetni(deger)}` : `${sayiMetni(deger)} ${kriter.birim ?? ''}`.trim()
-  return String(deger)
 }
 
 /** Sayısal değer önerilen sınırın dışındaysa { enAz } ya da { enFazla } döner, değilse null. */
@@ -229,14 +226,4 @@ export function gurultuNotlari(kategoriAlan, olcumAlan) {
   if (o.yakin) notlar.push(o.yakin)
   if (kategoriVar && kategoriAlan.deger !== o.kategori) notlar.push('celiski')
   return notlar
-}
-
-// supabase/migrations içindeki gecerli_kriter() ile aynı kurallar.
-// Sayılar en fazla 3 basamak ve 2 ondalık, nokta ile (ör. "1.3").
-export function gecerliDeger(nesne, anahtar, deger) {
-  const kriter = kriterBul(anahtar)
-  if (!kriter || kriter.nesne !== nesne || typeof deger !== 'string') return false
-  if (kriter.tip === 'secim') return kriter.secenekler.some((x) => x.deger === deger)
-  if (kriter.tip === 'sayi') return /^[0-9]{1,3}(\.[0-9]{1,2})?$/.test(deger)
-  return deger.trim().length >= 1 && deger.length <= 200
 }

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import { useVeri } from '../../lib/veriBaglami.js'
 import { girisleriSirala } from '../../lib/girisSirasi.js'
-import { gurultuNotlari, kriterGorunur, mekanTuruEtiketi, nesneKriterleri } from '../../data/kriterler.js'
+import { gurultuNotlari, kriterGorunur, mekanTuruEtiketi } from '../../data/kriterler.js'
 import { METIN, tarihMetni } from '../../sabitler.js'
 import KriterSatiri from './KriterSatiri.jsx'
 import TeyitAlani from './TeyitAlani.jsx'
@@ -10,7 +10,8 @@ import KartEylemleri from './KartEylemleri.jsx'
 import { useSayfaBasligi } from '../../lib/useSayfaBasligi.js'
 
 function sonGuncelleme(mekan, dizin) {
-  const tarihler = nesneKriterleri('mekan')
+  const tarihler = dizin.tanim
+    .nesneKriterleri('mekan')
     .map((k) => dizin.alan('mekan', mekan.id, k.anahtar)?.guncelleme)
     .filter(Boolean)
   return tarihler.sort().at(-1) ?? mekan.olusturma
@@ -100,7 +101,7 @@ export default function MekanKarti() {
                   {onerilen && <span className="onerilen"> — {METIN.kart.onerilenGiris}</span>}
                 </h4>
                 <ul className="kriter-listesi">
-                  {nesneKriterleri('giris')
+                  {dizin.tanim.nesneKriterleri('giris')
                     .filter((k) => kriterGorunur(k, (ad) => dizin.alan('giris', giris.id, ad)))
                     .map((k) => {
                     const alan = dizin.alan('giris', giris.id, k.anahtar)
@@ -118,7 +119,7 @@ export default function MekanKarti() {
           <section aria-labelledby="kart-fiziksel">
             <h3 id="kart-fiziksel">{METIN.kart.fiziksel}</h3>
             <ul className="kriter-listesi">
-              {nesneKriterleri('mekan', 'fiziksel')
+              {dizin.tanim.nesneKriterleri('mekan', 'fiziksel')
                 .filter((k) => kriterGorunur(k, (ad) => dizin.alan('mekan', mekan.id, ad)))
                 .map((k) => {
                 const alan = dizin.alan('mekan', mekan.id, k.anahtar)
@@ -134,7 +135,7 @@ export default function MekanKarti() {
           <section aria-labelledby="kart-duyusal">
             <h3 id="kart-duyusal">{METIN.kart.duyusal}</h3>
             <ul className="kriter-listesi">
-              {nesneKriterleri('mekan', 'duyusal')
+              {dizin.tanim.nesneKriterleri('mekan', 'duyusal')
                 .filter((k) => k.kartta !== false)
                 .filter((k) => kriterGorunur(k, (ad) => dizin.alan('mekan', mekan.id, ad)))
                 .map((k) => {

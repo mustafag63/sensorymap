@@ -1,7 +1,7 @@
 // Filtre motoru (SPEC §4). Saf fonksiyonlar: aynı girdi → aynı çıktı, yan etki yok.
 // Kural: yalnızca DOĞRULANMIŞ değerler bir filtreyi sağlar ya da sağlamaz;
 // teyitsiz veya eksik değer her zaman "eksik" sayılır ve asla "Uygun Eşleşme" vermez.
-import { FILTRELER, filtreBul } from '../data/kriterler.js'
+// Filtre tanımları parametre olarak gelir (tanim: src/lib/tanimlar.js; arayüzde dizin.tanim).
 
 // Birden çok sonucu birleştirir. VE: biri sağlamıyorsa sağlamaz, hepsi sağlıyorsa sağlar.
 // VEYA: biri sağlıyorsa sağlar, hepsi sağlamıyorsa sağlamaz. Geri kalan her durum "eksik".
@@ -67,13 +67,13 @@ export function filtreSonucu(filtre, mekan, dizin) {
 }
 
 /**
- * Seçilen filtreler VE ile birleşir.
+ * Seçilen filtreler VE ile birleşir. tanim: filtre tanımları (yalnızca aktif filtreler sayılır).
  * @returns {{ sonuc: 'uygun'|'eksik'|'uygun_degil'|null, detay: Array<{filtre, sonuc, durum?}> }}
  * Filtre seçilmemişse sonuc null'dır.
  */
-export function mekanEslesmesi(mekan, filtreAnahtarlari, dizin) {
+export function mekanEslesmesi(mekan, filtreAnahtarlari, dizin, tanim) {
   const detay = filtreAnahtarlari
-    .map(filtreBul)
+    .map((a) => tanim.filtreBul(a))
     .filter(Boolean)
     .map((filtre) => ({ filtre, ...filtreSonucu(filtre, mekan, dizin) }))
   if (detay.length === 0) return { sonuc: null, detay }
@@ -82,17 +82,24 @@ export function mekanEslesmesi(mekan, filtreAnahtarlari, dizin) {
   return { sonuc: 'uygun', detay }
 }
 
-export function sonuclariGrupla(mekanlar, filtreAnahtarlari, dizin) {
+export function sonuclariGrupla(mekanlar, filtreAnahtarlari, dizin, tanim) {
   const gruplar = { uygun: [], eksik: [], uygun_degil: [] }
   for (const mekan of mekanlar) {
-    const e = mekanEslesmesi(mekan, filtreAnahtarlari, dizin)
+    const e = mekanEslesmesi(mekan, filtreAnahtarlari, dizin, tanim)
     if (e.sonuc) gruplar[e.sonuc].push({ mekan, ...e })
   }
   return gruplar
 }
 
-/** URL'deki `f` parametresini geçerli, tekrarsız filtre anahtarlarına çevirir (FILTRELER sırasıyla). */
-export function filtreleriCoz(param) {
-  const secilen = new Set((param ?? '').split(','))
-  return FILTRELER.map((f) => f.anahtar).filter((a) => secilen.has(a))
+/**
+ * Tek bir filtrenin (kaydedilmemiş taslak da olabilir) tüm mekânlardaki sonuç sayıları.
+ * Paneldeki filtre kurucusunun önizlemesi için: { uygun, eksik, uygun_degil }.
+ */
+export function filtreOnizlemesi(filtre, mekanlar, dizin) {
+  const sayilar = { uygun: 0, eksik: 0, uygun_degil: 0 }
+  for (const mekan of mekanlar) {
+    const { sonuc } = filtreSonucu(filtre, mekan, dizin)
+    sayilar[sonuc === 'saglar' ? 'uygun' : sonuc === 'saglamaz' ? 'uygun_degil' : 'eksik'] += 1
+  }
+  return sayilar
 }

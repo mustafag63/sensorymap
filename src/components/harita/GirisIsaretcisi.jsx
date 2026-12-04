@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { Marker, Popup } from 'react-leaflet'
-import { nesneKriterleri, degerMetni, kriterGorunur } from '../../data/kriterler.js'
+import { kriterGorunur } from '../../data/kriterler.js'
 import { durumu } from '../../lib/dizin.js'
 import DurumRozeti from '../DurumRozeti.jsx'
 import { girisIkonu } from './ikonlar.js'
@@ -29,14 +29,14 @@ export default function GirisIsaretcisi({ giris, dizin }) {
         <div className="giris-popup">
           <OdakBaslik>{giris.ad}</OdakBaslik>
           <ul className="kriter-listesi kompakt">
-            {nesneKriterleri('giris')
+            {dizin.tanim.nesneKriterleri('giris')
               .filter((k) => kriterGorunur(k, (ad) => dizin.alan('giris', giris.id, ad)))
               .map((k) => {
               const alan = dizin.alan('giris', giris.id, k.anahtar)
               return (
                 <li key={k.anahtar}>
                   <span className="kriter-etiket">{k.etiket}:</span>{' '}
-                  <span className="kriter-deger">{degerMetni(k.anahtar, alan?.deger) ?? '—'}</span>{' '}
+                  <span className="kriter-deger">{dizin.tanim.degerMetni(k.anahtar, alan?.deger) ?? '—'}</span>{' '}
                   <DurumRozeti durum={durumu(alan)} />
                 </li>
               )
