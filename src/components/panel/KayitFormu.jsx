@@ -123,6 +123,17 @@ function SilmeKutusu({ tablo, mevcut, silindi }) {
   )
 }
 
+// Temel olmayan kriterler katlanmış "Ayrıntılar (N)" altında; zorla: true iken açılır.
+function AyrintiBolumu({ sayi, zorla, children }) {
+  const [acik, setAcik] = useState(false)
+  return (
+    <details className="ayrinti-bolumu" open={acik || zorla} onToggle={(e) => setAcik(e.currentTarget.open)}>
+      <summary>{P.ayrintilar(sayi)}</summary>
+      {children}
+    </details>
+  )
+}
+
 // Başka mekânın kayıtlı kriterlerini forma doldurur (kaydetmez; bkz. kriterleriKopyala).
 function KriterKopyalama({ mevcutId, kopyala }) {
   const { dizin } = useVeri()
@@ -196,6 +207,17 @@ function KayitFormu({ tablo, mevcut, kaydedildi, varsayilanBina, kirliBildir }) 
   useEffect(() => () => kirliBildir?.(false), [kirliBildir])
 
   const kriterDegistir = (anahtar) => (s) => setKriterler((onceki) => ({ ...onceki, [anahtar]: s }))
+  const duzenleyici = (k) => (
+    <KriterDuzenleyici
+      key={k.anahtar}
+      kriter={k}
+      satir={kriterler[k.anahtar]}
+      degistir={kriterDegistir(k.anahtar)}
+      kayitliDurum={mevcut ? (dizin.alan(nesne, mevcut.id, k.anahtar)?.durum ?? 'veri_yok') : 'veri_yok'}
+      degisti={degisenKriterler.includes(k.anahtar)}
+      aktif={bagliAktif(k, kriterler)}
+    />
+  )
   const dogrula = () => {
     const yeni = tumunuDogrula(tanim, nesne, kriterler)
     setKriterMesaji(P.tumunuDogrulandi(degisenAnahtarlar(kriterler, yeni).length))
@@ -356,17 +378,16 @@ function KayitFormu({ tablo, mevcut, kaydedildi, varsayilanBina, kirliBildir }) 
                     </span>
                   )}
                 </summary>
-                {liste.map((k) => (
-                  <KriterDuzenleyici
-                    key={k.anahtar}
-                    kriter={k}
-                    satir={kriterler[k.anahtar]}
-                    degistir={kriterDegistir(k.anahtar)}
-                    kayitliDurum={mevcut ? (dizin.alan(nesne, mevcut.id, k.anahtar)?.durum ?? 'veri_yok') : 'veri_yok'}
-                    degisti={degisenKriterler.includes(k.anahtar)}
-                    aktif={bagliAktif(k, kriterler)}
-                  />
-                ))}
+                {liste.filter((k) => k.temel).map(duzenleyici)}
+                {liste.some((k) => !k.temel) && (
+                  <AyrintiBolumu
+                    sayi={liste.filter((k) => !k.temel).length}
+                    // Kaydedilmemiş değişiklik içeren ayrıntılar kendiliğinden açılır.
+                    zorla={liste.some((k) => !k.temel && degisenKriterler.includes(k.anahtar))}
+                  >
+                    {liste.filter((k) => !k.temel).map(duzenleyici)}
+                  </AyrintiBolumu>
+                )}
               </details>
             )
           })}

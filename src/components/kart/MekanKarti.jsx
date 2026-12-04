@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router'
 import { useVeri } from '../../lib/veriBaglami.js'
 import { girisleriSirala } from '../../lib/girisSirasi.js'
@@ -15,6 +15,35 @@ function sonGuncelleme(mekan, dizin) {
     .map((k) => dizin.alan('mekan', mekan.id, k.anahtar)?.guncelleme)
     .filter(Boolean)
   return tarihler.sort().at(-1) ?? mekan.olusturma
+}
+
+/**
+ * Önce temel kriterler; diğerleri "Tüm ayrıntıları göster (N)" ile açılır.
+ * Temel kriter yoksa hepsi gösterilir. satir(k) → <KriterSatiri>.
+ */
+function KriterListesi({ kriterler, satir }) {
+  const kimlik = useId()
+  const [tumu, setTumu] = useState(false)
+  const temel = kriterler.filter((k) => k.temel)
+  const diger = kriterler.filter((k) => !k.temel)
+  if (temel.length === 0 || diger.length === 0) return <ul className="kriter-listesi">{kriterler.map(satir)}</ul>
+  return (
+    <>
+      <ul className="kriter-listesi">{temel.map(satir)}</ul>
+      <ul id={`${kimlik}-ayrinti`} className="kriter-listesi" hidden={!tumu}>
+        {diger.map(satir)}
+      </ul>
+      <button
+        type="button"
+        className="dugme dugme-ikincil dugme-kucuk ayrinti-dugmesi"
+        aria-expanded={tumu}
+        aria-controls={`${kimlik}-ayrinti`}
+        onClick={() => setTumu(!tumu)}
+      >
+        {tumu ? METIN.kart.ayrintilariGizle : METIN.kart.tumAyrintilar(diger.length)}
+      </button>
+    </>
+  )
 }
 
 // Mobilde alttan açılan panel, masaüstünde sağ yan panel (SPEC §5.3).
@@ -100,45 +129,41 @@ export default function MekanKarti() {
                   {giris.ad}
                   {onerilen && <span className="onerilen"> — {METIN.kart.onerilenGiris}</span>}
                 </h4>
-                <ul className="kriter-listesi">
-                  {dizin.tanim.nesneKriterleri('giris')
-                    .filter((k) => kriterGorunur(k, (ad) => dizin.alan('giris', giris.id, ad)))
-                    .map((k) => {
+                <KriterListesi
+                  kriterler={dizin.tanim.nesneKriterleri('giris').filter((k) => k.kartta !== false && kriterGorunur(k, (ad) => dizin.alan('giris', giris.id, ad)))}
+                  satir={(k) => {
                     const alan = dizin.alan('giris', giris.id, k.anahtar)
                     return (
                       <KriterSatiri key={k.anahtar} kriter={k} alan={alan}>
                         <TeyitAlani nesne_turu="giris" nesne_id={giris.id} alan={alan} />
                       </KriterSatiri>
                     )
-                  })}
-                </ul>
+                  }}
+                />
               </article>
             ))}
           </section>
 
           <section aria-labelledby="kart-fiziksel">
             <h3 id="kart-fiziksel">{METIN.kart.fiziksel}</h3>
-            <ul className="kriter-listesi">
-              {dizin.tanim.nesneKriterleri('mekan', 'fiziksel')
-                .filter((k) => kriterGorunur(k, (ad) => dizin.alan('mekan', mekan.id, ad)))
-                .map((k) => {
+            <KriterListesi
+              kriterler={dizin.tanim.nesneKriterleri('mekan', 'fiziksel').filter((k) => k.kartta !== false && kriterGorunur(k, (ad) => dizin.alan('mekan', mekan.id, ad)))}
+              satir={(k) => {
                 const alan = dizin.alan('mekan', mekan.id, k.anahtar)
                 return (
                   <KriterSatiri key={k.anahtar} kriter={k} alan={alan}>
                     <TeyitAlani nesne_turu="mekan" nesne_id={mekan.id} alan={alan} />
                   </KriterSatiri>
                 )
-              })}
-            </ul>
+              }}
+            />
           </section>
 
           <section aria-labelledby="kart-duyusal">
             <h3 id="kart-duyusal">{METIN.kart.duyusal}</h3>
-            <ul className="kriter-listesi">
-              {dizin.tanim.nesneKriterleri('mekan', 'duyusal')
-                .filter((k) => k.kartta !== false)
-                .filter((k) => kriterGorunur(k, (ad) => dizin.alan('mekan', mekan.id, ad)))
-                .map((k) => {
+            <KriterListesi
+              kriterler={dizin.tanim.nesneKriterleri('mekan', 'duyusal').filter((k) => k.kartta !== false && kriterGorunur(k, (ad) => dizin.alan('mekan', mekan.id, ad)))}
+              satir={(k) => {
                 const alan = dizin.alan('mekan', mekan.id, k.anahtar)
                 // Yoğun saat gürültüsünde sayısal ölçümden gelen notlar (dB sayısı gösterilmez).
                 const notlar =
@@ -148,8 +173,8 @@ export default function MekanKarti() {
                     <TeyitAlani nesne_turu="mekan" nesne_id={mekan.id} alan={alan} />
                   </KriterSatiri>
                 )
-              })}
-            </ul>
+              }}
+            />
             <p className="ipucu">{METIN.kart.gurultuNotu}</p>
           </section>
 
