@@ -1,6 +1,6 @@
 // Yalnızca klavyeyle tam akış: filtre seç → sonuç listesi → kart → teyit et → Esc.
 // Sonra ekip paneli (örnek veri modu): kayıt ara → aç → değer gir → temizle →
-// kaydetmeden başka kayda geçme uyarısı → Esc → kaydet.
+// kaydetmeden başka kayda geçme uyarısı → Esc → kaydet; yeni kriter ve yeni filtre ekleme.
 // Her adımda odaklanan öğenin görünür bir odak göstergesi olduğu da denetlenir.
 // Önce dev sunucusunu başlatın (npm run dev), sonra: npm run klavye
 import { chromium } from 'playwright-core'
@@ -97,7 +97,10 @@ if (!(await p.getByText('Örnek veri modu: giriş gerekmiyor').isVisible())) {
   await p.waitForTimeout(300)
   await kaydet('Enter ile kayıt açıldı, odak düzenlenen kayıt başlığında', /Düzenlenen giriş: ÖRNEK – Kuzey kapısı/)
 
-  n = await tabIle(/^Açık olduğu saatler$/, 120)
+  n = await tabIle(/^Ayrıntılar \(\d+\)$/, 120)
+  await p.keyboard.press('Enter')
+  await kaydet(`Katlanmış "Ayrıntılar" Enter ile açıldı (${n} Tab)`, /^Ayrıntılar/)
+  n = await tabIle(/^Açık olduğu saatler$/, 40)
   await p.keyboard.type('Her gün 07:30–23:00')
   await kaydet(`Açık saatler alanına yazıldı (${n} Tab)`, /^Açık olduğu saatler$/)
   const satir = p.locator('.kriter-duzenleyici', { hasText: 'Açık olduğu saatler' })
@@ -132,6 +135,48 @@ if (!(await p.getByText('Örnek veri modu: giriş gerekmiyor').isVisible())) {
   if (mesaj !== 'Kaydedildi.') hatalar.push('Kaydet sonrası "Kaydedildi." yok')
   if (!/Veri yok/.test(kapiTipi)) hatalar.push('Temizlenen alan kaydedilince "Veri yok" olmadı')
   await kaydet('Kayıttan sonra odak kayıt başlığında', /Düzenlenen giriş: ÖRNEK – Kuzey kapısı/)
+
+  // ---------- Kriterler ve Filtreler sekmeleri ----------
+  n = await tabIle(/^Kriterler$/, 400, true)
+  await p.keyboard.press('Enter')
+  await kaydet(`"Kriterler" sekmesi (${n} Shift+Tab + Enter)`, /^Kriterler$/)
+  n = await tabIle(/^\+ Yeni kriter$/, 10)
+  await p.keyboard.press('Enter')
+  await p.waitForTimeout(200)
+  await kaydet('Yeni kriter formu açıldı, odak form başlığında', /^Yeni kriter$/)
+  n = await tabIle(/^Görünen ad$/, 5)
+  await p.keyboard.type('Kapı kolu')
+  const anahtar = await p.getByLabel('Anahtar (sistem adı)').inputValue()
+  console.log(`   Otomatik anahtar: "${anahtar}"`)
+  if (anahtar !== 'kapi_kolu') hatalar.push('Etiketten anahtar üretilmedi')
+  n = await tabIle(/^Kaydet$/, 60)
+  await p.keyboard.press('Enter')
+  await p.waitForTimeout(300)
+  await kaydet(`Kriter kaydedildi (${n} Tab + Enter), odak listede`, /Giriş kriterleri/)
+  if (!/kaydedildi/.test(await p.locator('.tanim-yonetimi > .basari-mesaji').textContent())) hatalar.push('Kriter kaydedildi mesajı yok')
+
+  n = await tabIle(/^Filtreler$/, 40, true)
+  await p.keyboard.press('Enter')
+  n = await tabIle(/^\+ Yeni filtre$/, 10)
+  await p.keyboard.press('Enter')
+  await p.waitForTimeout(200)
+  await kaydet('Yeni filtre formu açıldı', /^Yeni filtre$/)
+  n = await tabIle(/^Görünen ad$/, 5)
+  await p.keyboard.type('Müzik yok')
+  n = await tabIle(/^Kriter$/, 20)
+  await p.keyboard.type('Arka')
+  await kaydet(`Koşul kriteri klavyeyle seçildi (${n} Tab)`, /^Kriter$/)
+  n = await tabIle(/^Yok$/, 5)
+  await p.keyboard.press('Space')
+  const onizleme = (await p.locator('.filtre-onizleme').textContent()).replace(/\s+/g, ' ')
+  console.log(`   Önizleme: ${onizleme}`)
+  if (!/mekânda Uygun/.test(onizleme)) hatalar.push('Filtre önizlemesi sayıları göstermiyor')
+  n = await tabIle(/^Kaydet$/, 30)
+  await p.keyboard.press('Enter')
+  await p.waitForTimeout(300)
+  const filtreMesaji = await p.locator('.tanim-yonetimi > .basari-mesaji').textContent()
+  console.log(`   ${filtreMesaji}`)
+  if (!/Müzik yok/.test(filtreMesaji)) hatalar.push('Filtre kaydedilmedi')
 }
 
 await tarayici.close()

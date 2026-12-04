@@ -2,7 +2,7 @@
 
 > Kaynak: [`docs/SPEC.md`](SPEC.md) §6. SQL: [`supabase/migrations/`](../supabase/migrations/), örnek veri: [`supabase/seed.sql`](../supabase/seed.sql).
 >
-> Kriter listesi Nergis'in kesin listesine göre güncellendi; Sena Nur'un eşikleri onaylanınca sınırlar güncellenebilir. Bir kriter değişirse şu üç yer birlikte güncellenir: `src/data/kriterler.js`, `gecerli_kriter()` / `gecerli_kriter_anahtari()` (yeni bir migration dosyasında `create or replace`; son tanım `20261127120000_kriter_kararlari.sql`), bu belge. `src/lib/kriterler.test.js`, JS ile SQL listelerinin uyumunu denetler.
+> **2026-12-04'ten beri kriter ve filtre tanımları veritabanındadır** (`kriter_tanimlari`, `filtre_tanimlari`; migration `20261204120000_kriter_filtre_tanimlari.sql`). Ekip bunları panelin **Kriterler** ve **Filtreler** sekmelerinden yönetir; kod değişikliği gerekmez. `src/data/kriterler.js` yalnızca örnek veri modunun, testlerin ve migration'daki başlangıç tanımlarının kaynağıdır (`npm run tanim-sql`). Aşağıdaki tablo başlangıç (27 kriter) listesidir; güncel liste veritabanındadır.
 
 ## Gizlilik ilkesi
 
@@ -25,6 +25,12 @@ bildirimler       (id, nesne_turu, nesne_id, alan_adi, deger, anonim_id, tarih, 
 teyitler          (id, bildirim_id → bildirimler, anonim_id, tarih)   UNIQUE(bildirim_id, anonim_id)
 hata_bildirimleri (id, nesne_turu, nesne_id, aciklama, tarih, cozuldu)
 ekip_uyeleri      (kullanici_id → auth.users, eklenme)
+
+kriter_tanimlari  (anahtar PK, nesne, grup, etiket, aciklama, tip ['secim'|'sayi'|'metin'], secenekler jsonb,
+                   birim, uygun_en_az, uygun_en_fazla, bagli_alan, bagli_degerler jsonb,
+                   olcum, yalniz_ekip, kartta, temel, aktif, sira, guncelleme)
+filtre_tanimlari  (anahtar PK, etiket, aciklama, seviye ['giris'|'mekan'], kosullar jsonb, olcum jsonb, aktif, sira, guncelleme)
+degisiklik_kaydi  (id, tablo, anahtar, islem ['ekle'|'guncelle'|'arsivle'|'geri_al'], eski jsonb, yeni jsonb, kullanici_id, tarih)
 ```
 
 - `mekanlar.tur`: `kutuphane`, `yemekhane`, `calisma_salonu`, `kafe`, `diger`.
@@ -69,6 +75,19 @@ Nergis Zeynep'in kesin listesine göre (SPEC §2). Sayılar metin olarak, en faz
 
 `alanlar.olcum_cihazi`: `ses_modulu` (telefon), `spl_metre` ya da `ipad_niosh` (iPad + NIOSH SLM, kalibrasyon referansı); boş olabilir. Kullanıcı bildirimlerinde cihaz bilinmediği için boş kalır; ekip panelden girer.
 
+## Kriter ve filtre tanımları (2026-12-04)
+
+- **Değer doğrulaması** `kriter_tanimlari`'ndan okunur: `gecerli_kriter()` / `gecerli_kriter_anahtari()` artık `stable` ve tabloyu okur. Bu yüzden `alanlar` ve `bildirimler`'deki eski CHECK'ler kaldırıldı; aynı denetimi `alan_kontrol` ve `bildirim_alan_kontrol` BEFORE trigger'ları yapar. `yalniz_ekip` kriterler (ör. `gurultu_yogun_db`) kullanıcı bildirimi olarak kabul edilmez.
+- **Arşiv:** tanımlar silinmez (trigger + RLS'de silme politikası yok). Arşivlenen kriterin değerleri durur; sitede ve panelde gizlenir; yeni değer yazılamaz; geri alınınca döner. Arşivlenen filtre filtre çubuğundan kalkar.
+- **Bozulma koruması** (`kriter_tanim_kontrol`, `filtre_tanim_kontrol`; JS karşılığı `src/lib/tanimKorumasi.js`, mesajlar birebir aynı):
+  - Anahtar hiçbir zaman değişmez.
+  - **Sistem kriterleri** (`basamaksiz`, `rampa_var`, `asansor_var`, `asansor_calisiyor`, `gurultu_yogun`, `gurultu_yogun_db`) arşivlenemez; nesne ve tipleri değişmez (kod bunları adıyla kullanır).
+  - Aktif bir filtrenin kullandığı kriter arşivlenemez; nesnesi ve tipi değişmez. Kayıtlı değeri olan kriterin de nesnesi ve tipi değişmez.
+  - Bir filtrede, kayıtlarda (`alanlar` + `bildirimler`) ya da bağlı bir kriterde kullanılan **seçenek değeri** kaldırılamaz; etiketi değişebilir.
+  - Aktif filtre koşulları yalnızca aktif, seçenekli ve seviyesiyle aynı nesnedeki kriterlere ve onların seçeneklerine başvurur. `kat` yalnızca mekân filtresinde. Ölçüm kuralı sayısal bir mekân kriteri ister.
+- **Değişiklik kaydı:** her ekleme/güncelleme/arşivleme/geri alma `degisiklik_kaydi`'na yazılır (kim: `auth.uid()`). Panel `degisiklik_kaydi_listesi()` ile okur; e-posta yalnızca `ekip_mi()` olana döner, tablolarda e-posta tutulmaz.
+- **Geri alma:** `supabase/geri-al/20261204120000_kriter_filtre_tanimlari_geri_al.sql` (migrations klasöründe değil; elle ve tek transaction'da çalıştırılır).
+
 ## Durum hesabı (veritabanında)
 
 | Olay | Sonuç |
@@ -97,6 +116,8 @@ Tüm tablolarda RLS açık. Supabase'de anonymous sign-in oturumları da `authen
 |---|---|---|
 | binalar, girisler, mekanlar | herkes | ekip |
 | alanlar | herkes | yalnızca ekip ve trigger'lar |
+| kriter_tanimlari, filtre_tanimlari | herkes | ekip ekler ve günceller; silme yok |
+| degisiklik_kaydi | ekip | yalnızca trigger |
 | bildirimler | ekip (diğerleri `bekleyen_bildirimler()` ile, anonim_id'siz) | oturum açmış herkes, yalnızca `anonim_id = auth.uid()` ile |
 | teyitler | ekip | oturum açmış herkes, yalnızca `anonim_id = auth.uid()` ile |
 | hata_bildirimleri | ekip | herkes ekler (`cozuldu = false`); ekip günceller |
@@ -104,7 +125,9 @@ Tüm tablolarda RLS açık. Supabase'de anonymous sign-in oturumları da `authen
 
 ## Test
 
-`supabase/tests/senaryolar.sql`, kuralları gerçek Postgres'te dener: RLS, kendi bildirimini teyit, çift teyit, 2 teyitle doğrulama, itiraz, ekip yetkisi, silme. Supabase dışında çalıştırmak için önce `supabase/tests/supabase-iskelet.sql` (rolleri ve `auth.uid()`'yi taklit eder), sonra migration'lar ve `seed.sql` uygulanır.
+`supabase/tests/senaryolar.sql`, kuralları gerçek Postgres'te dener: RLS, kendi bildirimini teyit, çift teyit, 2 teyitle doğrulama, itiraz, ekip yetkisi, silme. Supabase dışında çalıştırmak için önce `supabase/tests/supabase-iskelet.sql` (rolleri ve `auth.uid()`'yi taklit eder), sonra migration'lar ve `seed.sql` uygulanır. §11 tanım korumasını dener.
+
+Migration öncesi/sonrası karşılaştırma: `supabase/kontrol/veri-dokumu.sql` ve `tanim-dokumu.sql` (yalnızca SELECT) çıktılarıyla `npm run filtre-karsilastir -- once.json sonra.json sonra-tanim.json` kayıt sayılarını, alan satırlarını ve 8 filtrenin her mekândaki sonucunu karşılaştırır.
 
 ## Sınırlılık
 
