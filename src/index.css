@@ -1561,3 +1561,294 @@ textarea:disabled {
 .silme-onayi p {
   margin: 0.25rem 0;
 }
+
+/* ---------- Panel: kriter ve filtre yönetimi ---------- */
+.tanim-yonetimi > .dugme {
+  margin: 0.25rem 0 0.75rem;
+}
+
+.tanim-listeleri h3 {
+  margin: 1.25rem 0 0.25rem;
+  font-size: 1.1rem;
+}
+
+.tanim-listeleri h4 {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 0.95rem;
+  color: var(--ikincil-metin);
+}
+
+.tanim-listesi {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid #d5d7db;
+  border-radius: 8px;
+}
+
+.tanim-satiri {
+  padding: 0.6rem 0.75rem;
+}
+
+.tanim-satiri + .tanim-satiri {
+  border-top: 1px solid #e3e3e3;
+}
+
+.tanim-satiri-ust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+}
+
+.tanim-adi {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.tanim-rozetleri {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.tanim-satiri-alt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin: 0.15rem 0 0;
+  font-size: 0.875rem;
+  color: var(--ikincil-metin);
+}
+
+.filtre-cumlesi {
+  overflow-wrap: anywhere;
+}
+
+.tanim-eylemleri {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.4rem;
+}
+
+.sira-dugmeleri {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+
+.rozet-tip {
+  background: #fff;
+  color: var(--gri-metin);
+  border-color: #767676;
+}
+
+.rozet-temel {
+  background: #e7eefb;
+  color: var(--mavi);
+  border-color: var(--mavi);
+}
+
+.rozet-sistem {
+  background: var(--lacivert);
+  color: #fff;
+  border-color: var(--lacivert);
+}
+
+.rozet-satiri {
+  margin: 0 0 0.5rem;
+}
+
+.kilit-notu {
+  margin: 0.25rem 0 0.5rem;
+  font-size: 0.875rem;
+  color: var(--ikincil-metin);
+}
+
+.arsiv-bolumu,
+.gelismis-ayarlar,
+.ayrinti-bolumu {
+  margin: 1rem 0;
+}
+
+.arsiv-bolumu > summary,
+.gelismis-ayarlar > summary,
+.ayrinti-bolumu > summary {
+  min-height: 44px;
+  display: list-item;
+  padding: 0.5rem 0;
+  font-weight: 600;
+  color: var(--mavi);
+  cursor: pointer;
+}
+
+.ayrinti-bolumu {
+  margin: 0;
+  padding: 0 0.5rem;
+  border-top: 1px dashed #d5d7db;
+}
+
+.tanim-formu {
+  max-width: 44rem;
+}
+
+.tanim-formu h3 {
+  margin: 0.5rem 0 1rem;
+  font-size: 1.15rem;
+}
+
+.tanim-formu fieldset {
+  min-width: 0;
+  margin: 0.75rem 0;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #d5d7db;
+  border-radius: 8px;
+}
+
+.tanim-formu legend {
+  padding: 0 0.25rem;
+  font-weight: 700;
+}
+
+.kod-girdisi {
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
+.form-satiri {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0 1rem;
+}
+
+.form-satiri > .form-alani {
+  flex: 1 1 10rem;
+  min-width: 0;
+}
+
+.form-satiri select,
+.form-satiri input {
+  width: 100%;
+}
+
+.tam-genislik {
+  flex-basis: 100%;
+  margin-bottom: 0.75rem;
+}
+
+.secenek-listesi ol {
+  margin: 0 0 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.secenek-satiri {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 0.5rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid #e3e3e3;
+}
+
+.secenek-satiri .form-alani {
+  flex: 1 1 12rem;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+.secenek-satiri .sira-dugmeleri {
+  margin-top: 1.7rem;
+}
+
+.secenek-satiri .kilit-notu {
+  flex-basis: 100%;
+}
+
+.deger-secimi,
+.secim-grubu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+}
+
+.secim-grubu legend,
+.deger-secimi legend {
+  width: 100%;
+}
+
+.alternatif {
+  background: #fafbfc;
+}
+
+.kosul {
+  padding: 0.25rem 0;
+}
+
+.kosul select {
+  width: 100%;
+  max-width: 24rem;
+}
+
+.mantik-ayraci {
+  margin: 0.5rem 0;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: var(--lacivert);
+}
+
+.mantik-ayraci.kucuk {
+  margin: 0.25rem 0;
+  font-size: 0.85rem;
+  color: var(--ikincil-metin);
+}
+
+.filtre-onizleme {
+  margin: 1rem 0;
+  padding: 0.6rem 0.75rem;
+  border: 2px solid var(--mavi);
+  border-radius: 8px;
+  background: #f4f8fd;
+}
+
+.filtre-onizleme h4 {
+  margin: 0 0 0.25rem;
+}
+
+.filtre-onizleme p {
+  margin: 0.25rem 0;
+}
+
+.son-degisiklikler h3 {
+  margin: 1.5rem 0 0.25rem;
+  font-size: 1.05rem;
+}
+
+.degisiklik-listesi {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.degisiklik-listesi li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #e3e3e3;
+}
+
+.degisiklik-listesi p {
+  margin: 0.1rem 0;
+  overflow-wrap: anywhere;
+}
+
+.degisiklik-ozeti {
+  font-size: 0.875rem;
+}
+
+.islem {
+  font-weight: 600;
+}
+
+.ayrinti-dugmesi {
+  margin: 0.25rem 0 0.5rem;
+}

@@ -5,6 +5,8 @@ import { METIN } from '../sabitler.js'
 import { useSayfaBasligi } from '../lib/useSayfaBasligi.js'
 import KayitDuzenleme from '../components/panel/KayitFormu.jsx'
 import KayitListesi from '../components/panel/KayitListesi.jsx'
+import KriterYonetimi from '../components/panel/KriterYonetimi.jsx'
+import FiltreYonetimi from '../components/panel/FiltreYonetimi.jsx'
 import PanelHaritasi from '../components/panel/PanelHaritasi.jsx'
 import { BekleyenListesi, HataListesi } from '../components/panel/PanelListeleri.jsx'
 
@@ -270,7 +272,7 @@ function SifreFormu() {
 }
 
 // Örnek veri modunda hesap olmadığı için şifre bölümü gösterilmez.
-const BOLUMLER = ['kayitlar', 'hatalar', 'bekleyen', ...(ornekVeriModu ? [] : ['sifre'])]
+const BOLUMLER = ['kayitlar', 'kriterler', 'filtreler', 'hatalar', 'bekleyen', ...(ornekVeriModu ? [] : ['sifre'])]
 const sekmeAdi = (b) => (b === 'sifre' ? METIN.panel.sifreDegisimi.sekme : METIN.panel.sekmeler[b])
 
 export default function PanelSayfasi() {
@@ -336,6 +338,8 @@ export default function PanelSayfasi() {
           <section aria-labelledby="panel-bolum-baslik">
             <h2 id="panel-bolum-baslik">{sekmeAdi(bolum)}</h2>
             {bolum === 'kayitlar' && <KayitDuzenleyici koru={koru} kirliBildir={kirliBildir} />}
+            {bolum === 'kriterler' && <KriterYonetimi koru={koru} kirliBildir={kirliBildir} />}
+            {bolum === 'filtreler' && <FiltreYonetimi koru={koru} kirliBildir={kirliBildir} />}
             {bolum === 'hatalar' && <HataListesi />}
             {bolum === 'bekleyen' && <BekleyenListesi />}
             {bolum === 'sifre' && <SifreFormu />}
