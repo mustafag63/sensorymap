@@ -172,6 +172,21 @@ export const METIN = {
     sutun: { kayit: 'Kayıt', kriter: 'Kriter', deger: 'Değer', tarih: 'Tarih', teyit: 'Teyit', aciklama: 'Açıklama', durum: 'Durum' },
     acik: 'Açık',
     kartiAc: 'Kartı aç',
+    sifreDegisimi: {
+      sekme: 'Şifre değiştir',
+      mevcut: 'Mevcut şifre',
+      yeni: 'Yeni şifre',
+      yeniTekrar: 'Yeni şifre (tekrar)',
+      ipucu: 'En az 8 karakter.',
+      kaydet: 'Şifreyi değiştir',
+      basarili: 'Şifreniz değiştirildi.',
+      kisa: 'Yeni şifre en az 8 karakter olmalı.',
+      eslesmiyor: 'Yeni şifreler aynı değil.',
+      ayni: 'Yeni şifre mevcut şifreyle aynı olamaz.',
+      mevcutYanlis: 'Mevcut şifre yanlış.',
+      zayif: 'Şifre çok zayıf; daha uzun ya da farklı bir şifre deneyin.',
+      ornekModu: 'Örnek veri modunda hesap yok; şifre değiştirilemez.',
+    },
   },
 
   // Veri katmanının fırlattığı hatalar (iki kaynakta da aynı metin).

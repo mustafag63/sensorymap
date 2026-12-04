@@ -22,6 +22,7 @@ export const hataBildir = ilet('hataBildir') // ({ nesne_turu, nesne_id, aciklam
 export const ekipOturumu = ilet('ekipOturumu') // → { girisYapildi, ekip, eposta }
 export const ekipGirisi = ilet('ekipGirisi') // (eposta, sifre)
 export const ekipCikisi = ilet('ekipCikisi')
+export const sifreDegistir = ilet('sifreDegistir') // (mevcutSifre, yeniSifre)
 export const kayitKaydet = ilet('kayitKaydet') // (tablo: 'binalar'|'girisler'|'mekanlar', kayit) → kayıt
 export const alanKaydet = ilet('alanKaydet') // ({ nesne_turu, nesne_id, alan_adi, deger, yerinde, olcum_zamani, olcum_cihazi })
 export const hataBildirimleriGetir = ilet('hataBildirimleriGetir')

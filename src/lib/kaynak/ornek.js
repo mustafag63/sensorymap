@@ -131,6 +131,9 @@ export async function ekipOturumu() {
 
 export async function ekipGirisi() {}
 export async function ekipCikisi() {}
+export async function sifreDegistir() {
+  throw new Error(METIN.panel.sifreDegisimi.ornekModu)
+}
 
 export async function kayitKaydet(tablo, kayit) {
   if (!['binalar', 'girisler', 'mekanlar'].includes(tablo)) throw hata('yetki')

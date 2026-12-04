@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react'
-import { ekipCikisi, ekipGirisi, ekipOturumu, ornekVeriModu } from '../lib/veri.js'
+import { ekipCikisi, ekipGirisi, ekipOturumu, ornekVeriModu, sifreDegistir } from '../lib/veri.js'
 import { useVeri } from '../lib/veriBaglami.js'
 import { METIN } from '../sabitler.js'
 import { useSayfaBasligi } from '../lib/useSayfaBasligi.js'
@@ -100,7 +100,83 @@ function KayitDuzenleyici() {
   )
 }
 
-const BOLUMLER = ['kayitlar', 'hatalar', 'bekleyen']
+const SIFRE_EN_AZ = 8
+
+function SifreFormu() {
+  const kimlik = useId()
+  const m = METIN.panel.sifreDegisimi
+  const [mevcut, setMevcut] = useState('')
+  const [yeni, setYeni] = useState('')
+  const [tekrar, setTekrar] = useState('')
+  const [hata, setHata] = useState(null)
+  const [mesaj, setMesaj] = useState('')
+  const [gonderiliyor, setGonderiliyor] = useState(false)
+
+  const gonder = async (e) => {
+    e.preventDefault()
+    setMesaj('')
+    if (yeni.length < SIFRE_EN_AZ) return setHata(m.kisa)
+    if (yeni !== tekrar) return setHata(m.eslesmiyor)
+    if (yeni === mevcut) return setHata(m.ayni)
+    setHata(null)
+    setGonderiliyor(true)
+    try {
+      await sifreDegistir(mevcut, yeni)
+      setMevcut('')
+      setYeni('')
+      setTekrar('')
+      setMesaj(m.basarili)
+    } catch (err) {
+      setHata(err.message)
+    } finally {
+      setGonderiliyor(false)
+    }
+  }
+
+  const alan = (ad, etiket, deger, degistir, autoComplete, ipucu) => (
+    <div className="form-alani">
+      <label htmlFor={`${kimlik}-${ad}`}>{etiket}</label>
+      <input
+        id={`${kimlik}-${ad}`}
+        type="password"
+        autoComplete={autoComplete}
+        value={deger}
+        onChange={(e) => degistir(e.target.value)}
+        minLength={ad === 'mevcut' ? undefined : SIFRE_EN_AZ}
+        aria-describedby={ipucu ? `${kimlik}-ipucu` : undefined}
+        required
+      />
+      {ipucu && (
+        <p id={`${kimlik}-ipucu`} className="ipucu">
+          {ipucu}
+        </p>
+      )}
+    </div>
+  )
+
+  return (
+    <form className="giris-formu" onSubmit={gonder} noValidate>
+      {alan('mevcut', m.mevcut, mevcut, setMevcut, 'current-password')}
+      {alan('yeni', m.yeni, yeni, setYeni, 'new-password', m.ipucu)}
+      {alan('tekrar', m.yeniTekrar, tekrar, setTekrar, 'new-password')}
+      {hata && (
+        <p className="hata-mesaji" role="alert">
+          {hata}
+        </p>
+      )}
+      <p className="basari-mesaji" role="status">
+        {mesaj}
+      </p>
+      <button type="submit" className="dugme" disabled={gonderiliyor}>
+        {m.kaydet}
+      </button>
+    </form>
+  )
+}
+
+// Örnek veri modunda hesap olmadığı için şifre bölümü gösterilmez.
+const BOLUMLER = ['kayitlar', 'hatalar', 'bekleyen', ...(ornekVeriModu ? [] : ['sifre'])]
+const sekmeAdi = (b) => (b === 'sifre' ? METIN.panel.sifreDegisimi.sekme : METIN.panel.sekmeler[b])
 
 export default function PanelSayfasi() {
   useSayfaBasligi(METIN.panel.baslik)
@@ -156,15 +232,16 @@ export default function PanelSayfasi() {
           <div className="bolum-secici" role="group" aria-label={METIN.panel.bolumler}>
             {BOLUMLER.map((b) => (
               <button key={b} type="button" className="dugme dugme-kucuk" aria-pressed={bolum === b} onClick={() => setBolum(b)}>
-                {METIN.panel.sekmeler[b]}
+                {sekmeAdi(b)}
               </button>
             ))}
           </div>
           <section aria-labelledby="panel-bolum-baslik">
-            <h2 id="panel-bolum-baslik">{METIN.panel.sekmeler[bolum]}</h2>
+            <h2 id="panel-bolum-baslik">{sekmeAdi(bolum)}</h2>
             {bolum === 'kayitlar' && <KayitDuzenleyici />}
             {bolum === 'hatalar' && <HataListesi />}
             {bolum === 'bekleyen' && <BekleyenListesi />}
+            {bolum === 'sifre' && <SifreFormu />}
           </section>
         </>
       )}

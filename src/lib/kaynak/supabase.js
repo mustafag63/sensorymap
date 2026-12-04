@@ -76,6 +76,21 @@ export async function ekipCikisi() {
   await supabase.auth.signOut()
 }
 
+// Önce mevcut şifre doğrulanır (açık kalmış bir oturumda başkası şifreyi değiştiremesin).
+export async function sifreDegistir(mevcutSifre, yeniSifre) {
+  const m = METIN.panel.sifreDegisimi
+  const { data } = await supabase.auth.getSession()
+  const eposta = data.session?.user?.email
+  if (!eposta) throw new Error(METIN.hatalar.yetki)
+  const dogrula = await supabase.auth.signInWithPassword({ email: eposta, password: mevcutSifre })
+  if (dogrula.error) throw new Error(m.mevcutYanlis)
+  const { error } = await supabase.auth.updateUser({ password: yeniSifre })
+  if (!error) return
+  if (error.code === 'same_password') throw new Error(m.ayni)
+  if (error.code === 'weak_password') throw new Error(m.zayif)
+  throw new Error(error.message || METIN.hatalar.bilinmeyen)
+}
+
 export async function kayitKaydet(tablo, kayit) {
   const { id, ...alanlar } = kayit
   const sorgu = id
