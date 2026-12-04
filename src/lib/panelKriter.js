@@ -86,6 +86,7 @@ export function tumunuDogrula(nesne, satirlar) {
 /**
  * Başka bir kayıttan kriter değerlerini forma kopyalar.
  * - Yalnızca kaynakta dolu olan değerler alınır; boş olanlar hedefteki değeri değiştirmez.
+ * - Hedefte zaten aynı değer varsa satıra dokunulmaz (hedefin "yerinde doğrulandı" işareti korunur).
  * - "Yerinde doğrulandı" işaretleri kopyalanmaz (yerinde: false).
  * - Ölçüm kriterleri (kriterler.js'de olcum: true) hiç kopyalanmaz: her mekânın kendi ölçümüdür.
  * @returns {{ satirlar, kopyalanan: string[], atlanan: string[] }} atlanan: ölçüm kriterlerinin anahtarları
@@ -100,7 +101,7 @@ export function kriterleriKopyala(nesne, hedef, kaynak) {
       continue
     }
     const s = kaynak[k.anahtar]
-    if (!dolu(s)) continue
+    if (!dolu(s) || s.deger === hedef[k.anahtar]?.deger) continue // aynı değer: hedefin doğrulaması korunur
     satirlar[k.anahtar] = { ...(hedef[k.anahtar] ?? bosSatir()), deger: s.deger, yerinde: false }
     kopyalanan.push(k.anahtar)
   }

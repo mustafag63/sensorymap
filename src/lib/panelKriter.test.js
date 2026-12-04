@@ -128,6 +128,13 @@ describe('başka mekândan kopyalama', () => {
     expect(kopyalanan.sort()).toEqual(['baskin_isik', 'oturma'])
   })
 
+  it('hedefte aynı değer varsa doğrulamasını korur ve kopyalanan sayılmaz', () => {
+    const hedef = { ...bosSatirlar('mekan'), oturma: satir('seyrek', true) }
+    const { satirlar, kopyalanan } = kriterleriKopyala('mekan', hedef, kaynak)
+    expect(satirlar.oturma).toEqual(satir('seyrek', true))
+    expect(kopyalanan).toEqual(['baskin_isik'])
+  })
+
   it('kaynakta boş olan alan hedefteki değeri silmez', () => {
     const hedef = { ...bosSatirlar('mekan'), muzik: satir('var', true) }
     expect(kriterleriKopyala('mekan', hedef, kaynak).satirlar.muzik).toEqual(satir('var', true))
