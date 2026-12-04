@@ -56,7 +56,7 @@ describe('kriterler.js ↔ migration 20261204120000 (başlangıç tanımları)',
     const M = METIN.koruma
     const yer = '%'
     const sabitler = [M.etiket, M.anahtarBicimi, M.anahtarDegismez, M.gecersizSecim, M.secenekYok, M.secenekEtiketi, M.sinirTip,
-      M.sinirSira, M.bagliGecersiz, M.seviye, M.kosulYok, M.katKosulu, M.olcumGecersiz, M.silinmez]
+      M.sinirSira, M.bagliGecersiz, M.seviye, M.kosulYok, M.kosulKriterSec, M.katKosulu, M.olcumGecersiz, M.silinmez]
     const kaliplar = [M.anahtarVar(yer), M.secenekBicimi(yer), M.secenekTekrar(yer), M.sistemArsiv(yer), M.sistemDegismez(yer),
       M.filtredeArsiv(yer, yer), M.filtredeDegismez(yer, yer), M.degerliDegismez(yer, yer), M.bagliArsiv(yer, yer),
       M.secenekFiltrede(yer, yer), M.secenekKayitta(yer, yer), M.secenekBagli(yer, yer), M.kosulKriterYok(yer), M.kosulTip(yer),

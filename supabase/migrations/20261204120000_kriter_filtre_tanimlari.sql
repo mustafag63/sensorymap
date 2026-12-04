@@ -514,6 +514,9 @@ begin
 
   for alt in select value from jsonb_array_elements(new.kosullar) loop
     for kosul in select value from jsonb_array_elements(alt) loop
+      if coalesce(kosul ->> 'alan', '') = '' then
+        raise exception 'Her koşul için bir kriter seçin.' using errcode = 'check_violation';
+      end if;
       if kosul ->> 'alan' = 'kat' then
         if new.seviye <> 'mekan' or jsonb_typeof(kosul -> 'degerler') is distinct from 'array'
            or jsonb_array_length(kosul -> 'degerler') = 0

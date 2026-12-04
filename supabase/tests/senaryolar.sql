@@ -306,6 +306,9 @@ select pg_temp.kontrol('sayısal kriter koşulda kullanılamaz',
 select pg_temp.kontrol('boş alternatif olamaz',
   pg_temp.hata($$insert into filtre_tanimlari (anahtar, etiket, seviye, kosullar) values ('f1', 'F', 'mekan', '[[]]')$$)
   = 'Filtrede en az bir koşul olmalı; boş alternatif olamaz.');
+select pg_temp.kontrol('kriter seçilmemiş koşul',
+  pg_temp.hata($$insert into filtre_tanimlari (anahtar, etiket, seviye, kosullar) values ('f1', 'F', 'mekan', '[[{"alan":"","degerler":[]}]]')$$)
+  = 'Her koşul için bir kriter seçin.');
 select pg_temp.kontrol('kat koşulu giriş filtresinde olamaz',
   pg_temp.hata($$insert into filtre_tanimlari (anahtar, etiket, seviye, kosullar) values ('f1', 'F', 'giris', '[[{"alan":"kat","degerler":[0]}]]')$$)
   = 'Kat koşulu yalnızca mekân filtresinde ve -5 ile 50 arasındaki tam sayılarla kullanılır.');

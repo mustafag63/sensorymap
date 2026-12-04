@@ -113,6 +113,7 @@ describe('filtre denetimi', () => {
     expect(d(yeni({ kosullar: [[{ alan: 'muzik', degerler: ['az'] }]] }))).toBe('“az” değeri “Arka plan müziği” kriterinde yok.')
     expect(d(yeni({ kosullar: [[{ alan: 'ic_kapi_cm', degerler: ['90'] }]] }))).toMatch(/seçenekli bir kriter değil/)
     expect(d(yeni({ kosullar: [[]] }))).toBe('Filtrede en az bir koşul olmalı; boş alternatif olamaz.')
+    expect(d(yeni({ kosullar: [[{ alan: '', degerler: [] }]] }))).toBe('Her koşul için bir kriter seçin.')
     expect(d(yeni({ kosullar: [[{ alan: 'muzik', degerler: [] }]] }))).toBe('“Arka plan müziği” koşulunda en az bir değer seçin.')
     expect(d(yeni({ seviye: 'giris', kosullar: [[{ alan: 'kat', degerler: [0] }]] }))).toMatch(/^Kat koşulu/)
     expect(d(yeni({ olcum: { alan: 'muzik', enFazla: 3, kapsayici: true } }))).toMatch(/^Ölçüm kuralı/)
@@ -132,5 +133,22 @@ describe('değişiklik kaydı işlem türü', () => {
     expect(islemTuru({ aktif: true }, { aktif: true })).toBe('guncelle')
     expect(islemTuru({ aktif: true }, { aktif: false })).toBe('arsivle')
     expect(islemTuru({ aktif: false }, { aktif: true })).toBe('geri_al')
+  })
+})
+
+describe('panel yardımcıları', () => {
+  it('seçenek değeri üretimi', async () => {
+    const { degerUret } = await import('./tanimKorumasi.js')
+    expect(degerUret('Gün ışığı')).toBe('gun_isigi')
+    expect(degerUret('1. kat')).toBe('1_kat')
+  })
+  it('sıra değişimi: komşuyla yer değiştirir; uçlarda boş', async () => {
+    const { siraDegisimi } = await import('./tanimKorumasi.js')
+    const l = [{ anahtar: 'a', sira: 10 }, { anahtar: 'b', sira: 20 }, { anahtar: 'c', sira: 30 }]
+    expect(siraDegisimi(l, 'b', -1)).toEqual([{ anahtar: 'b', sira: 10 }, { anahtar: 'a', sira: 20 }])
+    expect(siraDegisimi(l, 'a', -1)).toEqual([])
+    expect(siraDegisimi(l, 'c', 1)).toEqual([])
+    const esit = [{ anahtar: 'a', sira: 5 }, { anahtar: 'b', sira: 5 }]
+    expect(siraDegisimi(esit, 'b', -1)).toEqual([{ anahtar: 'b', sira: 5 }, { anahtar: 'a', sira: 15 }])
   })
 })

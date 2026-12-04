@@ -172,6 +172,7 @@ export function filtreDenetle(eski, yeni, { kriterler, filtreler }) {
 
   if (!yeni.kosullar?.length || yeni.kosullar.some((alt) => !alt.length)) return M.kosulYok
   for (const { alan, degerler } of yeni.kosullar.flat()) {
+    if (!alan) return M.kosulKriterSec
     if (alan === 'kat') {
       const tamam = yeni.seviye === 'mekan' && degerler?.length && degerler.every((d) => Number.isInteger(d) && d >= -5 && d <= 50)
       if (!tamam) return M.katKosulu
@@ -213,4 +214,27 @@ export function degerSayaci(alanlar, bildirimler = []) {
     const uyar = (x) => x.alan_adi === anahtar && x.deger != null && (deger === undefined || x.deger === deger)
     return alanlar.filter(uyar).length + bildirimler.filter(uyar).length
   }
+}
+
+/** Seçenek adından değer: "Gün ışığı" → "gun_isigi" (rakamla başlayabilir: "1. kat" → "1_kat"). */
+export function degerUret(etiket) {
+  return anahtarUret(`x ${etiket}`).replace(/^x_?/, '')
+}
+
+/**
+ * Bir grubu (aynı nesne + grup ya da tüm filtreler) yukarı/aşağı taşımak için sıra değişiklikleri.
+ * liste: sira'ya göre sıralı; yon: -1 yukarı, +1 aşağı. Değişmesi gerekenleri [{ anahtar, sira }] döner.
+ */
+export function siraDegisimi(liste, anahtar, yon) {
+  const i = liste.findIndex((x) => x.anahtar === anahtar)
+  const j = i + yon
+  if (i < 0 || j < 0 || j >= liste.length) return []
+  const a = liste[i]
+  const b = liste[j]
+  if (a.sira !== b.sira) return [{ anahtar: a.anahtar, sira: b.sira }, { anahtar: b.anahtar, sira: a.sira }]
+  // Eşit sıralar: grubu 10'ar aralıkla yeniden numarala
+  const yeni = [...liste]
+  ;[yeni[i], yeni[j]] = [yeni[j], yeni[i]]
+  const taban = Math.min(...liste.map((x) => x.sira))
+  return yeni.map((x, n) => ({ anahtar: x.anahtar, sira: taban + n * 10 })).filter((x, n) => x.sira !== yeni[n].sira || yeni[n] !== liste[n])
 }
