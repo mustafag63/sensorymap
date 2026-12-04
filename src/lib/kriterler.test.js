@@ -1,55 +1,75 @@
-// src/data/kriterler.js ile SQL'deki gecerli_kriter() aynı listeyi kullanmalı.
-// Migration'lar sırayla uygulandığı için her fonksiyonun ve kısıtın SON tanımı karşılaştırılır.
+// 2026-12-04'ten beri kriter ve filtre tanımlarının kaynağı veritabanıdır (kriter_tanimlari,
+// filtre_tanimlari). kriterler.js varsayılan ve başlangıç kaynağıdır: migration 20261204120000'deki
+// başlangıç tanımları ondan üretilir (npm run tanim-sql). Bu dosya ikisinin uyumunu denetler.
 import { readFileSync, readdirSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import {
-  KRITERLER, FILTRELER, MEKAN_TURLERI, OLCUM_CIHAZLARI, gecerliDeger, kriterBul, kriterGorunur, sinirDisi, degerMetni,
-  gurultuOlcumu, gurultuNotlari,
+  KRITERLER, FILTRELER, MEKAN_TURLERI, OLCUM_CIHAZLARI, TEMEL_KRITERLER, kriterGorunur, sinirDisi, gurultuOlcumu, gurultuNotlari,
 } from '../data/kriterler.js'
+import { METIN } from '../sabitler.js'
+import { SAYI_DESENI, SISTEM_KRITERLERI, VARSAYILAN_TANIMLAR } from './tanimlar.js'
+import { filtreSatirdan, filtreSatira, kriterSatirdan, kriterSatira } from './tanimDonustur.js'
+import { bloklariYerlestir, tanimBloklari } from './tanimSql.js'
+
+const { gecerliDeger, kriterBul, degerMetni } = VARSAYILAN_TANIMLAR
 
 const klasor = new URL('../../supabase/migrations/', import.meta.url)
-const sql = readdirSync(klasor)
-  .filter((f) => f.endsWith('.sql'))
-  .sort()
-  .map((f) => readFileSync(new URL(f, klasor), 'utf8'))
-  .join('\n')
+const dosyalar = readdirSync(klasor).filter((f) => f.endsWith('.sql')).sort()
+const sql = dosyalar.map((f) => readFileSync(new URL(f, klasor), 'utf8')).join('\n')
+const tanimMigrationi = readFileSync(new URL('20261204120000_kriter_filtre_tanimlari.sql', klasor), 'utf8')
 
-/** Fonksiyonun son tanımının gövdesi ($$ … $$). */
-function sonTanim(fonksiyon) {
-  const bas = sql.lastIndexOf(`function public.${fonksiyon}(`)
-  expect(bas, `${fonksiyon} tanımı yok`).toBeGreaterThan(-1)
-  const govdeBas = sql.indexOf('$$', bas) + 2
-  return sql.slice(govdeBas, sql.indexOf('$$', govdeBas))
-}
-
-const kriterGovdesi = sonTanim('gecerli_kriter')
-const anahtarGovdesi = sonTanim('gecerli_kriter_anahtari')
-
-function sqlSatiri(anahtar) {
-  return kriterGovdesi.split('\n').find((s) => s.trim().startsWith(`when '${anahtar}'`))
-}
-
-describe('kriterler.js ↔ gecerli_kriter() uyumu (son migration)', () => {
-  for (const k of KRITERLER) {
-    it(`${k.nesne}.${k.anahtar}`, () => {
-      const satir = sqlSatiri(k.anahtar)
-      expect(satir, `SQL'de ${k.anahtar} yok`).toBeDefined()
-      if (k.tip === 'secim') {
-        const sqlDegerleri = [...satir.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]).slice(1)
-        expect(sqlDegerleri.sort()).toEqual(k.secenekler.map((s) => s.deger).sort())
-      }
-    })
-  }
-
-  it('SQL\'deki her anahtar kriterler.js\'de de var (fazlası yok)', () => {
-    const sqlAnahtarlari = [...kriterGovdesi.matchAll(/^\s*when '([a-z_]+)'\s+then (?!case)/gm)].map((m) => m[1])
-    expect(sqlAnahtarlari.sort()).toEqual(KRITERLER.map((k) => k.anahtar).sort())
+describe('kriterler.js ↔ migration 20261204120000 (başlangıç tanımları)', () => {
+  it('migration\'daki otomatik bloklar kriterler.js\'ten üretilenle birebir aynı (npm run tanim-sql)', () => {
+    expect(bloklariYerlestir(tanimMigrationi, tanimBloklari())).toBe(tanimMigrationi)
   })
 
-  it('kaldırılan alanlar (2026-11-27) son tanımda yok', () => {
+  it('27 kriter ve 8 filtre; hepsi aktif, sıralı', () => {
+    expect(KRITERLER).toHaveLength(27)
+    expect(FILTRELER).toHaveLength(8)
+    expect(KRITERLER.every((k) => k.aktif && k.sira > 0)).toBe(true)
+    expect(new Set(KRITERLER.map((k) => k.sira)).size).toBe(27)
+  })
+
+  it('veritabanı satırına çevirip geri okumak tanımı değiştirmez', () => {
+    for (const k of KRITERLER) expect(kriterSatirdan(kriterSatira(k)), k.anahtar).toEqual(k)
+    for (const f of FILTRELER) expect(filtreSatirdan(filtreSatira(f)), f.anahtar).toEqual(f)
+  })
+
+  it('Sessiz ve Orta gürültü ölçüm kuralları aynen taşınır (< 47, ≤ 70)', () => {
+    const satir = (a) => filtreSatira(FILTRELER.find((f) => f.anahtar === a))
+    expect(satir('sessiz').olcum).toEqual({ alan: 'gurultu_yogun_db', en_fazla: 47, kapsayici: false })
+    expect(satir('orta_gurultu').olcum).toEqual({ alan: 'gurultu_yogun_db', en_fazla: 70, kapsayici: true })
+  })
+
+  it('temel kriterler: filtrelerin kullandıkları + giriş türü, kapı genişliği, eşik', () => {
+    const filtrede = new Set(FILTRELER.flatMap((f) => [...f.kosullar.flat().map((k) => k.alan), f.olcum?.alan]).filter((a) => a && a !== 'kat'))
+    expect(TEMEL_KRITERLER.sort()).toEqual([...filtrede, 'giris_turu', 'kapi_genisligi_cm', 'esik_cm'].sort())
+    expect(KRITERLER.filter((k) => k.temel).map((k) => k.anahtar).sort()).toEqual([...TEMEL_KRITERLER].sort())
+  })
+
+  it('sistem kriterleri JS ve SQL\'de aynı', () => {
+    const satir = tanimMigrationi.match(/select p_anahtar in \(([^)]*)\)/)[1]
+    expect([...satir.matchAll(/'([a-z_]+)'/g)].map((m) => m[1])).toEqual(SISTEM_KRITERLERI)
+  })
+
+  it('koruma mesajları JS (METIN.koruma) ve SQL\'de birebir aynı', () => {
+    const M = METIN.koruma
+    const yer = '%'
+    const sabitler = [M.etiket, M.anahtarBicimi, M.anahtarDegismez, M.gecersizSecim, M.secenekYok, M.secenekEtiketi, M.sinirTip,
+      M.sinirSira, M.bagliGecersiz, M.seviye, M.kosulYok, M.katKosulu, M.olcumGecersiz, M.silinmez]
+    const kaliplar = [M.anahtarVar(yer), M.secenekBicimi(yer), M.secenekTekrar(yer), M.sistemArsiv(yer), M.sistemDegismez(yer),
+      M.filtredeArsiv(yer, yer), M.filtredeDegismez(yer, yer), M.degerliDegismez(yer, yer), M.bagliArsiv(yer, yer),
+      M.secenekFiltrede(yer, yer), M.secenekKayitta(yer, yer), M.secenekBagli(yer, yer), M.kosulKriterYok(yer), M.kosulTip(yer),
+      M.kosulDegerYok(yer), M.kosulDeger(yer, yer), M.arsivliDeger(yer)]
+    for (const m of [...sabitler, ...kaliplar]) expect(tanimMigrationi, m).toContain(`'${m}'`)
+    // seviye adı SQL'de case ile yazılır
+    expect(M.kosulNesne(yer, 'mekan')).toBe('“%” bu seviyede kullanılamaz (filtre mekân seviyesinde).')
+    expect(tanimMigrationi).toContain("'“%” bu seviyede kullanılamaz (filtre % seviyesinde).'")
+  })
+
+  it('kaldırılan alanlar (2026-11-27) başlangıç tanımlarında yok', () => {
     for (const eski of ['rampa_durumu', 'gun_isigi', 'yapay_isik', 'dogal_aydinlik_alan']) {
-      expect(kriterGovdesi, eski).not.toContain(`'${eski}'`)
-      expect(anahtarGovdesi, eski).not.toContain(`'${eski}'`)
+      expect(tanimBloklari().BASLANGIC, eski).not.toContain(`'${eski}'`)
       expect(kriterBul(eski), eski).toBeUndefined()
     }
   })
@@ -106,14 +126,9 @@ describe('kriterler.js ↔ gecerli_kriter() uyumu (son migration)', () => {
     expect(gecerliDeger('mekan', 'asansor_tekerlekli', 'uygun_degil')).toBe(true) // bilgi alanı olarak kalır
   })
 
-  it('sayısal kriterler SQL\'de aynı ondalık desenini kullanır', () => {
-    for (const k of KRITERLER.filter((x) => x.tip === 'sayi')) {
-      expect(sqlSatiri(k.anahtar), k.anahtar).toContain("~ '^[0-9]{1,3}(\\.[0-9]{1,2})?$'")
-    }
-  })
-
-  it('gecerli_kriter_anahtari() tüm anahtarları listeler', () => {
-    for (const k of KRITERLER) expect(anahtarGovdesi, k.anahtar).toContain(`'${k.anahtar}'`)
+  it('sayısal kriterler JS ve SQL\'de aynı ondalık desenini kullanır', () => {
+    expect(SAYI_DESENI.source).toBe('^[0-9]{1,3}(\\.[0-9]{1,2})?$')
+    expect(tanimMigrationi).toContain("p_deger ~ '^[0-9]{1,3}(\\.[0-9]{1,2})?$'")
   })
 
   it('ölçüm cihazı seçenekleri son CHECK kısıtıyla aynı (iPad + NIOSH dahil)', () => {
@@ -123,8 +138,10 @@ describe('kriterler.js ↔ gecerli_kriter() uyumu (son migration)', () => {
     expect(degerler).toContain('ipad_niosh')
   })
 
-  it('yalnızca ekibin girdiği alanlar veritabanında da bildirimlere kapalı', () => {
-    for (const k of KRITERLER.filter((x) => x.yalnizEkip)) expect(sql).toContain(`alan_adi <> '${k.anahtar}'`)
+  it('yalnızca ekibin girdiği alanlar veritabanında da bildirimlere kapalı (yalniz_ekip)', () => {
+    expect(KRITERLER.filter((x) => x.yalnizEkip).map((k) => k.anahtar)).toEqual(['gurultu_yogun_db'])
+    expect(kriterSatira(kriterBul('gurultu_yogun_db')).yalniz_ekip).toBe(true)
+    expect(tanimMigrationi).toContain('if not found or k.yalniz_ekip or not public.gecerli_kriter(')
   })
 })
 
@@ -155,7 +172,7 @@ describe('kriter yardımcıları', () => {
   })
 
   it('oturma karar kuralı 90 / 150 cm (TS 9111)', () => {
-    const kural = kriterBul('oturma').kararKurali
+    const kural = kriterBul('oturma').aciklama
     expect(kural).toContain('90 cm')
     expect(kural).toContain('150 cm')
   })

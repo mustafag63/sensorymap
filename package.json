@@ -12,7 +12,9 @@
     "test": "vitest run",
     "ekran": "node scripts/ekran-goruntuleri.mjs",
     "klavye": "node scripts/klavye-akisi.mjs",
-    "pilot": "node scripts/pilot-olustur.mjs"
+    "pilot": "node scripts/pilot-olustur.mjs",
+    "tanim-sql": "node scripts/tanim-sql-olustur.mjs",
+    "filtre-karsilastir": "node scripts/filtre-karsilastir.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",
