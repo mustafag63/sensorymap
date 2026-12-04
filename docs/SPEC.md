@@ -64,7 +64,7 @@ Asansör ayrıntıları yalnızca `asansor_var = var` iken anlamlıdır; kartta 
 
 | Anahtar | Etiket | Seçenekler | Karar kuralı | Filtre mi? |
 | --- | --- | --- | --- | --- |
-| `gurultu_yogun` | Gürültü (yoğun saat) | sessiz / orta / gurultulu | L_Aeq 10 s, dB(A): Sessiz < 50, Orta 50–70 (iki uç dahil), Gürültülü > 70. **Sayı gösterilmez, sadece aralık** | **Evet** |
+| `gurultu_yogun` | Gürültü (yoğun saat) | sessiz / orta / gurultulu | Ortalama ses düzeyi (dB): Sessiz < 50, Orta 50–70 (iki uç dahil), Gürültülü > 70. **Sayı gösterilmez, sadece aralık** | **Evet** |
 | `gurultu_yogun_db` | Gürültü ölçümü (yoğun saat) | sayı (dB) | Yalnızca ekip girer; kartta sayı gösterilmez. ±3 dB kuralı için (bkz. §4) | **Evet** (Sessiz, Orta gürültü) |
 | `gurultu_sakin` | Gürültü (sakin saat) | sessiz / orta / gurultulu | Aynı aralıklar | Hayır (kartta gösterilir) |
 | `muzik` | Arka plan müziği | var / yok | Ziyaret sırasında gözlem | Hayır (bilgi) |

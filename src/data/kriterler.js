@@ -21,8 +21,8 @@ export const OLCUM_CIHAZLARI = [
   s('ipad_niosh', 'iPad + NIOSH SLM (kalibrasyon referansı)'),
 ]
 
-// Gürültü aralıkları (Sena, 2. hafta): Sessiz < 50, Orta 50–70 (iki uç dahil), Gürültülü > 70 dB(A).
-// Sınırların ±3 dB çevresindeki ölçümler "sınıra yakın" sayılır (47–53 ve 67–73).
+// Gürültü aralıkları (Sena, 2. hafta): Sessiz < 50, Orta 50–70 (iki uç dahil), Gürültülü > 70 dB.
+// ±3 dB kuralı yalnızca Sessiz sınırında geçerlidir: 47–53 dB "sınıra yakın" sayılır (2026-11-27 kararı).
 // "Sessiz" filtresi yalnızca yoğun saat ölçümü < 47 dB ise sağlanır (2026-11-27 kararı).
 export const GURULTU_SINIRLARI = { sessizUst: 50, ortaUst: 70, yakinlik: 3 }
 
@@ -88,7 +88,8 @@ export const KRITERLER = [
   {
     anahtar: 'gurultu_yogun_db', nesne: 'mekan', grup: 'duyusal', etiket: 'Gürültü ölçümü (yoğun saat)', tip: 'sayi', birim: 'dB',
     olcum: true, yalnizEkip: true, kartta: false,
-    kararKurali: 'L_Aeq, 10 saniye, dB(A). 47–53 dB "sınıra yakın" sayılır; "Sessiz" filtresi için ölçüm 47 dB’in altında olmalı.',
+    kararKurali:
+      'Yoğun saatte ölçülen ortalama ses düzeyi (dB). Referans cihaz: iPad + NIOSH SLM. 47–53 dB “sınıra yakın” sayılır; “Sessiz” filtresi için ölçüm 47 dB’in altında olmalı.',
   },
   { anahtar: 'gurultu_sakin', nesne: 'mekan', grup: 'duyusal', etiket: 'Gürültü (sakin saat)', tip: 'secim', secenekler: GURULTU, olcum: true },
   { anahtar: 'muzik', nesne: 'mekan', grup: 'duyusal', etiket: 'Arka plan müziği', tip: 'secim', secenekler: VAR_YOK },
