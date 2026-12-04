@@ -114,3 +114,12 @@ Ekip kararları koda ve yeni migration'a (`supabase/migrations/20261127120000_kr
 - Kategori teyitsiz ama ölçüm doğrulanmışsa ölçüm karar verir (sayı esas kuralı). Kategori hiç yokken doğrulanmış ölçüm de yeterlidir.
 - Örnek veri: Kütüphane 42 dB (Sessiz'de uygun), Çalışma Salonu "sessiz" + 49 dB (sınıra yakın → Sessiz'de uygun değil, Orta gürültüde uygun), Yemekhane ölçümsüz "gürültülü" (bilinmiyor notu). Çalışma Salonu'nun asansörü artık "çalışmıyor" (tekerlekli uygunluğu filtreden çıktığı için "uygun değil" örneği bu şekilde korundu). Kuzey kapısının rampası `yok`.
 - `src/lib/kriterler.test.js` artık her SQL fonksiyonunun ve kısıtın **son** tanımını karşılaştırır.
+
+## Ekip kararları (2026-12-04)
+
+1. **Kriter ve filtre yönetimi:** Kriterler ve filtreler kodda sabit değil; ekip panelden yönetir (ekle / düzenle / arşivle). Koruma: filtrede kullanılan kriter arşivlenemez; 6 sistem kriteri (`basamaksiz`, `rampa_var`, `asansor_var`, `asansor_calisiyor`, `gurultu_yogun`, `gurultu_yogun_db`) kilitli; silme yok; değişiklik kaydı e-postayla (yalnızca ekip görür). Migration: `20261204120000_kriter_filtre_tanimlari.sql`.
+2. **Roller:** Ekipte rol ayrımı yok; 5 hesap eşit yetkili.
+3. **Test haftasında tanımlar:** Dondurulmuyor. Filtre değişirse senaryoların beklenen sonuçları güncellenir; değişiklik kaydından takip edilir.
+4. **Kartta boş kriterler:** Temel kriterler veri yoksa da "Veri yok" olarak görünür (eksik bilgi dürüstçe gösterilir); temel olmayan boş kriterler gösterilmez.
+5. **Gürültü dili:** Yaklaşık dB, "telefon desibelmetre değildir"; IEC / dB(A) iddiası yok; ±3 dB yalnızca 47–53.
+6. **Yedek:** Silme geri alınamaz ve ücretsiz planda otomatik yedek yok → her migration'dan ve testlerden önce elle yedek alınır.
