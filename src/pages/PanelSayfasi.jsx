@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useId, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import { ekipCikisi, ekipGirisi, ekipOturumu, ornekVeriModu, sifreDegistir } from '../lib/veri.js'
 import { useVeri } from '../lib/veriBaglami.js'
 import { METIN } from '../sabitler.js'
 import { useSayfaBasligi } from '../lib/useSayfaBasligi.js'
 import KayitDuzenleme from '../components/panel/KayitFormu.jsx'
+import KayitListesi from '../components/panel/KayitListesi.jsx'
 import PanelHaritasi from '../components/panel/PanelHaritasi.jsx'
 import { BekleyenListesi, HataListesi } from '../components/panel/PanelListeleri.jsx'
 
@@ -47,11 +48,92 @@ function GirisFormu({ girdi }) {
   )
 }
 
+// Kaydedilmemiş değişiklik varken başka kayda ya da bölüme geçmeden önce sorar.
+// Form kirliBildir(true/false) ile durumunu bildirir; koru(eylem) gerekirse onay ister.
+function useKaydedilmemisKoruma() {
+  const kirliRef = useRef(false)
+  const [bekleyen, setBekleyen] = useState(null)
+  const kirliBildir = useCallback((k) => {
+    kirliRef.current = k
+  }, [])
+  const koru = useCallback((eylem) => (kirliRef.current ? setBekleyen(() => eylem) : eylem()), [])
+
+  // Sekme kapanırken ya da sayfa yenilenirken tarayıcının kendi uyarısı.
+  useEffect(() => {
+    const uyar = (e) => {
+      if (kirliRef.current) e.preventDefault()
+    }
+    window.addEventListener('beforeunload', uyar)
+    return () => window.removeEventListener('beforeunload', uyar)
+  }, [])
+
+  const at = () => {
+    kirliRef.current = false
+    setBekleyen(null)
+    bekleyen()
+  }
+  return { kirliBildir, koru, uyari: bekleyen && <KirliUyarisi at={at} kal={() => setBekleyen(null)} /> }
+}
+
+// Erişilebilir kalıcı iletişim kutusu (<dialog>): odak içeride kalır, Esc "kal" demektir.
+function KirliUyarisi({ at, kal }) {
+  const ref = useRef(null)
+  useEffect(() => {
+    const d = ref.current
+    const onceki = document.activeElement // kapanınca odak buraya döner
+    if (!d.open) d.showModal()
+    return () => {
+      if (d.open) d.close()
+      if (onceki?.isConnected) onceki.focus()
+    }
+  }, [])
+  return (
+    <dialog
+      ref={ref}
+      className="kirli-uyarisi"
+      aria-labelledby="kirli-baslik"
+      aria-describedby="kirli-metin"
+      onCancel={(e) => {
+        e.preventDefault()
+        kal()
+      }}
+    >
+      <h2 id="kirli-baslik">
+        <span aria-hidden="true">⚠ </span>
+        {METIN.panel.kirliBaslik}
+      </h2>
+      <p id="kirli-metin">{METIN.panel.kirliMetin}</p>
+      <div className="dugme-grubu">
+        <button type="button" className="dugme" onClick={kal} autoFocus>
+          {METIN.panel.kirliKal}
+        </button>
+        <button type="button" className="dugme dugme-tehlike" onClick={at}>
+          {METIN.panel.kirliAt}
+        </button>
+      </div>
+    </dialog>
+  )
+}
+
+function kayitBasligi(dizin, secim) {
+  const [bas, ikinci, ucuncu] = secim.split(':')
+  const P = METIN.panel
+  if (bas === 'yeni') {
+    const yeniAd = { binalar: P.yeniBina, girisler: P.yeniGiris, mekanlar: P.yeniMekan }[ikinci]
+    return ucuncu ? `${yeniAd} (${dizin.bina(Number(ucuncu))?.ad ?? ''})` : yeniAd
+  }
+  const kayit = dizin[bas]?.find((x) => x.id === Number(ikinci))
+  if (!kayit) return ''
+  const bina = bas === 'binalar' ? '' : ` (${dizin.bina(kayit.bina_id)?.ad ?? ''})`
+  return P.duzenlenen(P.turEtiketi[bas], `${kayit.ad}${bina}`)
+}
+
 // secim: 'yeni:<tablo>' | 'yeni:<tablo>:<binaId>' | '<tablo>:<id>'
-function KayitDuzenleyici() {
+function KayitDuzenleyici({ koru, kirliBildir }) {
   const { dizin } = useVeri()
   const kimlik = useId()
   const [secim, setSecim] = useState('yeni:binalar')
+  const [surum, setSurum] = useState(0) // kayıttan sonra formu yeni değerlerle yeniden kurmak için
   const [mesaj, setMesaj] = useState('')
   const [bas, ikinci, ucuncu] = secim.split(':')
   const yeni = bas === 'yeni'
@@ -59,54 +141,55 @@ function KayitDuzenleyici() {
   const mevcut = yeni ? null : dizin[gercekTablo].find((x) => x.id === Number(ikinci))
   const varsayilanBina = yeni && ucuncu ? Number(ucuncu) : undefined
 
-  const ac = useCallback(
+  const gec = useCallback(
     (yeniSecim, yeniMesaj = '') => {
       setSecim(yeniSecim)
+      setSurum((n) => n + 1)
       setMesaj(typeof yeniMesaj === 'string' ? yeniMesaj : '')
-      // Form haritanın altında; açılan kaydın başına kaydır.
-      requestAnimationFrame(() => document.getElementById(`${kimlik}-secim`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+      // Form haritanın ve listenin altında; açılan kaydın başlığına odaklan ve kaydır.
+      requestAnimationFrame(() => {
+        const baslik = document.getElementById(`${kimlik}-baslik`)
+        baslik?.focus({ preventScroll: true })
+        baslik?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      })
     },
     [kimlik],
   )
+  // Kullanıcının başka kayda geçmesi: kaydedilmemiş değişiklik varsa önce sorulur.
+  const ac = useCallback((yeniSecim) => yeniSecim !== secim && koru(() => gec(yeniSecim)), [koru, gec, secim])
 
   return (
     <>
-      <PanelHaritasi secim={secim} sec={ac} />
-      <div className="form-alani">
-        <label htmlFor={`${kimlik}-secim`}>{METIN.panel.kayitSec}</label>
-        <select id={`${kimlik}-secim`} value={secim} onChange={(e) => ac(e.target.value)}>
-          <optgroup label={METIN.panel.yeniKayit}>
-            <option value="yeni:binalar">{METIN.panel.yeniBina}</option>
-            <option value="yeni:girisler">{METIN.panel.yeniGiris}</option>
-            <option value="yeni:mekanlar">{METIN.panel.yeniMekan}</option>
-            {varsayilanBina && (
-              <option value={secim}>
-                {`${secim.startsWith('yeni:girisler') ? METIN.panel.yeniGiris : METIN.panel.yeniMekan} (${dizin.bina(varsayilanBina)?.ad ?? ''})`}
-              </option>
-            )}
-          </optgroup>
-          {['binalar', 'girisler', 'mekanlar'].map((t) => (
-            <optgroup key={t} label={METIN.panel[t]}>
-              {dizin[t].map((x) => (
-                <option key={x.id} value={`${t}:${x.id}`}>
-                  {t === 'binalar' ? x.ad : `${x.ad} (${dizin.bina(x.bina_id)?.ad ?? ''})`}
-                </option>
-              ))}
-            </optgroup>
-          ))}
-        </select>
+      <div className="panel-bulucu">
+        <PanelHaritasi secim={secim} sec={ac} />
+        <KayitListesi secim={secim} sec={ac} />
       </div>
+      <div className="dugme-grubu yeni-kayit-dugmeleri" role="group" aria-label={METIN.panel.yeniKayit}>
+        <button type="button" className="dugme dugme-ikincil dugme-kucuk" onClick={() => ac('yeni:binalar')}>
+          + {METIN.panel.yeniBina}
+        </button>
+        <button type="button" className="dugme dugme-ikincil dugme-kucuk" onClick={() => ac('yeni:girisler')}>
+          + {METIN.panel.yeniGiris}
+        </button>
+        <button type="button" className="dugme dugme-ikincil dugme-kucuk" onClick={() => ac('yeni:mekanlar')}>
+          + {METIN.panel.yeniMekan}
+        </button>
+      </div>
+      <h3 id={`${kimlik}-baslik`} className="duzenlenen-baslik" tabIndex={-1}>
+        {kayitBasligi(dizin, secim)}
+      </h3>
       <p className="basari-mesaji" role="status">
         {mesaj}
       </p>
       <KayitDuzenleme
-        key={secim}
+        key={`${secim}#${surum}`}
         tablo={gercekTablo}
         mevcut={mevcut}
         varsayilanBina={varsayilanBina}
         ac={ac}
-        kaydedildi={(t, id) => ac(`${t}:${id}`, METIN.kaydedildi)}
-        silindi={() => ac('yeni:binalar', METIN.panel.silindi)}
+        kirliBildir={kirliBildir}
+        kaydedildi={(t, id) => gec(`${t}:${id}`, METIN.kaydedildi)}
+        silindi={() => gec('yeni:binalar', METIN.panel.silindi)}
       />
     </>
   )
@@ -195,6 +278,7 @@ export default function PanelSayfasi() {
   const { dizin } = useVeri()
   const [oturum, setOturum] = useState(null)
   const [bolum, setBolum] = useState('kayitlar')
+  const { kirliBildir, koru, uyari } = useKaydedilmemisKoruma()
 
   const oturumuYukle = () => ekipOturumu().then(setOturum)
   useEffect(() => {
@@ -205,10 +289,11 @@ export default function PanelSayfasi() {
     }
   }, [])
 
-  const cikis = async () => {
-    await ekipCikisi()
-    await oturumuYukle()
-  }
+  const cikis = () =>
+    koru(async () => {
+      await ekipCikisi()
+      await oturumuYukle()
+    })
 
   return (
     <div className="metin-sayfasi panel-sayfasi">
@@ -243,18 +328,19 @@ export default function PanelSayfasi() {
           )}
           <div className="bolum-secici" role="group" aria-label={METIN.panel.bolumler}>
             {BOLUMLER.map((b) => (
-              <button key={b} type="button" className="dugme dugme-kucuk" aria-pressed={bolum === b} onClick={() => setBolum(b)}>
+              <button key={b} type="button" className="dugme dugme-kucuk" aria-pressed={bolum === b} onClick={() => b !== bolum && koru(() => setBolum(b))}>
                 {sekmeAdi(b)}
               </button>
             ))}
           </div>
           <section aria-labelledby="panel-bolum-baslik">
             <h2 id="panel-bolum-baslik">{sekmeAdi(bolum)}</h2>
-            {bolum === 'kayitlar' && <KayitDuzenleyici />}
+            {bolum === 'kayitlar' && <KayitDuzenleyici koru={koru} kirliBildir={kirliBildir} />}
             {bolum === 'hatalar' && <HataListesi />}
             {bolum === 'bekleyen' && <BekleyenListesi />}
             {bolum === 'sifre' && <SifreFormu />}
           </section>
+          {uyari}
         </>
       )}
     </div>
