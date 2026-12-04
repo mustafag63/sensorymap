@@ -173,13 +173,15 @@ describe('gürültü ölçümü: aralık ve ±3 dB yakınlığı', () => {
     expect(gurultuOlcumu('70.01').kategori).toBe('gurultulu')
   })
 
-  it('sınıra yakınlık: 47–53 ve 67–73', () => {
+  it('sınıra yakınlık yalnızca 47–53 (Orta/Gürültülü sınırında bant yok)', () => {
     expect(gurultuOlcumu('46.99').yakin).toBeNull()
     expect(gurultuOlcumu('47').yakin).toBe('sessiz_orta')
+    expect(gurultuOlcumu('50').yakin).toBe('sessiz_orta')
     expect(gurultuOlcumu('53').yakin).toBe('sessiz_orta')
     expect(gurultuOlcumu('53.01').yakin).toBeNull()
-    expect(gurultuOlcumu('67').yakin).toBe('orta_gurultulu')
-    expect(gurultuOlcumu('73').yakin).toBe('orta_gurultulu')
+    expect(gurultuOlcumu('67').yakin).toBeNull()
+    expect(gurultuOlcumu('70').yakin).toBeNull()
+    expect(gurultuOlcumu('73').yakin).toBeNull()
     expect(gurultuOlcumu('')).toBeNull()
   })
 
@@ -197,6 +199,7 @@ describe('gürültü ölçümü: aralık ve ±3 dB yakınlığı', () => {
     expect(gurultuNotlari(alan('sessiz'), alan('49'))).toEqual(['sessiz_orta'])
     expect(gurultuNotlari(alan('sessiz'), alan('60'))).toEqual(['celiski'])
     expect(gurultuNotlari(alan('orta'), alan('52'))).toEqual(['sessiz_orta'])
+    expect(gurultuNotlari(alan('orta'), alan('68.2'))).toEqual([]) // Orta/Gürültülü sınırında "yakın" notu yok
     expect(gurultuNotlari(alan('orta'), alan('48'))).toEqual(['sessiz_orta', 'celiski'])
     expect(gurultuNotlari(alan('sessiz'), alan('45', 'teyitsiz'))).toEqual(['olcum_teyitsiz'])
   })

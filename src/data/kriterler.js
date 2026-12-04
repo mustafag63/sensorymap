@@ -201,21 +201,22 @@ export function kriterGorunur(kriter, oku) {
 
 /**
  * Sayısal gürültü ölçümünün aralığı ve sınıra yakınlığı.
- * @returns {{ kategori: 'sessiz'|'orta'|'gurultulu', yakin: 'sessiz_orta'|'orta_gurultulu'|null } | null}
+ * yakin: yalnızca Sessiz/Orta sınırının ±3 dB çevresi (47–53) "sınıra yakın" sayılır (2026-11-27 kararı).
+ * @returns {{ kategori: 'sessiz'|'orta'|'gurultulu', yakin: 'sessiz_orta'|null } | null}
  */
 export function gurultuOlcumu(db) {
   if (db == null || db === '') return null
   const n = Number(db)
   if (Number.isNaN(n)) return null
   const kategori = n < sessizUst ? 'sessiz' : n <= ortaUst ? 'orta' : 'gurultulu'
-  const yakin = Math.abs(n - sessizUst) <= yakinlik ? 'sessiz_orta' : Math.abs(n - ortaUst) <= yakinlik ? 'orta_gurultulu' : null
+  const yakin = Math.abs(n - sessizUst) <= yakinlik ? 'sessiz_orta' : null
   return { kategori, yakin }
 }
 
 /**
  * Kartta yoğun saat gürültüsünün altında gösterilecek notlar (dB sayısı gösterilmez).
  * kategoriAlan: gurultu_yogun satırı, olcumAlan: gurultu_yogun_db satırı (ya da null).
- * @returns {Array<'bilinmiyor'|'sessiz_orta'|'orta_gurultulu'|'celiski'|'olcum_teyitsiz'>}
+ * @returns {Array<'bilinmiyor'|'sessiz_orta'|'celiski'|'olcum_teyitsiz'>}
  */
 export function gurultuNotlari(kategoriAlan, olcumAlan) {
   const kategoriVar = kategoriAlan && kategoriAlan.durum !== 'veri_yok'

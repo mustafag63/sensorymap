@@ -286,6 +286,11 @@ describe('±3 dB kuralı: "Orta gürültü" filtresi (sayı esas, 67–73 bandı
     expect(es(['orta_gurultu'], { alanlar: gurultu('gurultulu', 69) }).sonuc).toBe('uygun')
   })
 
+  it('68,2 dB (Ana Fabrika koridorları): Orta gürültü → uygun, Sessiz → uygun değil', () => {
+    expect(es(['orta_gurultu'], { alanlar: gurultu('orta', 68.2) }).sonuc).toBe('uygun')
+    expect(es(['sessiz'], { alanlar: gurultu('orta', 68.2) }).sonuc).toBe('uygun_degil')
+  })
+
   it('teyitsiz ölçüm → eksik; ölçüm yoksa kategori', () => {
     expect(es(['orta_gurultu'], { alanlar: gurultu('orta', 60, { dd: T }) }).sonuc).toBe('eksik')
     expect(es(['orta_gurultu'], { alanlar: gurultu('orta', null) }).sonuc).toBe('uygun')
