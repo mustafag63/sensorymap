@@ -2,6 +2,7 @@
 // burada yalnızca okuma/ekleme ve hata metni çevirisi var.
 import { createClient } from '@supabase/supabase-js'
 import { METIN } from '../../sabitler.js'
+import { filtreSatirdan, filtreSatira, kriterSatirdan, kriterSatira } from '../tanimDonustur.js'
 
 const supabase = createClient(import.meta.env.VITE_SUPABASE_URL, import.meta.env.VITE_SUPABASE_ANON_KEY)
 
@@ -13,7 +14,7 @@ function cevir(error) {
   if (m.includes('bulunamadı')) return new Error(h.kayitYok)
   if (m.includes('teyitler_bildirim_id_anonim_id_key')) return new Error(h.ikinciTeyit)
   if (m.includes('row-level security') || error?.code === '42501') return new Error(h.yetki)
-  if (m.includes('check constraint')) return new Error(h.gecersizDeger)
+  if (m.includes('check constraint') || m.startsWith('Geçersiz değer')) return new Error(h.gecersizDeger)
   return new Error(m || h.bilinmeyen)
 }
 
@@ -32,15 +33,31 @@ async function anonimOturum() {
   return giris.user.id
 }
 
+// Tanım tabloları yoksa (migration 20261204120000 henüz uygulanmamış) site kriterler.js
+// varsayılanlarıyla eskisi gibi çalışır; panel tanım düzenlemeyi kapatır.
+const tabloYok = (e) => e && (e.code === '42P01' || e.code === 'PGRST205' || /does not exist|schema cache/i.test(e.message ?? ''))
+
+async function tanimlariGetir() {
+  const [k, f] = await Promise.all([
+    supabase.from('kriter_tanimlari').select('*').order('sira').order('anahtar'),
+    supabase.from('filtre_tanimlari').select('*').order('sira').order('anahtar'),
+  ])
+  if (tabloYok(k.error) || tabloYok(f.error)) return { tanimTablolari: false }
+  if (k.error) throw cevir(k.error)
+  if (f.error) throw cevir(f.error)
+  return { kriterTanimlari: k.data.map(kriterSatirdan), filtreTanimlari: f.data.map(filtreSatirdan), tanimTablolari: true }
+}
+
 export async function verileriGetir() {
-  const [binalar, girisler, mekanlar, alanlar, bekleyenBildirimler] = await Promise.all([
+  const [binalar, girisler, mekanlar, alanlar, bekleyenBildirimler, tanimlar] = await Promise.all([
     sonuc(supabase.from('binalar').select('*').order('id')),
     sonuc(supabase.from('girisler').select('*').order('id')),
     sonuc(supabase.from('mekanlar').select('*').order('id')),
     sonuc(supabase.from('alanlar').select('*')),
     sonuc(supabase.rpc('bekleyen_bildirimler')),
+    tanimlariGetir(),
   ])
-  return { binalar, girisler, mekanlar, alanlar, bekleyenBildirimler }
+  return { binalar, girisler, mekanlar, alanlar, bekleyenBildirimler, ...tanimlar }
 }
 
 export async function bildirimGonder({ nesne_turu, nesne_id, alan_adi, deger }) {
@@ -132,4 +149,43 @@ export async function hataBildirimleriGetir() {
 
 export async function hataCozuldu(id) {
   await sonuc(supabase.from('hata_bildirimleri').update({ cozuldu: true }).eq('id', id))
+}
+
+// ---- Kriter ve filtre tanımları. Koruma kuralları veritabanındaki trigger'larda
+// (migration 20261204120000); hata mesajları Türkçe gelir ve olduğu gibi gösterilir.
+// Silme yok: arşivleme aktif = false ile.
+
+async function tanimYaz(tablo, satir, ekle) {
+  const sorgu = ekle
+    ? supabase.from(tablo).insert(satir)
+    : supabase.from(tablo).update(satir).eq('anahtar', satir.anahtar)
+  const veri = await sonuc(sorgu.select())
+  if (!veri?.length) throw new Error(METIN.hatalar.yetki) // RLS: ekip değilse 0 satır
+  return veri[0]
+}
+
+export async function kriterKaydet(kriter, { yeni = false } = {}) {
+  return kriterSatirdan(await tanimYaz('kriter_tanimlari', kriterSatira(kriter), yeni))
+}
+
+export async function filtreKaydet(filtre, { yeni = false } = {}) {
+  return filtreSatirdan(await tanimYaz('filtre_tanimlari', filtreSatira(filtre), yeni))
+}
+
+export async function tanimlariSirala(tur, siralar) {
+  const tablo = tur === 'kriter' ? 'kriter_tanimlari' : 'filtre_tanimlari'
+  for (const { anahtar, sira } of siralar) {
+    const veri = await sonuc(supabase.from(tablo).update({ sira }).eq('anahtar', anahtar).select('anahtar'))
+    if (!veri?.length) throw new Error(METIN.hatalar.yetki)
+  }
+}
+
+export async function degisiklikleriGetir({ tablo, sinir = 20 } = {}) {
+  const satirlar = await sonuc(supabase.rpc('degisiklik_kaydi_listesi', { p_tablo: tablo ?? null, p_sinir: sinir }))
+  const cevirici = (t) => (t === 'kriter_tanimlari' ? kriterSatirdan : filtreSatirdan)
+  return satirlar.map((d) => ({
+    ...d,
+    eski: d.eski ? cevirici(d.tablo)(d.eski) : null,
+    yeni: d.yeni ? cevirici(d.tablo)(d.yeni) : null,
+  }))
 }

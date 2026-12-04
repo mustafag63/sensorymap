@@ -12,7 +12,7 @@ function kaynak() {
 const ilet = (ad) => async (...args) => (await kaynak())[ad](...args)
 
 // Herkese açık
-/** @returns {Promise<{binalar, girisler, mekanlar, alanlar, bekleyenBildirimler}>} */
+/** @returns {Promise<{binalar, girisler, mekanlar, alanlar, bekleyenBildirimler, kriterTanimlari?, filtreTanimlari?, tanimTablolari}>} */
 export const verileriGetir = ilet('verileriGetir')
 export const bildirimGonder = ilet('bildirimGonder') // ({ nesne_turu, nesne_id, alan_adi, deger })
 export const teyitEt = ilet('teyitEt') // (bildirimId)
@@ -28,3 +28,9 @@ export const kayitSil = ilet('kayitSil') // (tablo, id) — bina silinince giri�
 export const alanKaydet = ilet('alanKaydet') // ({ nesne_turu, nesne_id, alan_adi, deger, yerinde, olcum_zamani, olcum_cihazi })
 export const hataBildirimleriGetir = ilet('hataBildirimleriGetir')
 export const hataCozuldu = ilet('hataCozuldu') // (id)
+
+// Kriter ve filtre tanımları (ekip paneli). Silme yok; arşivleme aktif: false ile.
+export const kriterKaydet = ilet('kriterKaydet') // (kriter, { yeni }) → kriter
+export const filtreKaydet = ilet('filtreKaydet') // (filtre, { yeni }) → filtre
+export const tanimlariSirala = ilet('tanimlariSirala') // ('kriter' | 'filtre', [{ anahtar, sira }])
+export const degisiklikleriGetir = ilet('degisiklikleriGetir') // ({ tablo, sinir }) → [{ tablo, anahtar, islem, eski, yeni, eposta, tarih }]

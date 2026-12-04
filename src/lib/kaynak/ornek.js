@@ -1,11 +1,21 @@
 // Örnek veri kaynağı: Supabase bağlanana kadar her şey bellekte tutulur.
 // Kurallar supabase/migrations/*_durum_fonksiyonlari.sql ile aynıdır.
+// Kriter/filtre tanımları ve koruma kuralları migration 20261204120000 ile aynıdır (tanimKorumasi.js).
 import { ornekVeri } from '../../data/ornekVeri.js'
-import { gecerliDeger, kriterBul } from '../../data/kriterler.js'
+import { FILTRELER, KRITERLER } from '../../data/kriterler.js'
 import { METIN } from '../../sabitler.js'
+import { tanimlarOlustur } from '../tanimlar.js'
+import { filtreDenetle, islemTuru, kriterDenetle, degerSayaci } from '../tanimKorumasi.js'
+import { filtreSatirdan, filtreSatira, kriterSatirdan, kriterSatira } from '../tanimDonustur.js'
 
 const db = structuredClone(ornekVeri)
 const sonId = Object.fromEntries(Object.entries(db).map(([t, satirlar]) => [t, Math.max(0, ...satirlar.map((s) => s.id))]))
+// Tanımlar veritabanındaki gibi satır biçiminden geçirilir (aynı varsayılanlar, aynı alanlar).
+db.kriterTanimlari = KRITERLER.map((k) => kriterSatirdan(kriterSatira(k)))
+db.filtreTanimlari = FILTRELER.map((f) => filtreSatirdan(filtreSatira(f)))
+db.degisiklikKaydi = []
+sonId.degisiklikKaydi = 0
+const tanim = () => tanimlarOlustur({ kriterler: db.kriterTanimlari, filtreler: db.filtreTanimlari })
 const yeniId = (tablo) => ++sonId[tablo]
 const simdi = () => new Date().toISOString()
 const kopya = (x) => structuredClone(x)
@@ -77,13 +87,17 @@ export async function verileriGetir() {
     mekanlar: kopya(db.mekanlar),
     alanlar: kopya(db.alanlar),
     bekleyenBildirimler: kopya(bekleyenBildirimler),
+    kriterTanimlari: kopya(db.kriterTanimlari),
+    filtreTanimlari: kopya(db.filtreTanimlari),
+    tanimTablolari: true,
   }
 }
 
 export async function bildirimGonder({ nesne_turu, nesne_id, alan_adi, deger }) {
-  if (!gecerliDeger(nesne_turu, alan_adi, deger)) throw hata('gecersizDeger')
-  // Veritabanındaki bildirimler_yalniz_ekip_alani_check ile aynı: sayısal ölçümü yalnızca ekip girer.
-  if (kriterBul(alan_adi)?.yalnizEkip) throw hata('gecersizDeger')
+  const t = tanim()
+  if (!t.gecerliDeger(nesne_turu, alan_adi, deger)) throw hata('gecersizDeger')
+  // Veritabanındaki bildirim_alan_kontrol() ile aynı: yalnızca ekibin girdiği alanlar (ör. dB) bildirilemez.
+  if (t.kriterBul(alan_adi)?.yalnizEkip) throw hata('gecersizDeger')
   if (!nesneVar(nesne_turu, nesne_id)) throw hata('kayitYok')
   const bildirim = { id: yeniId('bildirimler'), nesne_turu, nesne_id, alan_adi, deger, anonim_id: anonimKimlik(), tarih: simdi(), durum: 'bekliyor' }
   db.bildirimler.push(bildirim)
@@ -173,7 +187,10 @@ export async function kayitSil(tablo, id) {
 
 export async function alanKaydet({ nesne_turu, nesne_id, alan_adi, deger, yerinde, olcum_zamani, olcum_cihazi }) {
   const bos = deger == null || deger === ''
-  if (!bos && !gecerliDeger(nesne_turu, alan_adi, deger)) throw hata('gecersizDeger')
+  const t = tanim()
+  const k = t.kriterBulTum(alan_adi)
+  if (k && k.aktif === false) throw new Error(METIN.koruma.arsivliDeger(k.etiket))
+  if (!bos && !t.gecerliDeger(nesne_turu, alan_adi, deger)) throw hata('gecersizDeger')
   alanYaz(nesne_turu, nesne_id, alan_adi, {
     deger: bos ? null : deger,
     durum: bos ? 'veri_yok' : yerinde ? 'dogrulanmis' : 'teyitsiz',
@@ -191,4 +208,65 @@ export async function hataCozuldu(id) {
   const h = db.hata_bildirimleri.find((x) => x.id === id)
   if (!h) throw hata('kayitYok')
   h.cozuldu = true
+}
+
+// ---- Kriter ve filtre tanımları (ekip paneli). Silme yok; arşivleme aktif: false ile. ----
+
+// Veritabanındaki degisiklik_kaydet() trigger'ının karşılığı.
+function kaydet(tablo, liste, eski, yeni) {
+  if (eski && JSON.stringify(eski) === JSON.stringify(yeni)) return // gerçek değişiklik yok
+  const kayit = { id: yeniId('degisiklikKaydi'), tablo, anahtar: yeni.anahtar, islem: islemTuru(eski, yeni) }
+  kayit.eski = eski ? kopya(eski) : null
+  kayit.yeni = kopya(yeni)
+  if (eski) Object.assign(eski, yeni)
+  else liste.push(yeni)
+  db.degisiklikKaydi.push({ ...kayit, eposta: null, tarih: simdi() })
+}
+
+function baglam() {
+  return { kriterler: db.kriterTanimlari, filtreler: db.filtreTanimlari, degerSayisi: degerSayaci(db.alanlar, db.bildirimler) }
+}
+
+/** Kriter ekler ({ yeni: true }) ya da günceller. Supabase'de INSERT / UPDATE ayrımıyla aynı. */
+export async function kriterKaydet(kriter, { yeni: ekle = false } = {}) {
+  const yeni = kriterSatirdan(kriterSatira(kriter))
+  const mevcut = db.kriterTanimlari.find((k) => k.anahtar === yeni.anahtar) ?? null
+  if (!ekle && !mevcut) throw hata('kayitYok')
+  const eski = ekle ? null : mevcut
+  const sorun = kriterDenetle(eski, yeni, baglam())
+  if (sorun) throw new Error(sorun)
+  kaydet('kriter_tanimlari', db.kriterTanimlari, eski, yeni)
+  return kopya(yeni)
+}
+
+/** Filtre ekler ({ yeni: true }) ya da günceller. */
+export async function filtreKaydet(filtre, { yeni: ekle = false } = {}) {
+  const yeni = filtreSatirdan(filtreSatira(filtre))
+  const mevcut = db.filtreTanimlari.find((f) => f.anahtar === yeni.anahtar) ?? null
+  if (!ekle && !mevcut) throw hata('kayitYok')
+  const eski = ekle ? null : mevcut
+  const sorun = filtreDenetle(eski, yeni, baglam())
+  if (sorun) throw new Error(sorun)
+  kaydet('filtre_tanimlari', db.filtreTanimlari, eski, yeni)
+  return kopya(yeni)
+}
+
+/** Sıra değişikliği: [{ anahtar, sira }]. tur: 'kriter' | 'filtre'. */
+export async function tanimlariSirala(tur, siralar) {
+  const liste = tur === 'kriter' ? db.kriterTanimlari : db.filtreTanimlari
+  for (const { anahtar, sira } of siralar) {
+    const x = liste.find((y) => y.anahtar === anahtar)
+    if (!x) throw hata('kayitYok')
+    await (tur === 'kriter' ? kriterKaydet : filtreKaydet)({ ...x, sira })
+  }
+}
+
+/** Son değişiklikler (yeniden eskiye). tablo: 'kriter_tanimlari' | 'filtre_tanimlari' | undefined (hepsi). */
+export async function degisiklikleriGetir({ tablo, sinir = 20 } = {}) {
+  return kopya(
+    db.degisiklikKaydi
+      .filter((d) => !tablo || d.tablo === tablo)
+      .sort((a, b) => b.id - a.id)
+      .slice(0, sinir),
+  )
 }

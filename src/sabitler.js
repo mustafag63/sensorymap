@@ -257,6 +257,43 @@ export const METIN = {
     },
   },
 
+  // Kriter ve filtre tanımlarının koruma kuralları (src/lib/tanimKorumasi.js).
+  // Veritabanındaki trigger'lar (migration 20261204120000) aynı cümleleri kullanır.
+  koruma: {
+    etiket: 'Etiket 1 ile 120 karakter arasında olmalı.',
+    anahtarBicimi: 'Anahtar küçük harf, rakam ve alt çizgiden oluşmalı, harfle başlamalı (2–50 karakter).',
+    anahtarVar: (a) => `“${a}” anahtarı zaten kullanılıyor (arşivdekiler dahil). Farklı bir ad deneyin.`,
+    anahtarDegismez: 'Anahtar değiştirilemez: kayıtlı değerler bu anahtarla bağlı.',
+    gecersizSecim: 'Nesne, grup ya da tip geçersiz.',
+    secenekYok: 'Seçenekli kriterde en az bir seçenek olmalı.',
+    secenekBicimi: (d) => `“${d}” seçenek değeri küçük harf, rakam ve alt çizgiden oluşmalı.`,
+    secenekEtiketi: 'Her seçeneğin 1–120 karakterlik bir etiketi olmalı.',
+    secenekTekrar: (d) => `“${d}” seçenek değeri birden fazla kez geçiyor.`,
+    sinirTip: 'Önerilen sınır yalnızca sayısal kriterde kullanılabilir.',
+    sinirSira: 'Önerilen en az, önerilen en fazladan büyük olamaz.',
+    bagliGecersiz: 'Bağlı olduğu alan aynı nesnede, aktif ve seçenekli bir kriter olmalı; istenen değerler onun seçeneklerinden olmalı.',
+    sistemArsiv: (e) => `“${e}” bir sistem kriteri; arşivlenemez.`,
+    sistemDegismez: (e) => `“${e}” bir sistem kriteri; nesnesi ve tipi değiştirilemez.`,
+    filtredeArsiv: (e, filtreler) => `“${e}” şu aktif filtrelerde kullanılıyor: ${filtreler}. Önce bu filtreleri düzenleyin ya da arşivleyin.`,
+    filtredeDegismez: (e, filtreler) => `“${e}” şu aktif filtrelerde kullanılıyor: ${filtreler}. Nesnesi ve tipi değiştirilemez.`,
+    degerliDegismez: (e, n) => `“${e}” kriterinin ${n} kayıtta değeri var; nesnesi ve tipi değiştirilemez.`,
+    bagliArsiv: (e, cocuklar) => `Şu kriterler “${e}” kriterine bağlı: ${cocuklar}. Önce onların bağlantısını kaldırın ya da arşivleyin.`,
+    secenekFiltrede: (d, filtreler) => `“${d}” seçeneği şu filtrelerde kullanılıyor: ${filtreler}. Kaldırılamaz (etiketini değiştirebilirsiniz).`,
+    secenekKayitta: (d, n) => `“${d}” seçeneği ${n} kayıtta kullanılıyor. Kaldırılamaz (etiketini değiştirebilirsiniz).`,
+    secenekBagli: (d, cocuklar) => `“${d}” seçeneğine şu kriterler bağlı: ${cocuklar}. Kaldırılamaz.`,
+    seviye: 'Filtre seviyesi geçersiz.',
+    kosulYok: 'Filtrede en az bir koşul olmalı; boş alternatif olamaz.',
+    kosulKriterYok: (a) => `Koşuldaki “${a}” kriteri yok ya da arşivde.`,
+    kosulNesne: (e, seviye) => `“${e}” bu seviyede kullanılamaz (filtre ${seviye === 'giris' ? 'giriş' : 'mekân'} seviyesinde).`,
+    kosulTip: (e) => `“${e}” seçenekli bir kriter değil; koşullarda yalnızca seçenekli kriterler kullanılır.`,
+    kosulDegerYok: (e) => `“${e}” koşulunda en az bir değer seçin.`,
+    kosulDeger: (d, e) => `“${d}” değeri “${e}” kriterinde yok.`,
+    katKosulu: 'Kat koşulu yalnızca mekân filtresinde ve -5 ile 50 arasındaki tam sayılarla kullanılır.',
+    olcumGecersiz: 'Ölçüm kuralı yalnızca mekân filtresinde, aktif ve sayısal bir mekân kriteriyle, 0–999 arası bir sınırla kullanılır.',
+    silinmez: 'Tanımlar silinmez; arşivleyin.',
+    arsivliDeger: (e) => `“${e}” kriteri arşivde; yeni değer yazılamaz.`,
+  },
+
   // Veri katmanının fırlattığı hatalar (iki kaynakta da aynı metin).
   hatalar: {
     yetki: 'Bu işlem için yetkiniz yok.',

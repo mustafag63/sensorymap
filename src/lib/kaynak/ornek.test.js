@@ -144,3 +144,57 @@ describe('örnek kaynak: kayıt silme (ON DELETE CASCADE + nesne_temizle karşı
     await expect(kaynak.kayitSil('alanlar', 1)).rejects.toThrow()
   })
 })
+
+describe('örnek kaynak: kriter ve filtre tanımları (migration 20261204120000 ile aynı davranış)', () => {
+  const tanimlar = async () => {
+    const v = await kaynak.verileriGetir()
+    return { k: v.kriterTanimlari, f: v.filtreTanimlari }
+  }
+  const yeniKriter = { anahtar: 'kapi_tutamagi', nesne: 'giris', grup: 'fiziksel', etiket: 'Kapı tutamağı', tip: 'secim',
+    secenekler: [{ deger: 'var', etiket: 'Var' }, { deger: 'yok', etiket: 'Yok' }], sira: 105 }
+
+  it('başlangıçta 27 kriter ve 8 filtre gelir', async () => {
+    const { k, f } = await tanimlar()
+    expect(k).toHaveLength(27)
+    expect(f).toHaveLength(8)
+  })
+
+  it('kriter eklenir, değişiklik kaydına "ekle" düşer; aynı anahtar ikinci kez eklenemez', async () => {
+    await kaynak.kriterKaydet(yeniKriter, { yeni: true })
+    expect((await tanimlar()).k.some((x) => x.anahtar === 'kapi_tutamagi')).toBe(true)
+    expect((await kaynak.degisiklikleriGetir())[0]).toMatchObject({ tablo: 'kriter_tanimlari', anahtar: 'kapi_tutamagi', islem: 'ekle' })
+    await expect(kaynak.kriterKaydet(yeniKriter, { yeni: true })).rejects.toThrow(/zaten kullanılıyor/)
+  })
+
+  it('filtrede kullanılan kriter arşivlenemez (SQL ile aynı mesaj)', async () => {
+    const isik = (await tanimlar()).k.find((x) => x.anahtar === 'baskin_isik')
+    await expect(kaynak.kriterKaydet({ ...isik, aktif: false })).rejects.toThrow('“Baskın ışık” şu aktif filtrelerde kullanılıyor: “Doğal ışık”.')
+  })
+
+  it('arşivlenen kriterin değeri durur, yeni değer yazılamaz; geri alınınca döner', async () => {
+    await kaynak.alanKaydet({ nesne_turu: 'giris', nesne_id: 1, alan_adi: 'kapi_tutamagi', deger: 'var', yerinde: true })
+    const k = (await tanimlar()).k.find((x) => x.anahtar === 'kapi_tutamagi')
+    await kaynak.kriterKaydet({ ...k, aktif: false })
+    expect((await kaynak.degisiklikleriGetir())[0].islem).toBe('arsivle')
+    expect(await alan('giris', 1, 'kapi_tutamagi')).toMatchObject({ deger: 'var', durum: 'dogrulanmis' })
+    await expect(kaynak.alanKaydet({ nesne_turu: 'giris', nesne_id: 2, alan_adi: 'kapi_tutamagi', deger: 'yok' })).rejects.toThrow(/arşivde/)
+    await expect(kaynak.kriterKaydet({ ...k, tip: 'metin', secenekler: null })).rejects.toThrow(/1 kayıtta değeri var/)
+    await kaynak.kriterKaydet({ ...k, aktif: true })
+    expect((await kaynak.degisiklikleriGetir())[0].islem).toBe('geri_al')
+  })
+
+  it('yeni filtre eklenir; sıralama değişiklikleri kaydedilir', async () => {
+    await kaynak.filtreKaydet({ anahtar: 'muziksiz', etiket: 'Müzik yok', seviye: 'mekan', kosullar: [[{ alan: 'muzik', degerler: ['yok'] }]], sira: 5 }, { yeni: true })
+    await kaynak.tanimlariSirala('filtre', [{ anahtar: 'muziksiz', sira: 95 }])
+    const f = (await tanimlar()).f.find((x) => x.anahtar === 'muziksiz')
+    expect(f).toMatchObject({ aktif: true, sira: 95 })
+    expect((await kaynak.degisiklikleriGetir({ tablo: 'filtre_tanimlari' })).map((d) => d.islem)).toEqual(['guncelle', 'ekle'])
+  })
+
+  it('değişmeyen kayıt değişiklik kaydına düşmez', async () => {
+    const once = (await kaynak.degisiklikleriGetir({ sinir: 200 })).length
+    const m = (await tanimlar()).k.find((x) => x.anahtar === 'muzik')
+    await kaynak.kriterKaydet(m)
+    expect((await kaynak.degisiklikleriGetir({ sinir: 200 })).length).toBe(once)
+  })
+})
