@@ -1,17 +1,34 @@
 import { useId } from 'react'
-import { OLCUM_CIHAZLARI } from '../../data/kriterler.js'
+import { OLCUM_CIHAZLARI, degerMetni, kriterBul, sinirDisi } from '../../data/kriterler.js'
+import { bosSatir, satiriTemizle } from '../../lib/panelKriter.js'
 import { METIN } from '../../sabitler.js'
+import DurumRozeti from '../DurumRozeti.jsx'
 
-/** Bir kriter için değer + "Yerinde doğrulandı" (+ gürültüde ölçüm zamanı ve cihazı). */
-export default function KriterDuzenleyici({ kriter, satir, degistir }) {
+const P = METIN.panel
+const bosMu = (s) => Object.keys(bosSatir()).every((a) => !s[a])
+
+/**
+ * Bir kriter satırı: değer + "Yerinde doğrulandı" (+ gürültüde ölçüm zamanı ve cihazı).
+ * kayitliDurum: veritabanındaki durum (rozet). degisti: kaydedilmemiş değişiklik var mı.
+ * aktif: false → bağlı alanın üst alanı "var" değil; girdiler pasif, "Temizle" kayıtlı değer için açık kalır.
+ */
+export default function KriterDuzenleyici({ kriter, satir, degistir, kayitliDurum = 'veri_yok', degisti = false, aktif = true }) {
   const kimlik = useId()
   const guncelle = (ek) => degistir({ ...satir, ...ek })
+  const bos = satir.deger === ''
+  const sinir = kriter.tip === 'sayi' && !bos ? sinirDisi(kriter, satir.deger) : null
+  const etiketEk = <span className="visually-hidden"> ({kriter.etiket})</span>
+
+  const aciklamalar = [kriter.kararKurali && `${kimlik}-kural`, sinir && `${kimlik}-sinir`, !aktif && `${kimlik}-pasif`]
+    .filter(Boolean)
+    .join(' ')
+  const ortak = { id: kimlik, disabled: !aktif, 'aria-describedby': aciklamalar || undefined }
 
   let girdi
   if (kriter.tip === 'secim') {
     girdi = (
-      <select id={kimlik} value={satir.deger} onChange={(e) => guncelle({ deger: e.target.value })}>
-        <option value="">{METIN.panel.veriYokSecenek}</option>
+      <select {...ortak} value={satir.deger} onChange={(e) => guncelle({ deger: e.target.value })}>
+        <option value="">{P.veriYokSecenek}</option>
         {kriter.secenekler.map((s) => (
           <option key={s.deger} value={s.deger}>
             {s.etiket}
@@ -21,49 +38,109 @@ export default function KriterDuzenleyici({ kriter, satir, degistir }) {
     )
   } else if (kriter.tip === 'sayi') {
     girdi = (
-      <input id={kimlik} type="number" min="0" max="999" step="0.01" value={satir.deger} onChange={(e) => guncelle({ deger: e.target.value })} />
+      <span className="birimli-girdi">
+        <input
+          {...ortak}
+          type="number"
+          inputMode="decimal"
+          min="0"
+          max="999"
+          step="0.01"
+          value={satir.deger}
+          onChange={(e) => guncelle({ deger: e.target.value })}
+        />
+        <span className="birim" aria-hidden="true">
+          {kriter.birim}
+        </span>
+      </span>
     )
   } else {
-    girdi = <input id={kimlik} type="text" maxLength={200} value={satir.deger} onChange={(e) => guncelle({ deger: e.target.value })} />
+    girdi = <input {...ortak} type="text" maxLength={200} value={satir.deger} onChange={(e) => guncelle({ deger: e.target.value })} />
   }
 
+  const ust = kriter.bagli && kriterBul(kriter.bagli.alan)
+
   return (
-    <div className="kriter-duzenleyici">
-      <label htmlFor={kimlik} className="kriter-etiket">
-        {kriter.etiket}
-        {kriter.birim ? ` (${kriter.birim})` : ''}
-      </label>
-      {girdi}
-      <label className="onay-kutusu">
-        <input
-          type="checkbox"
-          checked={satir.yerinde}
-          disabled={satir.deger === ''}
-          onChange={(e) => guncelle({ yerinde: e.target.checked })}
-        />
-        {METIN.panel.yerinde}
-      </label>
+    <div className={`kriter-duzenleyici${degisti ? ' kriter-degisti' : ''}${aktif ? '' : ' kriter-pasif'}`}>
+      <div className="kriter-baslik-satiri">
+        <label htmlFor={kimlik} className="kriter-etiket">
+          {kriter.etiket}
+          {kriter.birim ? ` (${kriter.birim})` : ''}
+        </label>
+        <span className="kriter-durumlari">
+          <span className="visually-hidden">{P.kayitliDurum} </span>
+          <DurumRozeti durum={kayitliDurum} />
+          {degisti && (
+            <span className="kaydedilmedi-isareti">
+              <span aria-hidden="true">● </span>
+              {P.kaydedilmedi}
+            </span>
+          )}
+        </span>
+      </div>
+
+      <div className="kriter-girdi-satiri">
+        {girdi}
+        <label className="onay-kutusu">
+          <input type="checkbox" checked={satir.yerinde} disabled={bos || !aktif} onChange={(e) => guncelle({ yerinde: e.target.checked })} />
+          {P.yerinde}
+          {etiketEk}
+        </label>
+        <button
+          type="button"
+          className="dugme dugme-ikincil dugme-kucuk"
+          aria-label={P.temizleEtiket(kriter.etiket)}
+          disabled={bosMu(satir)}
+          onClick={() => degistir(satiriTemizle())}
+        >
+          {P.temizle}
+        </button>
+      </div>
+
+      {kriter.kararKurali && (
+        <p id={`${kimlik}-kural`} className="ipucu kriter-ipucu">
+          {kriter.kararKurali}
+        </p>
+      )}
+      {sinir && (
+        <p id={`${kimlik}-sinir`} className="kriter-uyari">
+          <span aria-hidden="true">⚠ </span>
+          {P.sinirUyari(
+            sinir.enAz != null
+              ? METIN.kart.sinirAz(degerMetni(kriter.anahtar, String(sinir.enAz)))
+              : METIN.kart.sinirFazla(degerMetni(kriter.anahtar, String(sinir.enFazla))),
+          )}
+        </p>
+      )}
+      {!aktif && (
+        <p id={`${kimlik}-pasif`} className="ipucu kriter-pasif-notu">
+          {P.bagliPasif(ust?.etiket ?? kriter.bagli.alan, degerMetni(kriter.bagli.alan, kriter.bagli.degerler[0]))}
+          {!bos && ` ${P.bagliKayitli}`}
+        </p>
+      )}
+
       {kriter.olcum && (
         <div className="olcum-alanlari">
           <div className="form-alani">
-            <label htmlFor={`${kimlik}-olcum`}>{METIN.panel.olcumZamani}</label>
+            <label htmlFor={`${kimlik}-olcum`}>
+              {P.olcumZamani}
+              {etiketEk}
+            </label>
             <input
               id={`${kimlik}-olcum`}
               type="datetime-local"
               value={satir.olcum_zamani}
-              disabled={satir.deger === ''}
+              disabled={bos}
               onChange={(e) => guncelle({ olcum_zamani: e.target.value })}
             />
           </div>
           <div className="form-alani">
-            <label htmlFor={`${kimlik}-cihaz`}>{METIN.panel.olcumCihazi}</label>
-            <select
-              id={`${kimlik}-cihaz`}
-              value={satir.olcum_cihazi}
-              disabled={satir.deger === ''}
-              onChange={(e) => guncelle({ olcum_cihazi: e.target.value })}
-            >
-              <option value="">{METIN.panel.cihazBilinmiyor}</option>
+            <label htmlFor={`${kimlik}-cihaz`}>
+              {P.olcumCihazi}
+              {etiketEk}
+            </label>
+            <select id={`${kimlik}-cihaz`} value={satir.olcum_cihazi} disabled={bos} onChange={(e) => guncelle({ olcum_cihazi: e.target.value })}>
+              <option value="">{P.cihazBilinmiyor}</option>
               {OLCUM_CIHAZLARI.map((c) => (
                 <option key={c.deger} value={c.deger}>
                   {c.etiket}

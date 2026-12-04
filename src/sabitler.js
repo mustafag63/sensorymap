@@ -133,7 +133,6 @@ export const METIN = {
     girisHatasi: 'Giriş yapılamadı. Bilgileri kontrol edin.',
     ekipDegil: 'Bu hesap ekip üyesi olarak tanımlı değil.',
     sekmeler: { kayitlar: 'Bina, giriş ve mekânlar', hatalar: 'Hata bildirimleri', bekleyen: 'Bekleyen bildirimler' },
-    kayitSec: 'Düzenlenecek kayıt',
     yeniBina: 'Yeni bina',
     yeniGiris: 'Yeni giriş',
     yeniMekan: 'Yeni mekân',
@@ -174,7 +173,7 @@ export const METIN = {
     kartiAc: 'Kartı aç',
     haritaBaslik: 'Kayıtları haritada seç',
     haritaIpucu:
-      'Bir bina, giriş ya da mekân işaretçisine tıklayın; kayıt aşağıda düzenlenmek üzere açılır. Klavyeyle aşağıdaki listeden de seçebilirsiniz.',
+      'Bir bina, giriş ya da mekân işaretçisine tıklayın; kayıt aşağıda düzenlenmek üzere açılır. Aynı kayıtları “Kayıtları bul” listesinden de arayıp açabilirsiniz.',
     haritaEtiketi: 'Panel haritası: tüm binalar, girişler ve mekânlar',
     tumunuGoster: 'Girişleri ve mekânları da göster',
     turEtiketi: { binalar: 'Bina', girisler: 'Giriş', mekanlar: 'Mekân' },
@@ -193,6 +192,55 @@ export const METIN = {
     silEvet: 'Evet, kalıcı olarak sil',
     vazgec: 'Vazgeç',
     silindi: 'Silindi.',
+
+    // Kriter düzenleyici
+    kriterGruplari: { fiziksel: 'Fiziksel kriterler', duyusal: 'Duyusal kriterler' },
+    doluluk: (d) => `${d.dolu}/${d.toplam} dolu, ${d.dogrulanmis} doğrulanmış`,
+    kriterDolulugu: (d) => `Kriterler: ${d.dolu}/${d.toplam} dolu, ${d.dogrulanmis} doğrulanmış`,
+    grupDegisiklik: (n) => `${n} kaydedilmemiş`,
+    kayitliDurum: 'Kayıtlı durum:',
+    temizle: 'Temizle',
+    temizleEtiket: (etiket) => `${etiket}: değeri temizle`,
+    temizleIpucu: 'Temizle değeri boşaltır; kaydedince bu alan “Veri yok” olur.',
+    kaydedilmedi: 'Kaydedilmedi',
+    sinirUyari: (metin) => `${metin}. Değeri kontrol edin; kaydetmeyi engellemez.`,
+    bagliPasif: (ust, deger) => `“${ust}” alanı “${deger}” olmadıkça bu alan doldurulamaz.`,
+    bagliKayitli: 'Kayıtlı bir değeri var; gerekmiyorsa temizleyin.',
+    tumunuDogrula: 'Tüm dolu alanları “yerinde doğrulandı” işaretle',
+    tumunuDogrulaIpucu: 'Yalnızca formu değiştirir; yazmak için Kaydet’e basın.',
+    tumunuDogrulandi: (n) => (n === 0 ? 'İşaretlenecek yeni alan yok.' : `${n} alan “yerinde doğrulandı” işaretlendi (kaydedilmedi).`),
+    degisiklikSayisi: (n) => (n === 0 ? 'Kaydedilmemiş değişiklik yok' : `${n} kaydedilmemiş değişiklik`),
+    kopyalaBaslik: 'Başka mekândan kriterleri kopyala',
+    kopyalaKaynak: 'Kopyalanacak mekân',
+    kopyala: 'Forma kopyala',
+    kopyalaIpucu:
+      'Dolu değerler forma gelir; Kaydet’e basmadan hiçbir şey yazılmaz. “Yerinde doğrulandı” işaretleri ve gürültü ölçümleri kopyalanmaz.',
+    kopyalandi: (n, atlananlar) =>
+      `${n} değer forma kopyalandı (henüz kaydedilmedi). Kopyalanmayanlar, bu mekânda ayrıca ölçülmeli: ${atlananlar}.`,
+    kopyalanacakYok: 'Seçilen mekânda kopyalanacak dolu değer yok.',
+
+    // Kayıt listesi
+    listeBaslik: 'Kayıtları bul',
+    ara: 'Ada göre ara',
+    araIpucu: 'Kaydın ya da binasının adı; Türkçe harf gerekmez (ör. “celik”).',
+    turFiltre: 'Kayıt türü',
+    tumu: 'Tümü',
+    bosOlanlar: 'Boş alanı olanlar',
+    dogrulanmamisOlanlar: 'Doğrulanmamış değeri olanlar',
+    sonucSayisi: (n) => `${n} kayıt`,
+    listeEtiketi: 'Kayıt listesi',
+    listeBos: 'Bu ölçütlere uyan kayıt yok.',
+    binaOzeti: (g, m) => `${g} giriş, ${m} mekân`,
+    eksikIsareti: { bos: 'Boş alan var', dogrulanmamis: 'Doğrulanmamış değer var' },
+    acikKayit: '(açık)',
+    duzenlenen: (tur, ad) => `Düzenlenen ${tur.toLocaleLowerCase('tr-TR')}: ${ad}`,
+
+    // Kaydedilmemiş değişiklik uyarısı
+    kirliBaslik: 'Kaydedilmemiş değişiklikler var',
+    kirliMetin: 'Bu kayıttaki değişiklikler henüz kaydedilmedi. Devam ederseniz kaybolur.',
+    kirliAt: 'Değişiklikleri at ve devam et',
+    kirliKal: 'Bu kayıtta kal',
+
     sifreDegisimi: {
       sekme: 'Şifre değiştir',
       mevcut: 'Mevcut şifre',

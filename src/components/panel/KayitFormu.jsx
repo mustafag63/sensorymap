@@ -1,5 +1,6 @@
-import { useId, useState } from 'react'
-import { MEKAN_TURLERI, gecerliDeger, nesneKriterleri } from '../../data/kriterler.js'
+import { useEffect, useId, useState } from 'react'
+import { MEKAN_TURLERI, gecerliDeger, kriterBul, nesneKriterleri } from '../../data/kriterler.js'
+import { bagliAktif, degisenAnahtarlar, doluluk, kayitSatirlari, kriterleriKopyala, tumunuDogrula } from '../../lib/panelKriter.js'
 import { alanKaydet, kayitKaydet, kayitSil } from '../../lib/veri.js'
 import { useVeri } from '../../lib/veriBaglami.js'
 import { METIN } from '../../sabitler.js'
@@ -7,28 +8,10 @@ import KonumSecici from './KonumSecici.jsx'
 import KriterDuzenleyici from './KriterDuzenleyici.jsx'
 
 const NESNE = { girisler: 'giris', mekanlar: 'mekan' }
+const GRUPLAR = ['fiziksel', 'duyusal']
+const P = METIN.panel
 
-// ISO ↔ <input type="datetime-local"> (yerel saat)
-function yerelSaat(iso) {
-  if (!iso) return ''
-  const d = new Date(iso)
-  const p = (n) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`
-}
 const isoSaat = (yerel) => (yerel ? new Date(yerel).toISOString() : null)
-
-function baslangicKriterleri(nesne, mevcut, dizin) {
-  if (!nesne) return {}
-  return Object.fromEntries(
-    nesneKriterleri(nesne).map((k) => {
-      const a = mevcut ? dizin.alan(nesne, mevcut.id, k.anahtar) : null
-      return [
-        k.anahtar,
-        { deger: a?.deger ?? '', yerinde: a?.durum === 'dogrulanmis', olcum_zamani: yerelSaat(a?.olcum_zamani), olcum_cihazi: a?.olcum_cihazi ?? '' },
-      ]
-    }),
-  )
-}
 
 const konumVar = (x) => x && x.enlem != null && x.boylam != null
 
@@ -140,12 +123,50 @@ function SilmeKutusu({ tablo, mevcut, silindi }) {
   )
 }
 
+// Başka mekânın kayıtlı kriterlerini forma doldurur (kaydetmez; bkz. kriterleriKopyala).
+function KriterKopyalama({ mevcutId, kopyala }) {
+  const { dizin } = useVeri()
+  const kimlik = useId()
+  const [kaynakId, setKaynakId] = useState('')
+  const adaylar = dizin.mekanlar.filter((m) => m.id !== mevcutId)
+  if (adaylar.length === 0) return null
+  return (
+    <details className="kriter-kopyalama">
+      <summary>{P.kopyalaBaslik}</summary>
+      <p id={`${kimlik}-ipucu`} className="ipucu">
+        {P.kopyalaIpucu}
+      </p>
+      <div className="kopyalama-satiri">
+        <div className="form-alani">
+          <label htmlFor={`${kimlik}-kaynak`}>{P.kopyalaKaynak}</label>
+          <select id={`${kimlik}-kaynak`} value={kaynakId} onChange={(e) => setKaynakId(e.target.value)} aria-describedby={`${kimlik}-ipucu`}>
+            <option value="">{METIN.bildirim.secin}</option>
+            {adaylar.map((m) => (
+              <option key={m.id} value={m.id}>
+                {`${m.ad} (${dizin.bina(m.bina_id)?.ad ?? ''}) – ${P.doluluk(doluluk('mekan', kayitSatirlari(dizin, 'mekan', m.id)))}`}
+              </option>
+            ))}
+          </select>
+        </div>
+        <button
+          type="button"
+          className="dugme dugme-ikincil"
+          disabled={!kaynakId}
+          onClick={() => kopyala(kayitSatirlari(dizin, 'mekan', Number(kaynakId)))}
+        >
+          {P.kopyala}
+        </button>
+      </div>
+    </details>
+  )
+}
+
 /** Bina, giriş ya da mekân ekleme/düzenleme. `mevcut` yoksa yeni kayıt; varsayilanBina yeni giriş/mekânda önceden seçili bina. */
-function KayitFormu({ tablo, mevcut, kaydedildi, varsayilanBina }) {
+function KayitFormu({ tablo, mevcut, kaydedildi, varsayilanBina, kirliBildir }) {
   const { dizin, yenile } = useVeri()
   const kimlik = useId()
   const nesne = NESNE[tablo]
-  const [kayit, setKayit] = useState(() => ({
+  const [baslangicKayit] = useState(() => ({
     ad: mevcut?.ad ?? '',
     bina_id: mevcut?.bina_id ?? varsayilanBina ?? '',
     tur: mevcut?.tur ?? MEKAN_TURLERI[0].deger,
@@ -155,12 +176,30 @@ function KayitFormu({ tablo, mevcut, kaydedildi, varsayilanBina }) {
     enlem: mevcut?.enlem ?? null,
     boylam: mevcut?.boylam ?? null,
   }))
-  const [baslangic] = useState(() => baslangicKriterleri(nesne, mevcut, dizin))
+  const [kayit, setKayit] = useState(baslangicKayit)
+  const [baslangic] = useState(() => (nesne ? kayitSatirlari(dizin, nesne, mevcut?.id) : {}))
   const [kriterler, setKriterler] = useState(baslangic)
   const [hata, setHata] = useState(null)
+  const [kriterMesaji, setKriterMesaji] = useState('')
   const [kaydediliyor, setKaydediliyor] = useState(false)
   const alan = (ad) => (e) => setKayit({ ...kayit, [ad]: e.target.value })
   const seciliBina = nesne ? dizin.bina(Number(kayit.bina_id)) : null
+
+  const degisenKriterler = degisenAnahtarlar(baslangic, kriterler)
+  const degisenKayitAlanlari = Object.keys(kayit).filter((a) => String(kayit[a] ?? '') !== String(baslangicKayit[a] ?? ''))
+  const degisiklikSayisi = degisenKriterler.length + degisenKayitAlanlari.length
+  const kirli = degisiklikSayisi > 0 && !kaydediliyor
+  useEffect(() => {
+    kirliBildir?.(kirli)
+  }, [kirli, kirliBildir])
+  useEffect(() => () => kirliBildir?.(false), [kirliBildir])
+
+  const kriterDegistir = (anahtar) => (s) => setKriterler((onceki) => ({ ...onceki, [anahtar]: s }))
+  const dogrula = () => {
+    const yeni = tumunuDogrula(nesne, kriterler)
+    setKriterMesaji(P.tumunuDogrulandi(degisenAnahtarlar(kriterler, yeni).length))
+    setKriterler(yeni)
+  }
 
   const kaydet = async (e) => {
     e.preventDefault()
@@ -168,9 +207,7 @@ function KayitFormu({ tablo, mevcut, kaydedildi, varsayilanBina }) {
     if (kayit.enlem == null || kayit.boylam == null) return setHata(METIN.panel.konumGerekli)
     if (nesne && !kayit.bina_id) return setHata(METIN.panel.binaGerekli)
 
-    const degisenler = nesne
-      ? nesneKriterleri(nesne).filter((k) => JSON.stringify(kriterler[k.anahtar]) !== JSON.stringify(baslangic[k.anahtar]))
-      : []
+    const degisenler = degisenKriterler.map(kriterBul)
     const gecersiz = degisenler.find((k) => {
       const d = kriterler[k.anahtar].deger.trim()
       return d !== '' && !gecerliDeger(nesne, k.anahtar, d)
@@ -275,27 +312,81 @@ function KayitFormu({ tablo, mevcut, kaydedildi, varsayilanBina }) {
 
       {nesne && (
         <fieldset className="kriter-alanlari">
-          <legend>{METIN.panel.kriterler}</legend>
-          {nesneKriterleri(nesne).map((k) => (
-            <KriterDuzenleyici
-              key={k.anahtar}
-              kriter={k}
-              satir={kriterler[k.anahtar]}
-              degistir={(s) => setKriterler((onceki) => ({ ...onceki, [k.anahtar]: s }))}
+          <legend>{P.kriterler}</legend>
+          <p className="kriter-sayaci">{P.kriterDolulugu(doluluk(nesne, kriterler))}</p>
+          <div className="dugme-grubu">
+            <button type="button" className="dugme dugme-ikincil dugme-kucuk" onClick={dogrula} aria-describedby={`${kimlik}-dogrula-ipucu`}>
+              {P.tumunuDogrula}
+            </button>
+          </div>
+          <p id={`${kimlik}-dogrula-ipucu`} className="ipucu">
+            {P.tumunuDogrulaIpucu} {P.temizleIpucu}
+          </p>
+          {tablo === 'mekanlar' && (
+            <KriterKopyalama
+              mevcutId={mevcut?.id}
+              kopyala={(kaynak) => {
+                const { satirlar, kopyalanan, atlanan } = kriterleriKopyala(nesne, kriterler, kaynak)
+                setKriterler(satirlar)
+                setKriterMesaji(
+                  kopyalanan.length === 0
+                    ? P.kopyalanacakYok
+                    : P.kopyalandi(kopyalanan.length, atlanan.map((x) => kriterBul(x).etiket).join(', ')),
+                )
+              }}
             />
-          ))}
+          )}
+          <p className="basari-mesaji kriter-mesaji" role="status">
+            {kriterMesaji}
+          </p>
+          {GRUPLAR.map((grup) => {
+            const liste = nesneKriterleri(nesne, grup)
+            if (liste.length === 0) return null
+            const grupDegisen = liste.filter((k) => degisenKriterler.includes(k.anahtar)).length
+            return (
+              <details key={grup} className="kriter-grubu" open>
+                <summary>
+                  <span className="kriter-grubu-adi">{P.kriterGruplari[grup]}</span>{' '}
+                  <span className="kriter-grubu-sayaci">{P.doluluk(doluluk(nesne, kriterler, grup))}</span>
+                  {grupDegisen > 0 && (
+                    <span className="kaydedilmedi-isareti">
+                      <span aria-hidden="true">● </span>
+                      {P.grupDegisiklik(grupDegisen)}
+                    </span>
+                  )}
+                </summary>
+                {liste.map((k) => (
+                  <KriterDuzenleyici
+                    key={k.anahtar}
+                    kriter={k}
+                    satir={kriterler[k.anahtar]}
+                    degistir={kriterDegistir(k.anahtar)}
+                    kayitliDurum={mevcut ? (dizin.alan(nesne, mevcut.id, k.anahtar)?.durum ?? 'veri_yok') : 'veri_yok'}
+                    degisti={degisenKriterler.includes(k.anahtar)}
+                    aktif={bagliAktif(k, kriterler)}
+                  />
+                ))}
+              </details>
+            )
+          })}
         </fieldset>
       )}
 
-      {hata && (
-        <p className="hata-mesaji" role="alert">
-          {hata}
-        </p>
-      )}
-      <div className="dugme-grubu form-sonu">
-        <button type="submit" className="dugme" disabled={kaydediliyor}>
-          {METIN.panel.kaydet}
-        </button>
+      <div className="kaydet-cubugu">
+        {hata && (
+          <p className="hata-mesaji" role="alert">
+            {hata}
+          </p>
+        )}
+        <div className="kaydet-cubugu-ic">
+          <span className={degisiklikSayisi > 0 ? 'kaydedilmedi-isareti' : 'ikincil'}>
+            {degisiklikSayisi > 0 && <span aria-hidden="true">● </span>}
+            {P.degisiklikSayisi(degisiklikSayisi)}
+          </span>
+          <button type="submit" className="dugme" disabled={kaydediliyor}>
+            {P.kaydet}
+          </button>
+        </div>
       </div>
     </form>
   )
@@ -305,10 +396,10 @@ function KayitFormu({ tablo, mevcut, kaydedildi, varsayilanBina }) {
  * Form + (mevcut kayıtta) binanın alt kayıtları ve silme.
  * ac(secim): başka bir kaydı aç ('girisler:5', 'yeni:mekanlar:3' …). silindi(): kayıt silindi.
  */
-export default function KayitDuzenleme({ tablo, mevcut, kaydedildi, silindi, ac, varsayilanBina }) {
+export default function KayitDuzenleme({ tablo, mevcut, kaydedildi, silindi, ac, varsayilanBina, kirliBildir }) {
   return (
     <>
-      <KayitFormu tablo={tablo} mevcut={mevcut} kaydedildi={kaydedildi} varsayilanBina={varsayilanBina} />
+      <KayitFormu tablo={tablo} mevcut={mevcut} kaydedildi={kaydedildi} varsayilanBina={varsayilanBina} kirliBildir={kirliBildir} />
       {mevcut && tablo === 'binalar' && <BinaninKayitlari bina={mevcut} ac={ac} />}
       {mevcut && (
         <div className="silme-bolumu">
