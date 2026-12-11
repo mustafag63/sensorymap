@@ -626,8 +626,70 @@ textarea:disabled {
   border-radius: 8px;
 }
 
-.kart-ozet h3 {
-  margin: 0 0 0.25rem;
+.kart-bina {
+  font-weight: 400;
+  color: var(--ikincil-metin);
+}
+
+.kart-ozet-ust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.sonuc-rozeti-buyuk {
+  padding: 0.35rem 0.9rem;
+  font-size: 1.1rem;
+}
+
+.kart-ozet-cumle {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.ozet-satirlari {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ozet-satiri {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.ozet-satiri .ikon {
+  flex: 0 0 auto;
+  margin-top: 0.15rem;
+  color: var(--lacivert);
+}
+
+.ozet-metni {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ozet-baslik {
+  font-size: 0.95rem;
+  color: var(--ikincil-metin);
+}
+
+.ozet-isaret {
+  flex: 0 0 auto;
+  font-size: 1.25rem;
+}
+
+.tum-bilgiler-dugmesi {
+  width: 100%;
+  justify-content: flex-start;
+  margin-top: 0.75rem;
 }
 
 .kart-guncelleme {

@@ -97,6 +97,38 @@ export const METIN = {
   kart: {
     kapat: 'Kapat',
     bulunamadi: 'Mekân bulunamadı.',
+    // Kartın üst özeti (src/lib/kartOzeti.js). Oranlar yalnızca gösterim; durum eslesme.js'ten.
+    ozet: {
+      ihtiyacOrani: (d, t) => `${d} / ${t} ihtiyacın doğrulandı`,
+      ihtiyacOraniSesli: (d, t) => `${t} ihtiyacından ${d} tanesi doğrulandı`,
+      bilgiOrani: (d, t) => `Doğrulanmış bilgi: ${d} / ${t}`,
+      bilgiOraniSesli: (d, t) => `${t} temel bilgiden ${d} tanesi doğrulanmış`,
+      satirlar: 'Özet',
+      giris: 'Giriş',
+      kat: 'Kat erişimi',
+      ortam: 'Ortam',
+      bilgiYok: 'Bilgi yok',
+      girisMetni: {
+        basamaksiz: (ad) => `Basamaksız giriş: ${ad}`,
+        rampa: (ad) => `Rampalı giriş: ${ad}`,
+        uygun_degil: 'Basamaksız ya da rampalı giriş yok',
+        teyitsiz: 'Basamaksız ya da rampalı giriş teyit edilmedi',
+      },
+      katMetni: {
+        giris_kati: 'Giriş katında',
+        dogrulandi: (kat) => `${kat}, çalışan asansörle`,
+        uygun_degil: (kat) => `${kat}, çalışan asansör yok`,
+        teyitsiz: (kat) => `${kat}, asansör bilgisi teyit edilmedi`,
+      },
+      gurultu: { sessiz: 'Sessiz', orta: 'Orta gürültü', gurultulu: 'Gürültülü' },
+      sinirYakin: 'sınıra yakın',
+      isik: (etiket) => `${etiket} ışık`,
+      oturma: (etiket) => `${etiket} oturma`,
+      teyitEdilmedi: 'teyit edilmedi',
+      dogrulanmisYok: 'Bu mekân için henüz doğrulanmış bilgi yok.',
+      bilgiEkle: 'Bilgi ekle',
+      tumBilgiler: (n) => `Tüm bilgiler (${n})`,
+    },
     sonGuncelleme: 'Son güncelleme',
     nasilGirilir: 'Binaya nasıl girilir',
     onerilenGiris: 'Önerilen giriş',
@@ -105,7 +137,8 @@ export const METIN = {
     fiziksel: 'Fiziksel',
     duyusal: 'Duyusal',
     olcum: 'Ölçüm',
-    gurultuNotu: 'Gürültü sayı olarak değil aralık olarak gösterilir. Telefon ölçümü yaklaşıktır, desibelmetre değildir.',
+    // "Telefon desibelmetre değildir" kartta yalnızca bir kez geçer: ses ölçümü açıklamasında.
+    gurultuNotu: 'Gürültü sayı olarak değil aralık olarak gösterilir.',
     // Yoğun saat gürültüsü için ±3 dB notları (src/data/kriterler.js gurultuNotlari).
     gurultuNot: {
       bilinmiyor: 'Sınıra yakınlık bilinmiyor: sayısal ölçüm yok.',
@@ -135,6 +168,7 @@ export const METIN = {
       gizlilik: 'Ses kaydedilmez ve hiçbir yere gönderilmez; yalnızca anlık ses seviyesi hesaplanır. Mikrofon 10 saniye açık kalır; tarayıcın izin isteyecek.',
       yaklasik: 'Sonuç yaklaşıktır. Telefon bir desibelmetre değildir.',
       olc: 'Ortam sesini ölç',
+      baslat: 'Ölçümü başlat',
       olcuyor: 'Ölçülüyor…',
       iptal: 'İptal',
       iptalEdildi: 'Ölçüm iptal edildi; mikrofon kapatıldı.',

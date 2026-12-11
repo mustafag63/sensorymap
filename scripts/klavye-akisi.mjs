@@ -1,4 +1,4 @@
-// Yalnızca klavyeyle tam akış: ihtiyaç seç → sonuç listesi (varsayılan) → kart → teyit et → Esc.
+// Yalnızca klavyeyle tam akış: ihtiyaç seç → sonuç listesi (varsayılan) → kart → Tüm bilgiler → teyit et → Esc.
 // Sonra ekip paneli (örnek veri modu): kayıt ara → aç → değer gir → temizle →
 // kaydetmeden başka kayda geçme uyarısı → Esc → kaydet; yeni kriter ve yeni filtre ekleme.
 // Her adımda odaklanan öğenin görünür bir odak göstergesi olduğu da denetlenir.
@@ -66,7 +66,12 @@ n = await tabIle(/ÖRNEK – Çalışma Salonu/)
 await kaydet(`Sonuç listesindeki mekân linki (${n} Tab)`, /ÖRNEK – Çalışma Salonu/)
 await p.keyboard.press('Enter')
 await p.waitForTimeout(200)
-await kaydet('Enter ile kart açıldı, odak kart başlığında', /^ÖRNEK – Çalışma Salonu$/)
+await kaydet('Enter ile kart açıldı, odak kart başlığında', /^ÖRNEK – Çalışma Salonu · ÖRNEK – Ana Bina$/)
+
+n = await tabIle(/Tüm bilgiler \(\d+\)/)
+await p.keyboard.press('Enter')
+const tum = await kaydet(`Katlı "Tüm bilgiler" Enter ile açıldı (${n} Tab)`, /Tüm bilgiler/)
+if ((await p.locator('.tum-bilgiler-dugmesi').getAttribute('aria-expanded')) !== 'true') hatalar.push(`"Tüm bilgiler" açılmadı: ${tum.etiket}`)
 
 n = await tabIle(/Bu bilgiyi teyit et/)
 await kaydet(`"Teyit et" düğmesi (${n} Tab)`, /Bu bilgiyi teyit et/)

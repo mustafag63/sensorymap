@@ -3,9 +3,9 @@ import { useLocation, useNavigate, useParams, useSearchParams } from 'react-rout
 import { useVeri } from '../../lib/veriBaglami.js'
 import { girisleriSirala } from '../../lib/girisSirasi.js'
 import { mekanEslesmesi } from '../../lib/eslesme.js'
-import { ihtiyacOzeti } from '../../lib/ihtiyac.js'
+import { kayitliBilgiSayisi } from '../../lib/kartOzeti.js'
 import { durumu } from '../../lib/dizin.js'
-import IhtiyacOzeti from '../IhtiyacOzeti.jsx'
+import KartOzeti from './KartOzeti.jsx'
 import { gurultuNotlari, kriterGorunur, mekanTuruEtiketi } from '../../data/kriterler.js'
 import { METIN, tarihMetni } from '../../sabitler.js'
 import KriterSatiri from './KriterSatiri.jsx'
@@ -22,8 +22,8 @@ function sonGuncelleme(mekan, dizin) {
 }
 
 /**
- * Önce temel kriterler (veri yoksa da "Veri yok" ile); temel olmayanlar yalnızca verisi varsa
- * "Ayrıntılar (N)" altında katlı durur (2026-12-04 kararı). Temel kriter yoksa hepsi açık.
+ * "Tüm bilgiler" katlı bölümünün içinde: önce temel kriterler (veri yoksa da "Veri yok" ile);
+ * temel olmayanlar yalnızca verisi varsa "Ayrıntılar (N)" altında katlı. Temel kriter yoksa hepsi açık.
  * oku(anahtar) → alan satırı, satir(k) → <KriterSatiri>.
  */
 function KriterListesi({ kriterler, oku, satir }) {
@@ -79,6 +79,96 @@ function Girisler({ girisler, blok }) {
   )
 }
 
+/**
+ * Kart gövdesi (mekân değişince sıfırlanır): özet → "Tüm bilgiler (N)" (katlı; giriş, fiziksel,
+ * duyusal listesi olduğu gibi) → eylemler. Boş kriterler yalnızca katlı bölümde görünür (2026-12-11).
+ */
+function KartGovdesi({ mekan, dizin, eslesme }) {
+  const kimlik = useId()
+  const [tumu, setTumu] = useState(false)
+  const [eylem, setEylem] = useState(null) // 'bildirim' | 'hata' | 'ses' | null
+  const girisler = girisleriSirala(dizin.girisleri(mekan.bina_id), dizin)
+
+  const okuGiris = (giris) => (ad) => dizin.alan('giris', giris.id, ad)
+  const okuMekan = (ad) => dizin.alan('mekan', mekan.id, ad)
+  const kartKriterleri = (nesne, grup, oku) =>
+    dizin.tanim.nesneKriterleri(nesne, grup).filter((k) => k.kartta !== false && kriterGorunur(k, oku))
+  const mekanSatiri = (k) => {
+    const alan = okuMekan(k.anahtar)
+    // Yoğun saat gürültüsünde sayısal ölçümden gelen notlar (dB sayısı gösterilmez).
+    const notlar = k.anahtar === 'gurultu_yogun' ? gurultuNotlari(alan, okuMekan('gurultu_yogun_db')) : []
+    return (
+      <KriterSatiri key={k.anahtar} kriter={k} alan={alan} notlar={notlar}>
+        <TeyitAlani nesne_turu="mekan" nesne_id={mekan.id} alan={alan} />
+      </KriterSatiri>
+    )
+  }
+  const girisBlogu = ({ giris, onerilen }) => (
+    <article key={giris.id} className={`giris-blogu${onerilen ? ' giris-onerilen' : ''}`} aria-labelledby={`giris-${giris.id}`}>
+      <h4 id={`giris-${giris.id}`}>
+        {giris.ad}
+        {onerilen && <span className="onerilen"> — {METIN.kart.onerilenGiris}</span>}
+      </h4>
+      <KriterListesi
+        kriterler={kartKriterleri('giris', null, okuGiris(giris))}
+        oku={okuGiris(giris)}
+        satir={(k) => {
+          const alan = dizin.alan('giris', giris.id, k.anahtar)
+          return (
+            <KriterSatiri key={k.anahtar} kriter={k} alan={alan}>
+              <TeyitAlani nesne_turu="giris" nesne_id={giris.id} alan={alan} />
+            </KriterSatiri>
+          )
+        }}
+      />
+    </article>
+  )
+
+  return (
+    <div className="kart-govde">
+      <KartOzeti mekan={mekan} dizin={dizin} eslesme={eslesme} bilgiEkle={() => setEylem('bildirim')} />
+
+      <button
+        type="button"
+        className="dugme dugme-ikincil tum-bilgiler-dugmesi"
+        aria-expanded={tumu}
+        aria-controls={`${kimlik}-tum`}
+        onClick={() => setTumu(!tumu)}
+      >
+        <span aria-hidden="true">{tumu ? '▾' : '▸'}</span> {METIN.kart.ozet.tumBilgiler(kayitliBilgiSayisi(mekan, dizin))}
+      </button>
+      <div id={`${kimlik}-tum`} className="tum-bilgiler" hidden={!tumu}>
+        <p className="kart-alt">
+          {mekanTuruEtiketi(mekan.tur)} · {METIN.harita.kat(mekan.kat)} · {METIN.kart.sonGuncelleme}:{' '}
+          <time dateTime={sonGuncelleme(mekan, dizin)}>{tarihMetni(sonGuncelleme(mekan, dizin))}</time>
+        </p>
+
+        <section aria-labelledby="kart-giris">
+          <h3 id="kart-giris">{METIN.kart.nasilGirilir}</h3>
+          {girisler.length === 0 && <p>{METIN.kart.girisYok}</p>}
+          {girisler.length > 0 && !girisler.some((x) => x.onerilen) && (
+            <p className="kriter-uyari giris-uyarisi">{METIN.kart.dogrulanmisGirisYok}</p>
+          )}
+          {girisler.length > 0 && <Girisler girisler={girisler} blok={girisBlogu} />}
+        </section>
+
+        <section aria-labelledby="kart-fiziksel">
+          <h3 id="kart-fiziksel">{METIN.kart.fiziksel}</h3>
+          <KriterListesi kriterler={kartKriterleri('mekan', 'fiziksel', okuMekan)} oku={okuMekan} satir={mekanSatiri} />
+        </section>
+
+        <section aria-labelledby="kart-duyusal">
+          <h3 id="kart-duyusal">{METIN.kart.duyusal}</h3>
+          <KriterListesi kriterler={kartKriterleri('mekan', 'duyusal', okuMekan)} oku={okuMekan} satir={mekanSatiri} />
+          <p className="ipucu">{METIN.kart.gurultuNotu}</p>
+        </section>
+      </div>
+
+      <KartEylemleri mekan={mekan} girisler={girisler.map((x) => x.giris)} acik={eylem} setAcik={setEylem} />
+    </div>
+  )
+}
+
 // Mobilde alttan açılan panel, masaüstünde sağ yan panel (SPEC §5.3).
 // Açılınca odak başlığa taşınır; Esc ya da Kapat ile kapanır ve odak açan öğeye döner.
 export default function MekanKarti() {
@@ -126,97 +216,22 @@ export default function MekanKarti() {
 
   if (!dizin) return null
   const bina = mekan && dizin.bina(mekan.bina_id)
-  const girisler = mekan ? girisleriSirala(dizin.girisleri(mekan.bina_id), dizin) : []
-  // Seçili ihtiyaçlara göre özet; durum eslesme.js'ten, oran yalnızca gösterim.
+  // Seçili ihtiyaçlara göre durum ve oran eslesme.js'ten.
   const filtreler = dizin.tanim.filtreleriCoz(params.get('f'))
   const eslesme = mekan && filtreler.length > 0 ? mekanEslesmesi(mekan, filtreler, dizin, dizin.tanim) : null
-
-  const okuGiris = (giris) => (ad) => dizin.alan('giris', giris.id, ad)
-  const okuMekan = (ad) => dizin.alan('mekan', mekan.id, ad)
-  const kartKriterleri = (nesne, grup, oku) =>
-    dizin.tanim.nesneKriterleri(nesne, grup).filter((k) => k.kartta !== false && kriterGorunur(k, oku))
-  const mekanSatiri = (k) => {
-    const alan = okuMekan(k.anahtar)
-    // Yoğun saat gürültüsünde sayısal ölçümden gelen notlar (dB sayısı gösterilmez).
-    const notlar = k.anahtar === 'gurultu_yogun' ? gurultuNotlari(alan, okuMekan('gurultu_yogun_db')) : []
-    return (
-      <KriterSatiri key={k.anahtar} kriter={k} alan={alan} notlar={notlar}>
-        <TeyitAlani nesne_turu="mekan" nesne_id={mekan.id} alan={alan} />
-      </KriterSatiri>
-    )
-  }
-  const girisBlogu = ({ giris, onerilen }) => (
-    <article key={giris.id} className={`giris-blogu${onerilen ? ' giris-onerilen' : ''}`} aria-labelledby={`giris-${giris.id}`}>
-      <h4 id={`giris-${giris.id}`}>
-        {giris.ad}
-        {onerilen && <span className="onerilen"> — {METIN.kart.onerilenGiris}</span>}
-      </h4>
-      <KriterListesi
-        kriterler={kartKriterleri('giris', null, okuGiris(giris))}
-        oku={okuGiris(giris)}
-        satir={(k) => {
-          const alan = dizin.alan('giris', giris.id, k.anahtar)
-          return (
-            <KriterSatiri key={k.anahtar} kriter={k} alan={alan}>
-              <TeyitAlani nesne_turu="giris" nesne_id={giris.id} alan={alan} />
-            </KriterSatiri>
-          )
-        }}
-      />
-    </article>
-  )
 
   return (
     <aside className="mekan-karti" aria-labelledby="kart-baslik">
       <div className="kart-ust">
         <h2 id="kart-baslik" ref={baslikRef} tabIndex={-1}>
           {mekan ? mekan.ad : METIN.kart.bulunamadi}
+          {bina && <span className="kart-bina"> · {bina.ad}</span>}
         </h2>
         <button type="button" className="dugme dugme-ikincil kapat-dugmesi" onClick={kapat}>
           <span aria-hidden="true">✕</span> {METIN.kart.kapat}
         </button>
       </div>
-
-      {mekan && (
-        <div className="kart-govde" key={mekan.id}>
-          <p className="kart-alt">
-            {bina?.ad ?? '—'} · {METIN.harita.kat(mekan.kat)} · {mekanTuruEtiketi(mekan.tur)}
-          </p>
-
-          {eslesme && (
-            <section className="kart-ozet" aria-labelledby="kart-ozet">
-              <h3 id="kart-ozet">{METIN.kart.ihtiyaclarin}</h3>
-              <IhtiyacOzeti sonuc={eslesme.sonuc} ozet={ihtiyacOzeti(eslesme.detay)} />
-            </section>
-          )}
-
-          <section aria-labelledby="kart-giris">
-            <h3 id="kart-giris">{METIN.kart.nasilGirilir}</h3>
-            {girisler.length === 0 && <p>{METIN.kart.girisYok}</p>}
-            {girisler.length > 0 && !girisler.some((x) => x.onerilen) && (
-              <p className="kriter-uyari giris-uyarisi">{METIN.kart.dogrulanmisGirisYok}</p>
-            )}
-            {girisler.length > 0 && <Girisler girisler={girisler} blok={girisBlogu} />}
-          </section>
-
-          <section aria-labelledby="kart-fiziksel">
-            <h3 id="kart-fiziksel">{METIN.kart.fiziksel}</h3>
-            <KriterListesi kriterler={kartKriterleri('mekan', 'fiziksel', okuMekan)} oku={okuMekan} satir={mekanSatiri} />
-          </section>
-
-          <section aria-labelledby="kart-duyusal">
-            <h3 id="kart-duyusal">{METIN.kart.duyusal}</h3>
-            <KriterListesi kriterler={kartKriterleri('mekan', 'duyusal', okuMekan)} oku={okuMekan} satir={mekanSatiri} />
-            <p className="ipucu">{METIN.kart.gurultuNotu}</p>
-          </section>
-
-          <KartEylemleri key={mekan.id} mekan={mekan} girisler={girisler.map((x) => x.giris)} />
-
-          <p className="ipucu kart-guncelleme">
-            {METIN.kart.sonGuncelleme}: <time dateTime={sonGuncelleme(mekan, dizin)}>{tarihMetni(sonGuncelleme(mekan, dizin))}</time>
-          </p>
-        </div>
-      )}
+      {mekan && <KartGovdesi key={mekan.id} mekan={mekan} dizin={dizin} eslesme={eslesme} />}
     </aside>
   )
 }

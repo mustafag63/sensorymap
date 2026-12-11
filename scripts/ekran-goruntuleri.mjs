@@ -74,7 +74,11 @@ for (const boyut of BOYUTLAR) {
   await p.goto(`${URL_KOK}/mekan/2`)
   await cek(p, boyut, '06-kart')
 
+  await p.goto(`${URL_KOK}/mekan/2?f=basamaksiz,asansor,floresan_yok`)
+  await cek(p, boyut, '06b-kart-ihtiyacli')
+
   await p.goto(`${URL_KOK}/mekan/4`)
+  await p.locator('.tum-bilgiler-dugmesi').click()
   await p.locator('.itiraz').scrollIntoViewIfNeeded()
   await cek(p, boyut, '07-kart-itiraz')
 

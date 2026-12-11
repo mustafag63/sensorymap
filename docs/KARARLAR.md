@@ -120,7 +120,7 @@ Ekip kararları koda ve yeni migration'a (`supabase/migrations/20261127120000_kr
 1. **Kriter ve filtre yönetimi:** Kriterler ve filtreler kodda sabit değil; ekip panelden yönetir (ekle / düzenle / arşivle). Koruma: filtrede kullanılan kriter arşivlenemez; 6 sistem kriteri (`basamaksiz`, `rampa_var`, `asansor_var`, `asansor_calisiyor`, `gurultu_yogun`, `gurultu_yogun_db`) kilitli; silme yok; değişiklik kaydı e-postayla (yalnızca ekip görür). Migration: `20261204120000_kriter_filtre_tanimlari.sql`.
 2. **Roller:** Ekipte rol ayrımı yok; 5 hesap eşit yetkili.
 3. **Test haftasında tanımlar:** Dondurulmuyor. Filtre değişirse senaryoların beklenen sonuçları güncellenir; değişiklik kaydından takip edilir.
-4. **Kartta boş kriterler:** Temel kriterler veri yoksa da "Veri yok" olarak görünür (eksik bilgi dürüstçe gösterilir); temel olmayan boş kriterler gösterilmez.
+4. ~~**Kartta boş kriterler:** Temel kriterler veri yoksa da "Veri yok" olarak görünür; temel olmayan boş kriterler gösterilmez.~~ → **2026-12-11 kararıyla değişti:** boş kriterler yalnızca kartın katlanmış "Tüm bilgiler (N)" bölümünde görünür (orada temel olanlar "Veri yok" ile). Kartın açık kısmında eksik bilgi, özet satırlarında "Bilgi yok" ve "Doğrulanmış bilgi: d / t" ile dürüstçe gösterilir. Ayrıntı: "Sade kart (2026-12-11)".
 5. **Gürültü dili:** Yaklaşık dB, "telefon desibelmetre değildir"; IEC / dB(A) iddiası yok; ±3 dB yalnızca 47–53.
 6. **Yedek:** Silme geri alınamaz ve ücretsiz planda otomatik yedek yok → her migration'dan ve testlerden önce elle yedek alınır.
 
@@ -134,7 +134,7 @@ Ekip kararları koda ve yeni migration'a (`supabase/migrations/20261127120000_kr
 - Boş durumlar: ihtiyaç seçilmemişse tüm mekânlar ada göre (oransız); Uygun Eşleşme yoksa not + Bilgi eksik grubu; hiç sonuç yoksa (hepsi Uygun değil) açıklama + "Seçimi temizle".
 - Görünüm: her ekranda varsayılan **Liste**; harita `?g=harita` (önceki `g=liste` kararının yerine). Harita zoom kuralları aynı; yakınlaştırma/karo animasyonları kapalı. Menüde "Harita" → "Mekânlar".
 - Mobilde ihtiyaç listesinin altında "Sonuçlara geç" bağlantısı (odak sonuç bölgesine taşınır).
-- Kart: ad, "bina · kat · tür", seçili ihtiyaçlara göre özet, "Binaya nasıl girilir" (ilk giriş açık, diğerleri katlı; `girisSirasi.js` aynı), temel kriterler, "Ayrıntılar (N)" (yalnızca verisi olan temel olmayan kriterler), eylemler, son güncelleme.
+- ~~Kart: ad, "bina · kat · tür", seçili ihtiyaçlara göre özet, "Binaya nasıl girilir", temel kriterler, "Ayrıntılar (N)", eylemler.~~ → "Sade kart (2026-12-11)".
 - "Ortam sesini ölç" (`src/components/kart/SesOlcumu.jsx`, kökteki `ali-buton.jsx`'ten uyarlandı): izin istenmeden önce "Ses kaydedilmez ve hiçbir yere gönderilmez" notu görünür; 10 sn; sonuç yalnızca kategori (Sessiz / Orta / Gürültülü), 47–53 için "Sınıra yakın" notu, 70,0 = Orta; "yaklaşık" ve "Telefon bir desibelmetre değildir". Sonuç hiçbir yere yazılmaz. Mikrofon akışı bitince, iptalde, hata/izin reddinde, sekme gizlenince, sayfadan çıkınca ve kart kapanınca kapatılır; sonuç ve hatalar `role="status"` ile duyurulur. Kategori `src/lib/sesOlcumu.js` → `gurultuOlcumu()` (kural tek yerde). Ali'nin sürümündeki 67–73 "sınıra yakın" bandı ve sonucu dışarı veren geri çağırma kaldırıldı.
 
 ## Gizlilik sayfası (2026-12-11)
@@ -147,3 +147,17 @@ Kaynak `H4_Sena_Privacy_Ethics_Control_Notes.docx` (repo kökü, git'te izlenmiy
 - **Mikrofon notu:** iki ifade birleşti: "Ses kaydedilmez ve hiçbir yere gönderilmez; yalnızca anlık ses seviyesi hesaplanır."
 - **Toplanan alanlar:** belgedekilere ek olarak bildirim ve teyitte `anonim_id`, bildirim hedefi giriş de olabilir; yazıldı. IP/tarayıcı/konum bizim tablolarımızda yok, ama sağlayıcıların teknik kayıtlarında olabileceği yazıldı ("hiç tutulmaz" denmedi).
 - Belgedeki "Quiet (<50 dB(A) range)" önerisi takım kuralıyla (sayı ve dB(A) yok) çeliştiği için kullanılmadı. Her sayfada kısa gizlilik notu (belge madde 1) bu işin kapsamında değil.
+
+## Sade kart (2026-12-11)
+
+Kart açılınca yalnızca şunlar görünür (`src/components/kart/KartOzeti.jsx`, hesaplar `src/lib/kartOzeti.js`):
+1. **Ad · bina** başlıkta tek satır.
+2. **Durum:** ihtiyaç seçiliyse büyük sonuç rozeti (`eslesme.js`) ve "2 / 3 ihtiyacın doğrulandı" (ekran okuyucu: "3 ihtiyacından 2 tanesi doğrulandı"). İhtiyaç seçili değilse rozet yok, "Doğrulanmış bilgi: d / t": t = kartta gösterilen temel kriterler (mekânınkiler + önerilen ya da sıradaki ilk girişinkiler; dB sayısı hariç), d = bunlardan doğrulanmış olanlar. Yalnızca sayım; yeni puan formülü yok.
+3. **Üç özet satırı** (ikon + kısa sonuç + ✓ / ? / ✗; veri yoksa yalnızca "Bilgi yok"):
+   - **Giriş:** `girisSirasi.js`'in önerilen girişi (doğrulanmış basamaksız, yoksa doğrulanmış rampalı) → ✓. Önerilen yoksa aynı iki kilitli kriterle `filtreSonucu()`: doğrulanmış "yok" → ✗, teyitsiz → ?.
+   - **Kat erişimi:** kat 0 → "Giriş katında" ✓ (kat ekip verisi). Değilse `asansor_var = var` VE `asansor_calisiyor = evet` ile `filtreSonucu()`.
+   - **Ortam:** yoğun saat gürültüsü; varsa baskın ışık ve oturma kısa ek. Doğrulanmış dB ölçümü kategoriyle çelişirse ölçümün aralığı (sayı gösterilmez), 47–53 için "sınıra yakın". Ölçüm teyitsizse ✓ değil. Herhangi bir parça teyitsizse satır ?. Bu satırda ✗ yok (ihtiyaç değerlendirmesi değil).
+4. Mekân ve binasının girişleri için **hiç doğrulanmış değer yoksa** (kat sayılmaz) üç satır yerine "Bu mekân için henüz doğrulanmış bilgi yok." ve "Bilgi ekle" (bildirim formunu açar).
+5. **"Tüm bilgiler (N)"** katlı: eski giriş / fiziksel / duyusal listesi olduğu gibi (içinde "Diğer girişler" ve "Ayrıntılar" yine katlı). N = mekân ve bina girişleri için kayıtlı, kartta gösterilen değer sayısı.
+6. **Eylemler:** "Bilgi ekle / düzelt", "Hatalı bilgi bildir", "Ortam sesini ölç". Ses açıklaması yalnızca bu düğmeye basınca görünür; mikrofon ancak "Ölçümü başlat" ile açılır (açıklama izin isteğinden önce görünür). "Telefon bir desibelmetre değildir" kartta yalnızca ses açıklamasında geçer; gürültü notu "Gürültü sayı olarak değil aralık olarak gösterilir." oldu.
+- Teyitsiz bilgi hiçbir satırda ✓ sayılmaz (`kartOzeti.test.js`).

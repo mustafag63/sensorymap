@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { METIN } from '../../sabitler.js'
 import { KALIBRASYON_FARKI_DB, OLCUM_SURESI_MS, frekansAgirligi, olcumKategorisi, yaklasikDb } from '../../lib/sesOlcumu.js'
 
-// "Ortam sesini ölç": Ali Buğrahan'ın ses modülünden (repo kökü, ali-buton.jsx) uyarlandı.
+// "Ortam sesini ölç" bölümü: Ali Buğrahan'ın ses modülünden (repo kökü, ali-buton.jsx) uyarlandı.
+// Bölüm, karttaki "Ortam sesini ölç" düğmesine basılınca açılır; açıklama izin istenmeden önce
+// görünür, mikrofon ancak "Ölçümü başlat" ile açılır.
 // - Ses kaydedilmez, hiçbir yere gönderilmez, veritabanına yazılmaz; sonuç yalnızca bu kartta görünür.
 // - Sonuç yalnızca kategori (Sessiz / Orta / Gürültülü) ve 47–53 için "sınıra yakın" notu; sayı yok.
 // - Mikrofon akışı ölçüm bitince, iptalde, hata/izin reddinde, sekme gizlenince, sayfadan
@@ -209,7 +211,7 @@ export default function SesOlcumu() {
           aria-disabled={olcuyor}
           onClick={baslat}
         >
-          {olcuyor ? S.olcuyor : S.olc}
+          {olcuyor ? S.olcuyor : S.baslat}
         </button>
         {olcuyor && (
           <button type="button" className="dugme dugme-ikincil" onClick={iptal}>

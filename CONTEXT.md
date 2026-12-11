@@ -1,13 +1,13 @@
 # SensoryMap — Proje Bağlamı
 
-> Son güncelleme: 4 Aralık 2026 (5. hafta başı, Cuma). Yeni bir oturuma (Claude Code, sohbet) veya ekip üyesine projeyi hızlıca anlatmak için.
-> Ayrıntılar: `docs/SPEC.md` (şartname), `docs/KARARLAR.md` (karar günlüğü; son bölüm "Ekip kararları (2026-12-04)"), `docs/kriterler-nergis.md` (başlangıç kriter listesi), `docs/schema.md`.
+> Son güncelleme: 11 Aralık 2026 (6. hafta, Perşembe). Yeni bir oturuma (Claude Code, sohbet) veya ekip üyesine projeyi hızlıca anlatmak için.
+> Ayrıntılar: `docs/SPEC.md` (şartname), `docs/KARARLAR.md` (karar günlüğü; son bölümler "Sade arayüz", "Gizlilik sayfası", "Sade kart" — 2026-12-11), `docs/kriterler-nergis.md` (başlangıç kriter listesi), `docs/schema.md`.
 
 ## 1. Proje
 - **Ad:** SensoryMap – A Physical and Sensory Accessibility Map for Campus Spaces
 - **Ders:** GLB 300, Grup 3 (GLB300-S9, 2026–2027 Güz), AGÜ
 - **Ne:** AGÜ Sümer Kampüsü ve yakın kafelerin **fiziksel** (rampa, asansör, basamaksız giriş, kapılar) ve **duyusal** (gürültü, ışık, oturma yoğunluğu) erişilebilirliğini gösteren web haritası.
-- **Pilot hedefleri:** 12–15 mekân, 40–50 kullanıcı yorumu, 12–15 test katılımcısı, SUS ≥ 68, 8/8 eksik veri profili "Uygun" görünmemeli, 15 filtre senaryosu, 12 mekânda fiziksel bilgi doğru, ses göstergesi 3 cihazda referansla karşılaştırılmış.
+- **Pilot hedefleri:** 12–15 mekân, 40–50 kullanıcı yorumu, 12–15 test katılımcısı, SUS ≥ 68, eksik veri "Uygun" görünmemeli (11 Aralık: ayrı 8/8 eksik veri testi yerine **otomatik testler kanıt** olarak kullanılacak, bkz. §8), 15 filtre senaryosu, 12 mekânda fiziksel bilgi doğru, ses göstergesi 3 cihazda referansla karşılaştırılmış.
 - **Bütçe:** 0 TL.
 - **Haftalık raporda SDG:** SDG 10, **Hedef 10.2** (resmî gösterge 10.2.1 gelir yoksulluğu → proje düzeyi ölçütler kullanılıyor).
 - **Repo:** https://github.com/mustafag63/sensorymap (public) · **Canlı site:** https://sensorymap-green.vercel.app
@@ -19,9 +19,9 @@
 | Nergis Zeynep Çınar | Mimarlık | Kriterler, Saha İnceleme Formu, yerinde inceleme, veri girişi, fiziksel erişim doğrulama testi |
 | Ali Buğrahan Dalgalı | Elektrik-Elektronik Müh. | Tarayıcı ses modülü, cihaz karşılaştırması, mekân ses ölçümleri |
 | Sena Nur Tuz | Biyomühendislik | Literatür, eşik gerekçeleri (ışık, oturma, gürültü), gizlilik metni, onam formu, etik |
-| Furkan Polat | Endüstri Müh. | Mekân listesi, test protokolü, Likert/SUS formları, 15 sorgu senaryosu, katılımcılar, rapor birleştirme |
+| ~~Furkan Polat~~ | Endüstri Müh. | **Gruptan ayrıldı (Aralık 2026).** Daha önce: mekân listesi, ilk Likert formu. Üstlendiği test protokolü, SUS formları, 15 sorgu senaryosu, katılımcılar ve rapor birleştirme yeniden dağıtılmalı (henüz karar yok). |
 
-Panelde rol ayrımı yok: 5 ekip hesabı eşit yetkili (2026-12-04 kararı).
+Panelde rol ayrımı yok: ekip hesapları eşit yetkili (2026-12-04 kararı). Furkan ayrıldı; `ekip_uyeleri`'ndeki 5 hesaptan onunkinin kaldırılıp kaldırılmayacağı karar bekliyor.
 
 ## 3. Takvim (2 Kasım – 13 Aralık)
 | Hafta | Tarih | Ana hedef |
@@ -30,10 +30,10 @@ Panelde rol ayrımı yok: 5 ekip hesabı eşit yetkili (2026-12-04 kararı).
 | 2 | 9–15 Kas | Veritabanı + kart, ses prototipi, ilk mekân incelemeleri, anketler ✅ |
 | 3 | 16–22 Kas | Filtre + etiket, ses karşılaştırma ölçümü, gizlilik metni ✅ (ölçümler 25 Kas'a kaydı) |
 | 4 | 23–29 Kas | Supabase bağlantısı, kriter kararları, saha ölçümleri ✅; Vercel yayını ve pilot verisi 4 Aralık'a kaydı ✅ |
-| 5 | 30 Kas–6 Ara | Kriter/filtre yönetimi canlıya ⏳, kalan veri girişi ⏳, kullanıcı testleri, filtre ve eksik veri testleri |
-| 6 | 7–13 Ara | Analiz, rapor bölümleri (Çarşamba → Furkan), sunum, demo provası |
+| 5 | 30 Kas–6 Ara | Kriter/filtre yönetimi canlıya ✅ (11 Ara), kalan veri girişi ⏳, kullanıcı testleri, filtre ve eksik veri testleri |
+| 6 | 7–13 Ara | Sade arayüz + ses modülü + gizlilik sayfası canlıda ✅ (11 Ara); kullanıcı testleri hafta sonu; analiz, rapor bölümleri, sunum, demo provası |
 
-**Mustafa'ya gelecek teslimler:** Furkan → 15 sorgu senaryosu + SUS/anlama form linkleri (hâlâ gelmedi) · Ali → ölçüm eşleştirmesi + cihaz karşılaştırma tablosu · Nergis → konum düzeltmeleri + kalan formlar.
+**Mustafa'ya gelecek teslimler:** ~~Furkan → 15 sorgu senaryosu + SUS/anlama form linkleri~~ (Furkan ayrıldı; kimin hazırlayacağı belirlenmeli) · Ali → ölçüm eşleştirmesi + cihaz karşılaştırma tablosu · Nergis → konum düzeltmeleri + kalan formlar.
 
 **Haftalık rapor:** Her Cuma grup kampüste (BA015 veya başka yer) birlikte çalışır, fotoğraf çekilir; ders sonrası Canvas'a kısa rapor (grup/proje/hafta, kim ne yaptı, kanıt, zorluk/karar, değerlendirme + sonraki adım, SDG 10.2, kaynaklar, AI beyanı). Peer evaluation ayrı; puanlar rapora yazılmaz. **4. hafta raporu** (`Group3_Week4_Progress_Report.docx`) hazırlandı; yalnızca Mustafa, Ali ve Nergis bölümleri var. Ali'nin değerleri takım kurallarıyla yazıldı (yaklaşık dB, ±3 yalnızca 47–53, 70,0 dB = Orta → yoğun saatte 3 Sessiz / 5 Orta / 5 Gürültülü).
 
@@ -46,7 +46,7 @@ Panelde rol ayrımı yok: 5 ekip hesabı eşit yetkili (2026-12-04 kararı).
 - **Sena — gizlilik + onam (4–5. hf):** güncellenmiş notlar `H4_Sena_Privacy_Ethics_Control_Notes.docx` (repo kökünde, **git'te izlenmiyor**); siteye henüz konmadı (§9).
 
 ## 5. Pilot listesi (kesin) — 9 bina, 14 giriş, 15 mekân
-Bina → giriş → mekân modeliyle birebir. Kat: 0 = giriş katı (sitede "Asansörle ulaşılabilir" sonucunu doğrudan etkiler). **4 Aralık'ta canlı veritabanına yüklendi** (`supabase/pilot.sql`); konumlar tahmini (ızgara), panelden düzeltilecek.
+Bina → giriş → mekân modeliyle birebir. Kat: 0 = giriş katı (sitede "Asansörle ulaşılabilir" sonucunu doğrudan etkiler). **4 Aralık'ta canlı veritabanına yüklendi** (`supabase/pilot.sql`); konumlar tahmini (ızgara), panelden düzeltilecek. 11 Aralık'ta canlıda 31 alan değeri var.
 
 | Bina | Girişler | Mekânlar (kat) |
 | --- | --- | --- |
@@ -81,7 +81,10 @@ Bina → giriş → mekân modeliyle birebir. Kat: 0 = giriş katı (sitede "Asa
 - **Kriter kararları (27 Kasım):** rampa var/yok; eşik ≤ 1,3 cm; asansör = var + çalışıyor; ışık = `baskin_isik` + `acik_floresan`; oturma Sık < 90 · Orta ≥ 90 · Seyrek ≥ 150 cm (TS 9111); gürültü Sessiz < 50 · Orta 50–70 · Gürültülü > 70 dB. **±3 dB yalnızca 47–53** ("sınıra yakın" → Sessiz'de Uygun değil); 67–73 bandı yok (kartta notu da kaldırıldı). Doğrulanmış `gurultu_yogun_db` kategorinin önüne geçer; teyitsizse "Bilgi eksik". dB **yalnızca ekip** girer, **kartta gösterilmez**.
 - **Gürültü dili:** yaklaşık dB, "telefon desibelmetre değildir"; IEC / dB(A) / L_Aeq iddiası yok (kodda temizlendi). Ölçüm cihazı: `ses_modulu`, `spl_metre`, `ipad_niosh`.
 - **Kriter ve filtre yönetimi (4 Aralık, yerelde; §8):** tanımlar veritabanında (`kriter_tanimlari`, `filtre_tanimlari`), ekip panelden ekler/düzenler/sıralar/arşivler. Silme yok. **6 sistem kriteri** kilitli (`basamaksiz`, `rampa_var`, `asansor_var`, `asansor_calisiyor`, `gurultu_yogun`, `gurultu_yogun_db`); aktif filtrede kullanılan kriter arşivlenemez; kullanılan seçenek değeri kaldırılamaz; her değişiklik `degisiklik_kaydi`'na (e-posta yalnızca ekibe). Test haftasında tanımlar dondurulmuyor; filtre değişirse senaryoların beklenenleri güncellenir.
-- **Kartta boş kriterler (karar, henüz kodda değil):** temel kriterler veri yoksa da "Veri yok" görünür; temel olmayan boşlar gösterilmez. Temel = filtrelerin kullandıkları + giriş türü, kapı genişliği, eşik.
+- **Kartta boş kriterler (11 Aralık'ta değişti):** boş kriterler yalnızca kartın katlı "Tüm bilgiler (N)" bölümünde görünür (orada temel olanlar "Veri yok"). Temel = filtrelerin kullandıkları + giriş türü, kapı genişliği, eşik.
+- **Arayüz (11 Aralık):** ana akış "ihtiyacını seç → sana uygun mekânlar": iki grupta büyük ihtiyaç düğmeleri (grup/ikon kriterlerden türetilir), varsayılan **Liste** (harita `?g=harita`), sıralı sonuçlar (Uygun → Bilgi eksik → Uygun değil) ve "2 / 3 ihtiyaç doğrulandı". **Sade kart:** ad · bina, durum rozeti + tek cümle, üç özet satırı (giriş, kat erişimi, ortam), katlı "Tüm bilgiler", eylemler. Durumlar yine `eslesme.js` / `girisSirasi.js`'ten; teyitsiz asla ✓ değil. Ayrıntı: KARARLAR.md.
+- **Ses modülü (11 Aralık):** Ali'nin bileşeni karttaki "Ortam sesini ölç"e uyarlandı (`src/components/kart/SesOlcumu.jsx`): 10 sn, yalnız kategori, 47–53 "sınıra yakın", ses kaydedilmez/gönderilmez/veritabanına yazılmaz; mikrofon her çıkış yolunda kapanır.
+- **Gizlilik (11 Aralık):** Türkçe gizlilik sayfası yayında (bölge adı yok, "Türkiye dışı"; sorumlu "GLB 300 Grup 3 proje ekibi"; silme en geç 31 Ocak 2027, elle); her sayfanın altında "İsim, e-posta ya da ses kaydı toplanmaz. Gizlilik".
 - **Filtreler (başlangıç 8):** Basamaksız giriş · Rampa var · Asansörle ulaşılabilir · Sessiz · Orta gürültü · Doğal ışık · Açıkta floresan yok · Seyrek oturma.
 - **Önerilen giriş:** yalnızca doğrulanmış basamaksız ya da doğrulanmış rampalı giriş varsa; yoksa "Bu bina için doğrulanmış erişilebilir giriş bilgisi yok".
 - **Liste görünümü zorunlu**, WCAG 2.2 AA; panel 375 px'te kullanılabilir.
@@ -91,40 +94,34 @@ Bina → giriş → mekân modeliyle birebir. Kat: 0 = giriş katı (sitede "Asa
 ## 8. Teknoloji ve mevcut durum
 - React + Vite (JS), react-router · Leaflet + react-leaflet, OSM karoları.
 - **Yayın:** Vercel, proje "sensorymap" (ekip "Arfdao", Hobby) → https://sensorymap-green.vercel.app. Env: `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (publishable key). Vercel–Supabase entegrasyonundan gelen `POSTGRES_*` değişkenleri kullanılmıyor (Vite yalnızca `VITE_` önekini görür). Fazla kopya proje "sensorymap-zvkx" silinecekti; **teyit edilmedi**.
-- **Supabase:** proje `jlibrfrezcnegrddefqp` (Tokyo). Canlıda 4 migration uygulu; **5. migration (`20261204120000_kriter_filtre_tanimlari.sql`) UYGULANMADI**. Pilot verisi yüklü (§5–6). 5 ekip hesabı `ekip_uyeleri`'nde. Ücretsiz planda otomatik yedek yok → her migration ve test öncesi elle yedek.
-- **Panel:** 4 Aralık'ta ekibe açıldı. Şifre değiştirme canlıda, gerçek hesapla denenmedi.
-- **Canlıdaki kod:** `8b6d830`'a kadar (`origin/main`): kayıt formu UX'i (gruplar, durum rozeti, Temizle, kaydedilmemiş uyarısı, aranabilir kayıt listesi, kopyalama, mobil), 67–73 notunun kaldırılması.
-- **Yerelde, PUSH EDİLMEDİ (9 commit, `87d12e6`…`1b16105`):** kriter/filtre yönetimi — tanımlar veri katmanından; panelde **Kriterler** ve **Filtreler** sekmeleri (basit + VE/VEYA kurucu, cümle önizleme, "N mekânda Uygun / M Bilgi eksik", sıralama, arşivle/geri al, son değişiklikler); panel ve kartta "önce temel, sonra Ayrıntılar"; migration + geri alma SQL'i + test betikleri. Kod migration'dan önce yayınlansa da çalışır (tablolar yoksa varsayılan tanımlarla, panel sekmeleri salt okunur).
-- **Testler:** Vitest **177/177**, lint temiz (yalnızca `scripts/supabase-kontrol.mjs`'te eski uyarı), build temiz. SQL: `supabase/tests/senaryolar.sql` 74/74 OK (yerel PG 15). `supabase/tests/yerel-dene.sh`: pilot verisiyle migration → 9/14/15/28 aynı, 8 filtre × 15 mekân sonucu birebir aynı; geri alma veriyi değiştirmiyor. Klavye akışı (`npm run klavye`) panel dahil geçiyor.
-- **İzlenmeyen dosyalar (repo kökü, commit'leme):** `ali-buton.jsx` (Ali'nin AmbientNoiseButton'ı: A-ağırlıklı filtre, AGC/NS kapalı, 10 sn, yalnız kategori çıktısı; siteye entegre değil), `H4_Sena_Privacy_Ethics_Control_Notes.docx`.
-- ⏳ Gizlilik sayfası yer tutucu; ses modülü sitede yok; konumlar tahmini.
-- 🔜 Roller, CSV içe aktarma gelecek işe ertelendi (rol ayrımı yapılmayacak: 5 hesap eşit).
-
-**5. migration'ı canlıya uygulama (özet):**
-1. Yedek: `pg_dump "$DB_URL" --schema=public --no-owner --no-privileges -Fc -f yedek-<tarih>.dump` (+ `--data-only --inserts` ile SQL kopyası; pg_dump sürümü ≥ sunucu). Olmazsa Table Editor → Export CSV.
-2. Öncesi döküm: SQL Editor'da `supabase/kontrol/veri-dokumu.sql` → `once.json`.
-3. Uygula: `supabase migration list` → `supabase db push` (SQL Editor'dan uygulanırsa sonra `supabase migration repair --status applied 20261204120000`).
-4. Kontrol: `veri-dokumu.sql` → `sonra.json`, `tanim-dokumu.sql` → `sonra-tanim.json`; `npm run filtre-karsilastir -- once.json sonra.json sonra-tanim.json` "birebir aynı" demeli; `node scripts/supabase-kontrol.mjs`; panelde Kriterler sekmesi ("tablolar yok" uyarısı olmamalı), sitede 8 filtre aynı sırada.
-5. Sonra 9 commit'i push et (Vercel otomatik yayınlar).
-- Geri alma: `supabase/geri-al/20261204120000_kriter_filtre_tanimlari_geri_al.sql` (`psql --single-transaction`); veriye dokunmaz, tanım tablolarını ve değişiklik kaydını siler.
+- **Supabase:** proje `jlibrfrezcnegrddefqp` (Tokyo, `ap-northeast-1`; Postgres 17.12). **5 migration'ın hepsi canlıda:** `20261204120000_kriter_filtre_tanimlari.sql` 11 Aralık'ta uygulandı (önce yedek: `~/sensorymap-yedek/`, Mustafa'nın bilgisayarında; `filtre-karsilastir` → 9/14/15/31, 8 filtre × 15 mekân "birebir aynı"; `supabase-kontrol.mjs` OK). Kriter/filtre tanımları artık canlıda veritabanından gelir; panelin Kriterler/Filtreler sekmeleri yazılabilir. Ücretsiz planda otomatik yedek yok → her migration ve test öncesi elle yedek. Geri alma: `supabase/geri-al/20261204120000_kriter_filtre_tanimlari_geri_al.sql`.
+- **Panel:** 4 Aralık'ta ekibe açıldı. Şifre değiştirme canlıda, gerçek hesapla denenmedi. Migration sonrası Kriterler sekmesinde "tablolar yok" uyarısının kalktığı ekip girişiyle kontrol edilmeli.
+- **Canlıdaki kod:** `main` = `origin/main`, Vercel otomatik yayınlar. 11 Aralık'ta push edilenler: kriter/filtre yönetimi (eski 9 yerel commit), sade arayüz (`ui-sade`, fast-forward), ses modülü, gizlilik sayfası ve notu, sade kart.
+- **Testler:** Vitest (sayıyı `npm test` verir; 11 Aralık'ta 230+), lint temiz (yalnızca `scripts/supabase-kontrol.mjs`'te eski uyarı), build temiz, `npm run klavye` (panel dahil) geçiyor, `npm run ekran` 375/1280 px görüntüleri `docs/ekran/`. SQL: `supabase/tests/senaryolar.sql` 74/74 OK (yerel PG 15).
+- **Eksik veri kanıtı (11 Aralık kararı):** ayrı 8/8 eksik veri kullanıcı testi yapılmayacak; kanıt otomatik testler: `src/lib/eslesme.test.js` ("eksik veri asla Uygun Eşleşme olmaz"), `src/lib/ihtiyac.test.js` (oran/sıralama/boş durumlar, teyitsiz ✓ değil), `src/lib/kartOzeti.test.js` (kart özetinde teyitsiz ✓ değil).
+- **İzlenmeyen dosyalar (repo kökü, commit'leme):** `ali-buton.jsx` (Ali'nin orijinali; uyarlanmış kopyası sitede), `H4_Sena_Privacy_Ethics_Control_Notes.docx` (Sena'nın denetim listesi; gizlilik sayfası buna göre, çelişkiler KARARLAR.md'de).
+- ⏳ Konumlar tahmini.
+- 🔜 Roller, CSV içe aktarma gelecek işe ertelendi (rol ayrımı yapılmayacak).
+- **Güvenlik:** 11 Aralık'ta veritabanı şifresi Claude Code sohbetine yazıldı → Supabase'de **şifre sıfırlanmalı** ve `~/.sensorymap-db-url` silinmeli.
 
 ## 9. Açık işler (öncelik sırasıyla)
-1. **Kriter/filtre migration'ını yedek alarak canlıya uygula, kontrol et, sonra 9 commit'i push et** (§8 adımları).
-2. **Birleşik iş (sıradaki Claude Code prompt'u):**
-   - (a) Panel kayıt formunda yalnızca değeri olan kriterler + "+ Kriter ekle" / "Kaldır", "?" ile açıklama, katlanmış ölçüm bilgisi; kartta temel kriterler boşsa "Veri yok", temel olmayan boşlar gizli.
-   - (b) `ali-buton.jsx`'i karttaki "Ortam sesini ölç"e entegre et: yaklaşık dB, yalnız kategori, 47–53 notu, ses saklanmaz.
-   - (c) Sena'nın docx'inden **Türkçe gizlilik sayfası**: Supabase anonim kimlik (ilk yazmada oluşur, tarayıcı verisi silinince yenisi), sunucular yurt dışında, bildirim/teyit/itiraz/hata dili, veri sorumlusu + KVKK hakları + silme talebi yolu, "telefon desibelmetre değildir", ölçüm süresi = modül süresi (10 sn). Onam formu sitede yayınlanmaz (imzalı formların imha tarihi onam formunda).
-3. **Ali'nin ölçümlerini eşleştirip panele girmek** (Ali + Nergis; §6 maddeleri çözüldükten sonra). **Nergis:** konum düzeltme + Laboratuvar Binası ve kalan formların girişi.
-4. **Testler:** mobil kontrol (Android + iPhone), 15 senaryo testi (Furkan'ın senaryoları gelince), 8/8 eksik veri testi, kullanıcı testleri. Testlerden önce elle yedek.
-5. **Raporlar:** Ali'nin raporundaki IEC 61672-1 / dB(A) / 67–73 ifadeleri düzeltilmeli; 2. hafta raporundaki fazla iddialar 3–4. hafta raporlarında düzeltilecek; 5. hafta raporu Cuma.
-6. **Karar bekleyenler:** Ali'nin hangi özet değerinin saklanacağı (§6), Supabase bölgesi (Tokyo / Frankfurt), CAPTCHA, hocaya sorulacaklar (üç etiket ayrı durum mu, doğrulamanın çoğu ekibin yerinde kontrolüyle yeterli mi, final/sunum tarihi). Vercel'de "sensorymap-zvkx" kopyasının silindiğini teyit et.
+1. **Veritabanı şifresini sıfırla** (Supabase → Database), `~/.sensorymap-db-url`'yi sil; panelde Kriterler sekmesini kontrol et.
+2. **Furkan'ın işlerinin dağıtımı:** 15 sorgu senaryosu, SUS/anlama formları, test protokolü, katılımcılar, rapor birleştirme. `ekip_uyeleri`'nden hesabının kaldırılması.
+3. **Kullanıcı testleri (hafta sonu):** mobil kontrol (Android + iPhone), senaryo testleri, SUS. Testlerden önce elle yedek. Test haftasında tanımlar dondurulmuyor; filtre değişirse beklenenler güncellenir.
+4. **Ali'nin ölçümlerini eşleştirip panele girmek** (Ali + Nergis; §6 maddeleri). **Nergis:** konum düzeltme + Laboratuvar Binası ve kalan formlar.
+5. **Sena'ya iletilecek:** belgedeki "localStorage'da rastgele ID" yerine Supabase anonim oturumu; mikrofon notu birleşik ifade; "Quiet (<50 dB(A))" önerisi kullanılmadı.
+6. **Raporlar:** Ali'nin raporundaki IEC 61672-1 / dB(A) / 67–73 ifadeleri düzeltilmeli; eksik veri kanıtı olarak otomatik testler (§8); 6. hafta raporu.
+7. **Karar bekleyenler:** Ali'nin hangi özet değerinin saklanacağı (§6), Supabase bölgesi (Tokyo / Frankfurt), CAPTCHA, 31 Ocak 2027 silme işinin sorumlusu, hocaya sorulacaklar. Vercel'de "sensorymap-zvkx" kopyasının silindiğini teyit et.
 
 ## 10. Raporlarda tutarlı tutulacaklar
 - Bina → giriş → mekân modeli; pilot 9 bina, 14 giriş, 15 mekân (4 Aralık'ta canlıya yüklendi).
 - Saha ölçümleri 23–27 Kasım; gürültü ölçümleri 25 Kasım ve 3 Aralık.
 - iPad + NIOSH kalibrasyon referansı; yaklaşık dB, telefon desibelmetre değildir; "IEC 61672-1" ve "dB(A)" iddiası yok; ±3 dB yalnızca 47–53; 70,0 dB = Orta.
 - dB kartta görünmez, yalnızca ekip girer.
-- Kriterler ve filtreler panelden yönetilir (4 Aralık); silme yok, arşiv + değişiklik kaydı; rol ayrımı yok.
+- Kriterler ve filtreler panelden yönetilir (4 Aralık kararı, 11 Aralık'tan beri canlıda); silme yok, arşiv + değişiklik kaydı; rol ayrımı yok.
+- Ses ölçümü sitede: yaklaşık, yalnız kategori, kaydedilmez; telefon desibelmetre değildir.
+- Eksik veri doğruluğu otomatik testlerle kanıtlanır (ayrı 8/8 kullanıcı testi yok).
+- Grup 4 kişi (Furkan Aralık 2026'da ayrıldı).
 - Anonim kimlik: Supabase anonymous sign-in; panel gerçek ekip girişiyle. CSV içe aktarma **yok**.
 - Supabase 4. haftada bağlandı (Tokyo); site 4 Aralık'ta Vercel'de yayında.
-- AI kullanımı: Claude (sohbet + Claude Code) planlama, şartname, kod, rapor taslağı; üyeler ChatGPT ve Gemini de kullandı; kod 177 otomatik test, SQL senaryoları ve elle kontrolle doğrulandı; kaynaklar açılıp kontrol edildi.
+- AI kullanımı: Claude (sohbet + Claude Code) planlama, şartname, kod, rapor taslağı; üyeler ChatGPT ve Gemini de kullandı; kod otomatik testler (11 Aralık: 230), SQL senaryoları ve elle kontrolle doğrulandı; kaynaklar açılıp kontrol edildi.
