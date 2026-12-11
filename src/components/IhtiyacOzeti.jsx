@@ -12,17 +12,20 @@ export function SonucRozeti({ sonuc, buyuk = false }) {
 }
 
 /**
- * Seçili ihtiyaçların özeti: "2 / 3 ihtiyaç doğrulandı" ve her ihtiyaç için ✓ / ? / ✗.
+ * Seçili ihtiyaçların özeti: "2 / 3 ihtiyaç karşılandı" ve her ihtiyaç için ✓ / ? / ✗.
  * ozet: ihtiyacOzeti() çıktısı. Oran yalnızca gösterimdir; durum rozeti `sonuc`tan gelir.
+ * kart: kartta büyük rozet ve "2 / 3 ihtiyacın karşılandı".
  */
-export default function IhtiyacOzeti({ sonuc, ozet }) {
+export default function IhtiyacOzeti({ sonuc, ozet, kart = false }) {
+  const oran = kart ? METIN.kart.ozet.ihtiyacOrani : METIN.liste.oran
+  const oranSesli = kart ? METIN.kart.ozet.ihtiyacOraniSesli : METIN.liste.oranSesli
   return (
-    <div className="ihtiyac-ozeti">
+    <div className={`ihtiyac-ozeti${kart ? ' ihtiyac-ozeti-kart' : ''}`}>
       <div className="ihtiyac-ozeti-ust">
-        <SonucRozeti sonuc={sonuc} />
+        <SonucRozeti sonuc={sonuc} buyuk={kart} />
         <span className="oran">
-          <span aria-hidden="true">{METIN.liste.oran(ozet.dogrulanan, ozet.toplam)}</span>
-          <span className="visually-hidden">{METIN.liste.oranSesli(ozet.dogrulanan, ozet.toplam)}</span>
+          <span aria-hidden="true">{oran(ozet.dogrulanan, ozet.toplam)}</span>
+          <span className="visually-hidden">{oranSesli(ozet.dogrulanan, ozet.toplam)}</span>
         </span>
       </div>
       <ul className="ihtiyac-durumlari" aria-label={METIN.liste.ihtiyaclar}>

@@ -1,13 +1,16 @@
-import { useMemo } from 'react'
-import { Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
+import { useMemo, useState } from 'react'
+import { Outlet, useLocation, useMatch, useNavigate, useSearchParams } from 'react-router'
 import { useVeri } from '../lib/veriBaglami.js'
 import { sonuclariGrupla } from '../lib/eslesme.js'
 import { sonuclariSirala } from '../lib/ihtiyac.js'
+import { mekanAra } from '../lib/arama.js'
 import { METIN } from '../sabitler.js'
 import Harita from '../components/harita/Harita.jsx'
 import IhtiyacSecici from '../components/IhtiyacSecici.jsx'
 import SonucListesi from '../components/SonucListesi.jsx'
 import Ikon from '../components/Ikon.jsx'
+import Tanitim from '../components/Tanitim.jsx'
+import AramaKutusu from '../components/AramaKutusu.jsx'
 
 // Mobilde ihtiyaç listesi uzun: sonuçlara atlayıp odağı oraya taşır.
 function sonuclaraGec(e) {
@@ -17,7 +20,7 @@ function sonuclaraGec(e) {
   hedef?.scrollIntoView({ block: 'start' })
 }
 
-// URL: ?f=basamaksiz,sessiz (filtreler) &g=harita (görünüm; varsayılan liste) &hepsi=1 (uygun olmayanlar)
+// URL: ?f=basamaksiz,sessiz (filtreler) &q=kutuphane (arama) &g=harita (görünüm; varsayılan liste) &hepsi=1 (uygun olmayanlar)
 export default function HaritaSayfasi() {
   const { dizin, yukleniyor, hata } = useVeri()
   const [params] = useSearchParams()
@@ -49,7 +52,21 @@ export default function HaritaSayfasi() {
     guncelle({ f: tanim.filtreleriCoz(yeni.join(',')).join(',') })
   }
 
-  const gruplar = useMemo(() => (dizin ? sonuclariGrupla(dizin.mekanlar, filtreler, dizin, dizin.tanim) : null), [dizin, filtreler])
+  // Arama yalnızca listeyi daraltır; durum ve sıra yine eslesme.js / ihtiyac.js'ten.
+  // Kutudaki metin yerel durumda tutulur (yazarken imleç kaymasın), URL'ye ?q= olarak yansır.
+  const [arama, setArama] = useState(() => params.get('q') ?? '')
+  const aramaDegistir = (v) => {
+    setArama(v)
+    guncelle({ q: v.trim() ? v : null })
+  }
+  const aramaVar = arama.trim() !== ''
+  const bulunan = useMemo(() => (dizin ? mekanAra(dizin.mekanlar, arama, dizin) : []), [dizin, arama])
+  const gorunur = useMemo(() => (aramaVar ? new Set(bulunan.map((m) => m.id)) : null), [aramaVar, bulunan])
+  // Açık kartın mekânı: haritada o mekâna yakınlaşılır.
+  const kartEslesmesi = useMatch('/mekan/:id')
+  const secili = kartEslesmesi ? Number(kartEslesmesi.params.id) : null
+
+  const gruplar = useMemo(() => (dizin ? sonuclariGrupla(bulunan, filtreler, dizin, dizin.tanim) : null), [dizin, bulunan, filtreler])
   const sirali = useMemo(() => (gruplar && filtreler.length > 0 ? sonuclariSirala(gruplar) : null), [gruplar, filtreler])
   const sonuclar = useMemo(() => {
     const m = new Map()
@@ -61,7 +78,23 @@ export default function HaritaSayfasi() {
     <div className="harita-sayfasi">
       <h1 className="visually-hidden">{METIN.sayfaBasligi}</h1>
       <div className="ihtiyac-sutunu">
-        <IhtiyacSecici secili={filtreler} degistir={degistir} temizle={() => guncelle({ f: null })} />
+        <Tanitim kapatildi={() => document.getElementById('arama-kutusu')?.focus()} />
+        <IhtiyacSecici
+          secili={filtreler}
+          degistir={degistir}
+          temizle={() => guncelle({ f: null })}
+          arama={
+            <AramaKutusu
+              deger={arama}
+              degistir={aramaDegistir}
+              temizle={() => {
+                aramaDegistir('')
+                document.getElementById('arama-kutusu')?.focus()
+              }}
+              sayi={aramaVar ? bulunan.length : null}
+            />
+          }
+        />
         <a href="#sonuclar" className="sonuclara-gec" onClick={sonuclaraGec}>
           {METIN.ihtiyac.sonuclaraGec}
         </a>
@@ -91,6 +124,8 @@ export default function HaritaSayfasi() {
             {liste ? (
               <SonucListesi
                 dizin={dizin}
+                mekanlar={bulunan}
+                aramaVar={aramaVar}
                 seciliSayisi={filtreler.length}
                 gruplar={sirali}
                 hepsi={hepsi}
@@ -98,7 +133,7 @@ export default function HaritaSayfasi() {
                 temizle={() => guncelle({ f: null })}
               />
             ) : (
-              <Harita dizin={dizin} sonuclar={sonuclar} />
+              <Harita dizin={dizin} sonuclar={sonuclar} gorunur={gorunur} secili={secili} />
             )}
             {/* Kart, filtre çubuğunu örtmesin diye yalnızca harita/liste alanında açılır. */}
             <Outlet />

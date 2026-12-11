@@ -7,7 +7,8 @@ const M = METIN.ihtiyac
 
 // İhtiyaç (filtre) seçimi: iki grup, büyük aç/kapa düğmeleri (aria-pressed).
 // Filtreler, sırası ve etiketleri tanımlardan (dizin.tanim) gelir.
-export default function IhtiyacSecici({ secili, degistir, temizle }) {
+// arama: ihtiyaç düğmelerinin hemen üstünde gösterilen arama kutusu.
+export default function IhtiyacSecici({ secili, degistir, temizle, arama }) {
   const { dizin } = useVeri()
   const tanim = dizin?.tanim
   if (!tanim) return null
@@ -16,6 +17,7 @@ export default function IhtiyacSecici({ secili, degistir, temizle }) {
     <section className="ihtiyac-secici" aria-labelledby="ihtiyac-baslik">
       <h2 id="ihtiyac-baslik">{M.baslik}</h2>
       <p className="ihtiyac-giris">{M.giris}</p>
+      {arama}
       {ihtiyacGruplari(tanim.filtreler, tanim).map(({ grup, filtreler }) => (
         <fieldset key={grup} className="ihtiyac-grubu">
           <legend>{M.gruplar[grup]}</legend>

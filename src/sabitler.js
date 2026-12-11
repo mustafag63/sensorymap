@@ -90,6 +90,26 @@ export const METIN = {
     listeGorunumu: 'Liste',
   },
 
+  // Ana sayfanın üstündeki kısa tanıtım (Hakkında sayfasında da). Klinik ya da tanı ifadesi yok.
+  tanitim: {
+    baslik: 'SensoryMap nedir?',
+    metin:
+      'AGÜ Sümer Kampüsü ve yakın kafelerdeki mekânların fiziksel erişimini (basamaksız giriş, rampa, asansör) ve duyusal ortamını (gürültü, ışık, oturma yoğunluğu) gösteren bir haritadır. Tekerlekli sandalye kullananlar, hareket kısıtı olanlar ve gürültüye ya da ışığa hassas olanlar için, bir mekâna gitmeden önce oranın kendilerine uygun olup olmadığını görmeyi kolaylaştırır. Bilgiler ekip tarafından yerinde kontrol edilir ya da kullanıcılar tarafından teyit edilir; doğrulanmamış bilgi hiçbir zaman “Uygun” gösterilmez.',
+    adimlar: '1. İhtiyacını seç → 2. Mekânı bul → 3. Bilgisini oku',
+    kapat: 'Kapat',
+    kapatEtiketi: 'Tanıtımı kapat',
+  },
+
+  // Mekân arama (src/lib/arama.js): mekân, bina ve giriş adında; URL'de ?q=
+  arama: {
+    etiket: 'Nereye gideceksin?',
+    ornek: 'Kütüphane, Starbucks, yemekhane',
+    bulundu: (n) => `${n} mekân bulundu`,
+    bulunamadi: 'Bu adla mekân bulunamadı',
+    temizle: 'Aramayı temizle',
+    bulunanlar: 'Bulunan mekânlar',
+  },
+
   // Ana sayfadaki ihtiyaç seçimi (filtreler). Gruplar kriterlerden türetilir (src/lib/ihtiyac.js).
   ihtiyac: {
     baslik: 'Sana uygun mekânı bul',
@@ -119,9 +139,9 @@ export const METIN = {
     uygunOlmayanlariGoster: (n) => `Uygun olmayanları göster (${n})`,
     uygunOlmayanlariGizle: 'Uygun olmayanları gizle',
     sonucOzeti: (u, e, d) => `${u} uygun eşleşme, ${e} bilgi eksik, ${d} uygun değil`,
-    // Oranda Türkçe ek yok: "2 / 3 ihtiyaç doğrulandı"; ekran okuyucu için tam cümle.
-    oran: (d, t) => `${d} / ${t} ihtiyaç doğrulandı`,
-    oranSesli: (d, t) => `${t} ihtiyaçtan ${d} tanesi doğrulandı`,
+    // Oranda Türkçe ek yok: "2 / 3 ihtiyaç karşılandı"; ekran okuyucu için tam cümle.
+    oran: (d, t) => `${d} / ${t} ihtiyaç karşılandı`,
+    oranSesli: (d, t) => `${t} ihtiyaçtan ${d} tanesi karşılandı`,
     ihtiyaclar: 'Seçtiğin ihtiyaçlar',
     // Liste satırındaki kısa puan: "Fiziksel ✓ · Duyusal ?"; ekran okuyucu için tam cümle.
     puanKisaSesli: (fiziksel, duyusal) => `Fiziksel erişim: ${fiziksel}. Duyusal ortam: ${duyusal}.`,
@@ -144,10 +164,10 @@ export const METIN = {
     bulunamadi: 'Mekân bulunamadı.',
     // Kartın üst özeti (src/lib/kartOzeti.js). Oranlar yalnızca gösterim; durum eslesme.js'ten.
     ozet: {
-      ihtiyacOrani: (d, t) => `${d} / ${t} ihtiyacın doğrulandı`,
-      ihtiyacOraniSesli: (d, t) => `${t} ihtiyacından ${d} tanesi doğrulandı`,
+      ihtiyacOrani: (d, t) => `${d} / ${t} ihtiyacın karşılandı`,
+      ihtiyacOraniSesli: (d, t) => `${t} ihtiyacından ${d} tanesi karşılandı`,
       // Puan satırı: "X/Y doğrulandı" = doğrulanmış bilgiyle karara bağlanan öğe / öğe sayısı.
-      puanOrani: (d, t) => `${d}/${t} doğrulandı`,
+      puanOrani: (d, t) => `${d}/${t} bilgi doğrulandı`,
       girisBilgiYok: 'Giriş bilgisi yok',
       katBilgiYok: 'Kat erişimi bilgisi yok',
       floresan: { yok: 'Açıkta floresan yok', var: 'Açıkta floresan var' },

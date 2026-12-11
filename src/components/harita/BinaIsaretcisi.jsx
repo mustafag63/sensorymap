@@ -12,10 +12,11 @@ function binaSonucu(mekanlar, sonuclar) {
   return ['uygun', 'eksik', 'uygun_degil'].find((x) => s.includes(x))
 }
 
-export default function BinaIsaretcisi({ bina, dizin, sonuclar }) {
+// gorunur: aramayla bulunan mekânlar (Set; arama yoksa null) → rozet ve popup yalnızca onları sayar.
+export default function BinaIsaretcisi({ bina, dizin, sonuclar, gorunur = null }) {
   const map = useMap()
   const { search } = useLocation()
-  const mekanlar = dizin.mekanlari(bina.id)
+  const mekanlar = dizin.mekanlari(bina.id).filter((m) => !gorunur || gorunur.has(m.id))
   const sonuc = binaSonucu(mekanlar, sonuclar)
   const ikon = useMemo(() => binaIkonu(bina, mekanlar.length, sonuc), [bina, mekanlar.length, sonuc])
 

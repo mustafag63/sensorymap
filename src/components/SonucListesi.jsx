@@ -36,8 +36,8 @@ function MekanOgesi({ oge, dizin }) {
       <p className="sonuc-alt">
         {bina?.ad} · {METIN.harita.kat(mekan.kat)}
       </p>
-      <PuanKisa mekan={mekan} dizin={dizin} />
-      {ozet && <IhtiyacOzeti sonuc={sonuc} ozet={ozet} />}
+      {/* İhtiyaç seçiliyse yalnızca ihtiyaç satırları; değilse yalnızca kısa puan. */}
+      {ozet ? <IhtiyacOzeti sonuc={sonuc} ozet={ozet} /> : <PuanKisa mekan={mekan} dizin={dizin} />}
     </li>
   )
 }
@@ -64,14 +64,23 @@ function Grup({ anahtar, ogeler, dizin, baslik }) {
 // Sıralı sonuç listesi: Uygun Eşleşme → Bilgi eksik → Uygun değil (varsayılan katlı).
 // gruplar: sonuclariSirala() çıktısı (ihtiyaç seçilmemişse null). Harita ekran okuyucuyla
 // kullanılamadığı için bu liste her zaman erişilebilir alternatiftir (SPEC §5.1).
-export default function SonucListesi({ dizin, seciliSayisi, gruplar, hepsi, hepsiSec, temizle }) {
+// mekanlar: aramayla daraltılmış mekânlar (arama yoksa hepsi). Arama sonuç vermezse liste boş kalır;
+// "Bu adla mekân bulunamadı" ve temizleme düğmesi arama kutusunun altındadır.
+export default function SonucListesi({ dizin, mekanlar, aramaVar, seciliSayisi, gruplar, hepsi, hepsiSec, temizle }) {
   const durum = listeDurumu(seciliSayisi, gruplar)
+
+  if (aramaVar && mekanlar.length === 0) return <div className="sonuc-listesi" />
 
   if (durum === 'secim_yok') {
     return (
       <div className="sonuc-listesi">
         <p className="liste-notu">{METIN.liste.secimYokNotu}</p>
-        <Grup anahtar="tum" baslik={METIN.liste.tumMekanlar} dizin={dizin} ogeler={adaGore(dizin.mekanlar).map((mekan) => ({ mekan }))} />
+        <Grup
+          anahtar="tum"
+          baslik={aramaVar ? METIN.arama.bulunanlar : METIN.liste.tumMekanlar}
+          dizin={dizin}
+          ogeler={adaGore(mekanlar).map((mekan) => ({ mekan }))}
+        />
       </div>
     )
   }

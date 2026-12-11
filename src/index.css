@@ -642,22 +642,9 @@ textarea:disabled {
   color: var(--ikincil-metin);
 }
 
-.kart-ozet-ust {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.5rem 0.75rem;
-}
-
 .sonuc-rozeti-buyuk {
   padding: 0.35rem 0.9rem;
   font-size: 1.1rem;
-}
-
-.kart-ozet-cumle {
-  margin: 0;
-  font-size: 1.15rem;
-  font-weight: 700;
 }
 
 .puan-satirlari {
@@ -668,11 +655,13 @@ textarea:disabled {
   list-style: none;
 }
 
-.kart-ozet-ust + .puan-satirlari,
-.kart-ozet-ust + .liste-notu {
-  margin-top: 0.75rem;
-  padding-top: 0.75rem;
-  border-top: 1px solid #d5d7db;
+/* Kartta ihtiyaç satırları: büyük rozet, kalın oran */
+.ihtiyac-ozeti-kart {
+  margin-top: 0;
+}
+
+.ihtiyac-ozeti-kart .oran {
+  font-size: 1.15rem;
 }
 
 .puan-satirlari:first-child {
@@ -845,6 +834,65 @@ textarea:disabled {
   .kriter-ust .kriter-etiket {
     grid-column: 1 / -1;
   }
+}
+
+/* ---------- Tanıtım ve arama ---------- */
+.tanitim {
+  margin: 1rem 1rem 0;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--lacivert);
+  border-radius: 8px;
+  background: #f5f7fb;
+}
+
+.tanitim-ust {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.tanitim h2 {
+  margin: 0.35rem 0 0.25rem;
+  font-size: 1.2rem;
+}
+
+.tanitim p {
+  margin: 0.4rem 0 0;
+}
+
+.tanitim-adimlar {
+  font-weight: 700;
+}
+
+.arama-kutusu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0 0 1rem;
+}
+
+.arama-kutusu label {
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.arama-kutusu input {
+  min-height: 48px;
+  font-size: 1.1rem;
+}
+
+.arama-kutusu input::placeholder {
+  color: #5c5f66;
+}
+
+.arama-sonucu p {
+  margin: 0;
+  color: var(--ikincil-metin);
+}
+
+.arama-kutusu .dugme {
+  align-self: flex-start;
 }
 
 /* ---------- İhtiyaç seçimi ---------- */

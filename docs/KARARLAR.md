@@ -181,3 +181,10 @@ Kart açılınca yalnızca şunlar görünür (`src/components/kart/KartOzeti.js
 - "Tüm bilgiler (N)": N, katlı bölümde çizilen kriter satırı sayısıdır; liste ve sayı aynı fonksiyondan gelir (`tumBilgiler()`).
 - Liste satırında kısa puan: "Fiziksel ✓ · Duyusal ?" (ekran okuyucu: "Fiziksel erişim: Uygun. Duyusal ortam: Bilgi eksik.").
 - Etiketler sadeleşti (canlıda panelin yoluyla, değişiklik kaydında): "Eşik yüksekliği" → **"Kapı eşiği"**, "Kapı net genişliği" → **"Kapı genişliği"**; değerler aynı. `src/data/kriterler.js` uygulanmış migration'ın başlangıç bloklarının kaynağı olduğu için değişmedi; yerel örnek modda eski etiketler görünür.
+
+## Kart/liste ayrımı, tanıtım ve arama (2026-12-11)
+
+- **İhtiyaç seçiliyse** kartta ve listede yalnızca ihtiyaç satırları görünür (rozet, kartta "2 / 3 ihtiyacın karşılandı", listede "2 / 3 ihtiyaç karşılandı", ihtiyaç başına ✓ / ? / ✗; durum `eslesme.js`). **Seçili değilse** yalnızca iki puan: kartta Fiziksel erişim / Duyusal ortam satırları ("2/3 bilgi doğrulandı"), listede "Fiziksel ✓ · Duyusal ?". İhtiyaç oranında "doğrulandı" yerine "karşılandı": puanlardaki "bilgi doğrulandı" ile karışmasın.
+- **Tanıtım** ("SensoryMap nedir?") ana sayfanın en üstünde; "Kapat" tercihi `localStorage` (`sensorymap.tanitimKapali`, try/catch: depolama kapalıysa yalnızca o açılışta kapanır); kapanınca odak arama kutusuna. Aynı metin Hakkında sayfasında.
+- **Arama** ("Nereye gideceksin?", `src/lib/arama.js`): mekân, bina ve giriş adında; Türkçe harf, aksan ve büyük/küçük harf farkı yok sayılır; sorgunun her kelimesi geçmeli. Yalnızca listeyi daraltır; durum ve sıra `eslesme.js` / `ihtiyac.js`. URL'de `?q=`; haritada yalnızca bulunan mekânlar, onların binaları ve girişleri gösterilir ve sonuçlar çerçevelenir. Kart açıkken harita o mekâna (en az zoom 18) yakınlaşır. Sonuç sayısı `role="status"` ile duyurulur; sonuç yoksa "Bu adla mekân bulunamadı" ve "Aramayı temizle".
+- `?ornek=1` eklenmedi; puan tanımlarındaki farklar (oturmada Orta, ışıkta yalnız açıkta floresan) olduğu gibi.

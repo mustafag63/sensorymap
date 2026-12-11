@@ -1,6 +1,7 @@
 import { METIN } from '../sabitler.js'
 import { useSayfaBasligi } from '../lib/useSayfaBasligi.js'
 import DurumRozeti from '../components/DurumRozeti.jsx'
+import { TanitimMetni } from '../components/Tanitim.jsx'
 
 export default function HakkindaSayfasi() {
   const h = METIN.hakkinda
@@ -9,6 +10,9 @@ export default function HakkindaSayfasi() {
   return (
     <div className="metin-sayfasi">
       <h1>{h.baslik}</h1>
+
+      <h2>{METIN.tanitim.baslik}</h2>
+      <TanitimMetni />
 
       <h2>{h.amacBaslik}</h2>
       <p>{h.amac}</p>

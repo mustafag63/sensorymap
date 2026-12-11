@@ -2,7 +2,7 @@ import { girisOzeti, katOzeti, ortamOzeti, dogrulanmisBilgiVar } from '../../lib
 import { ihtiyacOzeti } from '../../lib/ihtiyac.js'
 import { puanlar } from '../../lib/puan.js'
 import { METIN, PUAN_GRUPLARI, PUAN_DURUMLARI } from '../../sabitler.js'
-import { SonucRozeti } from '../IhtiyacOzeti.jsx'
+import IhtiyacOzeti from '../IhtiyacOzeti.jsx'
 import Ikon from '../Ikon.jsx'
 
 const O = METIN.kart.ozet
@@ -51,8 +51,9 @@ function PuanSatiri({ ikon, etiket, puan, ayrinti }) {
 }
 
 /**
- * Kartın üst özeti: (ihtiyaç seçiliyse) ihtiyaç satırı, sonra "Fiziksel erişim" ve "Duyusal ortam"
- * puanları (src/lib/puan.js). Hiç doğrulanmış bilgi yoksa puanların yerine not + "Bilgi ekle".
+ * Kartın üst özeti. İhtiyaç seçiliyse yalnızca ihtiyaç satırları (rozet, "2 / 3 ihtiyacın karşılandı",
+ * ihtiyaç başına ✓ / ? / ✗). Seçili değilse yalnızca "Fiziksel erişim" ve "Duyusal ortam" puanları
+ * (src/lib/puan.js); hiç doğrulanmış bilgi yoksa puanların yerine not + "Bilgi ekle".
  * eslesme: seçili ihtiyaç varsa mekanEslesmesi() sonucu (durumu eslesme.js belirler), yoksa null.
  */
 export default function KartOzeti({ mekan, dizin, eslesme, bilgiEkle }) {
@@ -70,16 +71,10 @@ export default function KartOzeti({ mekan, dizin, eslesme, bilgiEkle }) {
 
   return (
     <section className="kart-ozet" aria-label={O.satirlar}>
-      {eslesme && (
-        <div className="kart-ozet-ust">
-          <SonucRozeti sonuc={eslesme.sonuc} buyuk />
-          <p className="kart-ozet-cumle">
-            <span aria-hidden="true">{O.ihtiyacOrani(oran.dogrulanan, oran.toplam)}</span>
-            <span className="visually-hidden">{O.ihtiyacOraniSesli(oran.dogrulanan, oran.toplam)}</span>
-          </p>
-        </div>
-      )}
-      {dogrulanmisBilgiVar(mekan, dizin) ? (
+      {eslesme ? (
+        // İhtiyaç seçiliyse yalnızca ihtiyaç satırları (durum eslesme.js'ten); puanlar gizli.
+        <IhtiyacOzeti sonuc={eslesme.sonuc} ozet={oran} kart />
+      ) : dogrulanmisBilgiVar(mekan, dizin) ? (
         <ul className="puan-satirlari">
           <PuanSatiri ikon="erisim" etiket={PUAN_GRUPLARI.fiziksel.etiket} puan={p.fiziksel} ayrinti={`${girisMetni} · ${katMetni}`} />
           <PuanSatiri
