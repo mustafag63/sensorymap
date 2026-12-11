@@ -1,7 +1,8 @@
 import { olcumCihaziEtiketi, sinirDisi } from '../../data/kriterler.js'
 import { useVeri } from '../../lib/veriBaglami.js'
 import { durumu } from '../../lib/dizin.js'
-import { METIN, tarihMetni } from '../../sabitler.js'
+import { degerKaynagi } from '../../lib/kartOzeti.js'
+import { METIN, kisaTarih, tarihMetni } from '../../sabitler.js'
 import DurumRozeti from '../DurumRozeti.jsx'
 
 /**
@@ -28,6 +29,9 @@ export default function KriterSatiri({ kriter, alan, notlar = [], children }) {
             ? METIN.kart.sinirAz(degerMetni(kriter.anahtar, String(sinir.enAz)))
             : METIN.kart.sinirFazla(degerMetni(kriter.anahtar, String(sinir.enFazla)))}
         </p>
+      )}
+      {degerKaynagi(alan) && (
+        <p className="kriter-kaynak">{METIN.kart.pratik.kaynak[degerKaynagi(alan)](kisaTarih(alan.guncelleme))}</p>
       )}
       {notlar.map((n) => (
         <p key={n} className="kriter-not">

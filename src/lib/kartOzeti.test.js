@@ -116,3 +116,42 @@ describe('sayılar', () => {
     expect(t.satir).toBe(11 + 2 + 5)
   })
 })
+
+describe('"Gitmeden önce" yardımcıları', () => {
+  it('gürültü: yoğun saat (ölçüm kuralıyla) ve sakin saat', async () => {
+    const { gurultuZamanlari } = await import('./kartOzeti.js')
+    const { dizin, mekan } = kur([['mekan', 1, 'gurultu_yogun', 'orta', D], ['mekan', 1, 'gurultu_yogun_db', '74', D], ['mekan', 1, 'gurultu_sakin', 'sessiz', T]])
+    const g = gurultuZamanlari(mekan, dizin)
+    expect(g.yogun).toMatchObject({ deger: 'gurultulu', durum: 'dogrulanmis' }) // sayı esas
+    expect(g.sakin).toEqual({ deger: 'sessiz', durum: 'teyitsiz' })
+    expect(gurultuZamanlari(kur().mekan, kur().dizin)).toEqual({ yogun: null, sakin: null })
+  })
+
+  it('kapı ve eşik ölçüleri; yol tarifi adresi yürüyüş modunda', async () => {
+    const { girisOlculeri, yolTarifiAdresi } = await import('./kartOzeti.js')
+    const { dizin } = kur([['giris', 1, 'kapi_genisligi_cm', '85', D]])
+    const o = girisOlculeri({ id: 1 }, dizin)
+    expect(o.kapi).toMatchObject({ deger: '85' })
+    expect(o.esik).toBeNull()
+    expect(yolTarifiAdresi({ enlem: 38.7, boylam: 35.47 })).toBe('https://www.google.com/maps/dir/?api=1&destination=38.7,35.47&travelmode=walking')
+    expect(yolTarifiAdresi({})).toBeNull()
+  })
+
+  it('değerin kaynağı ve doğrulama özeti (kim, en son ne zaman)', async () => {
+    const { degerKaynagi, dogrulamaOzeti } = await import('./kartOzeti.js')
+    expect(degerKaynagi({ durum: D, kaynak: 'ekip' })).toBe('ekip_yerinde')
+    expect(degerKaynagi({ durum: D, kaynak: 'kullanici' })).toBe('kullanici_teyit')
+    expect(degerKaynagi({ durum: T, kaynak: 'ekip' })).toBe('ekip_girdi')
+    expect(degerKaynagi({ durum: T, kaynak: 'kullanici' })).toBe('kullanici_bildirdi')
+    expect(degerKaynagi({ durum: 'veri_yok' })).toBeNull()
+    const veri = [
+      ['giris', 1, 'basamaksiz', 'var', D],
+      ['mekan', 1, 'oturma', 'seyrek', T],
+    ]
+    const { dizin, mekan } = kur(veri)
+    dizin.alanlar[0].kaynak = 'ekip'
+    dizin.alanlar[0].guncelleme = '2026-11-27T09:00:00Z'
+    expect(dogrulamaOzeti(mekan, dizin)).toEqual({ ekip: true, kullanici: false, son: '2026-11-27T09:00:00Z' })
+    expect(dogrulamaOzeti(kur([['mekan', 1, 'oturma', 'seyrek', T]]).mekan, kur([['mekan', 1, 'oturma', 'seyrek', T]]).dizin)).toBeNull()
+  })
+})

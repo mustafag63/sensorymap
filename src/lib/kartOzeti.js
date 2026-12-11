@@ -94,3 +94,52 @@ export function tumBilgiler(mekan, dizin) {
   const satir = girisler.reduce((t, g) => t + say(g.kriterler), 0) + say(fiziksel) + say(duyusal)
   return { girisler, fiziksel, duyusal, satir }
 }
+
+// ---------- "Gitmeden önce" bölümü (yalnızca gösterim) ----------
+
+/** Gürültü: yoğun saat (ölçüm kuralıyla, ortamOzeti ile aynı) ve sakin saat (varsa). */
+export function gurultuZamanlari(mekan, dizin) {
+  const yogun = ortamOzeti(mekan, dizin).parcalar.find((p) => p.alan === 'gurultu_yogun') ?? null
+  const s = dizin.alan('mekan', mekan.id, 'gurultu_sakin')
+  return { yogun, sakin: durumu(s) !== 'veri_yok' ? { deger: s.deger, durum: s.durum } : null }
+}
+
+/** Girişin kapı genişliği ve eşiği (alan satırları; veri yoksa null). */
+export function girisOlculeri(giris, dizin) {
+  const oku = (a) => {
+    const x = dizin.alan('giris', giris.id, a)
+    return durumu(x) !== 'veri_yok' ? x : null
+  }
+  return { kapi: oku('kapi_genisligi_cm'), esik: oku('esik_cm') }
+}
+
+/** Yürüyerek yol tarifi: Google Haritalar'ın evrensel bağlantısı (telefonda uygulamayı açar). */
+export function yolTarifiAdresi(giris) {
+  if (giris?.enlem == null || giris?.boylam == null) return null
+  return `https://www.google.com/maps/dir/?api=1&destination=${giris.enlem},${giris.boylam}&travelmode=walking`
+}
+
+/** Tek bir değerin kaynağı: kim girdi, doğrulandı mı. */
+export function degerKaynagi(alan) {
+  if (!alan || alan.durum === 'veri_yok') return null
+  if (alan.durum === 'dogrulanmis') return alan.kaynak === 'kullanici' ? 'kullanici_teyit' : 'ekip_yerinde'
+  return alan.kaynak === 'kullanici' ? 'kullanici_bildirdi' : 'ekip_girdi'
+}
+
+/**
+ * Mekânın (ve bina girişlerinin) doğrulanmış değerlerini kim doğruladı ve en son ne zaman.
+ * @returns {{ ekip: boolean, kullanici: boolean, son: string } | null} doğrulanmış değer yoksa null
+ */
+export function dogrulamaOzeti(mekan, dizin) {
+  const girisIdleri = new Set(dizin.girisleri(mekan.bina_id).map((g) => g.id))
+  const dogrulanmis = dizin.alanlar.filter(
+    (a) =>
+      a.durum === 'dogrulanmis' &&
+      dizin.tanim.kriterBul(a.alan_adi)?.kartta !== false &&
+      ((a.nesne_turu === 'mekan' && a.nesne_id === mekan.id) || (a.nesne_turu === 'giris' && girisIdleri.has(a.nesne_id))),
+  )
+  if (dogrulanmis.length === 0) return null
+  const kaynaklar = dogrulanmis.map(degerKaynagi)
+  const son = dogrulanmis.map((a) => a.guncelleme).filter(Boolean).sort().at(-1) ?? null
+  return { ekip: kaynaklar.includes('ekip_yerinde'), kullanici: kaynaklar.includes('kullanici_teyit'), son }
+}

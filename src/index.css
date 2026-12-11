@@ -723,6 +723,68 @@ textarea:disabled {
   color: var(--gri-metin);
 }
 
+/* "Gitmeden önce": giriş, gürültü zamanı, doğrulayan */
+.kart-pratik {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  border: 2px solid #d5d7db;
+  border-radius: 8px;
+}
+
+.kart-govde .kart-pratik h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+}
+
+.kart-pratik ul {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.kart-pratik li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.kart-pratik li > .ikon {
+  flex: 0 0 auto;
+  margin-top: 0.1rem;
+  color: var(--lacivert);
+}
+
+.kart-pratik li > div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pratik-baslik {
+  font-weight: 700;
+}
+
+.yol-tarifi {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  align-self: flex-start;
+  min-height: 44px;
+  font-weight: 700;
+}
+
+.pratik-not,
+.kriter-kaynak {
+  color: var(--ikincil-metin);
+  font-size: 0.9rem;
+}
+
+.kriter-kaynak {
+  margin: 0.15rem 0 0;
+}
+
 .tum-bilgiler-dugmesi {
   width: 100%;
   justify-content: flex-start;
@@ -2424,4 +2486,9 @@ textarea:disabled {
     gap: 0.2rem 0.6rem;
     font-size: 0.8rem;
   }
+}
+
+.kopya-adres {
+  width: 100%;
+  margin-bottom: 0.5rem;
 }

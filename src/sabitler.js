@@ -55,6 +55,10 @@ export const PUAN_DURUMLARI = {
   uygun_degil: { ikon: '✗', metin: 'Uygun değil' },
 }
 
+// Giriş konumları henüz yerinde düzeltilmedi (CONTEXT §5: tahmini). Düzeltilince false yapın;
+// kartta yol tarifinin altındaki "konum yaklaşık" notu kalkar.
+export const KONUMLAR_YAKLASIK = true
+
 // GEÇİCİ: canlı veritabanında test amaçlı örnek veri var (supabase/kontrol/ornek-veri-ekle.sql).
 // Örnek veri silinince (ornek-veri-sil.sql) false yapın; sitenin üstündeki uyarı kalkar.
 export const ORNEK_VERI_UYARISI = true
@@ -212,6 +216,34 @@ export const METIN = {
       bilgiEkle: 'Bilgi ekle',
       tumBilgiler: (n) => `Tüm bilgiler (${n})`,
     },
+    // "Gitmeden önce" bölümü (src/components/kart/KartPratik.jsx)
+    pratik: {
+      baslik: 'Gitmeden önce',
+      girisBaslik: 'Önerilen giriş',
+      girisTur: { basamaksiz: 'basamaksız', rampa: 'rampalı' },
+      kapi: (m) => `Kapı ${m}`,
+      esik: (m) => `Eşik ${m}`,
+      yolTarifi: 'Girişe yol tarifi',
+      yolTarifiEk: 'Google Haritalar’da, yeni sekmede açılır',
+      konumYaklasik: 'Giriş konumu yaklaşık olabilir; yerinde tabelaları takip edin.',
+      gurultuBaslik: 'Gürültü',
+      yogun: (x) => `Yoğun saatte: ${x}`,
+      sakin: (x) => `Sakin saatte: ${x}`,
+      dogrulamaBaslik: 'Bilgiyi kim doğruladı?',
+      dogrulama: ({ ekip, kullanici }, tarih) =>
+        (ekip && kullanici
+          ? 'Ekip yerinde kontrol etti, kullanıcılar teyit etti'
+          : ekip
+            ? 'Ekip yerinde kontrol etti'
+            : 'Kullanıcılar teyit etti (her bilgi en az 2 kişi)') + (tarih ? ` · son: ${tarih}` : ''),
+      // Tek bir değerin kaynağı (Tüm bilgiler'deki satırlarda)
+      kaynak: {
+        ekip_yerinde: (t) => `Ekip yerinde kontrol etti${t ? ` · ${t}` : ''}`,
+        kullanici_teyit: (t) => `2 kişi teyit etti${t ? ` · ${t}` : ''}`,
+        ekip_girdi: () => 'Ekip girdi; yerinde doğrulanmadı',
+        kullanici_bildirdi: () => 'Bir kişi bildirdi; teyit bekliyor',
+      },
+    },
     sonGuncelleme: 'Son güncelleme',
     nasilGirilir: 'Binaya nasıl girilir',
     onerilenGiris: 'Önerilen giriş',
@@ -245,6 +277,9 @@ export const METIN = {
     eylemler: 'Eylemler',
     bilgiEkle: 'Bilgi ekle / düzelt',
     hataBildir: 'Hatalı bilgi bildir',
+    baglantiKopyala: 'Bağlantıyı kopyala',
+    baglantiKopyalandi: 'Bağlantı kopyalandı.',
+    baglantiElle: 'Bağlantı kopyalanamadı; aşağıdaki adresi seçip kopyalayabilirsin.',
     // Ortam sesini ölç (src/components/kart/SesOlcumu.jsx). Sayı gösterilmez, sonuç kaydedilmez.
     ses: {
       baslik: 'Ortam sesi',
@@ -700,6 +735,12 @@ export const METIN = {
     ],
   },
   bulunamadi: { baslik: 'Sayfa bulunamadı', geri: 'Haritaya dön' },
+}
+
+/** Kısa tarih: "27 Kas". */
+export function kisaTarih(iso) {
+  if (!iso) return null
+  return new Date(iso).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })
 }
 
 export function tarihMetni(iso) {

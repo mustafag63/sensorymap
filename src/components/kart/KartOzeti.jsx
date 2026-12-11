@@ -1,4 +1,4 @@
-import { girisOzeti, katOzeti, ortamOzeti, dogrulanmisBilgiVar } from '../../lib/kartOzeti.js'
+import { katOzeti, ortamOzeti, dogrulanmisBilgiVar } from '../../lib/kartOzeti.js'
 import { ihtiyacOzeti } from '../../lib/ihtiyac.js'
 import { puanlar } from '../../lib/puan.js'
 import { METIN, PUAN_GRUPLARI, PUAN_DURUMLARI } from '../../sabitler.js'
@@ -7,8 +7,10 @@ import Ikon from '../Ikon.jsx'
 
 const O = METIN.kart.ozet
 
+// Gürültü "Gitmeden önce" bölümünde (yoğun / sakin saat); burada ışık, floresan ve oturma.
 function ortamMetni({ parcalar }, degerMetni) {
   return parcalar
+    .filter((p) => p.alan !== 'gurultu_yogun')
     .map((p) => {
       let m =
         p.alan === 'gurultu_yogun'
@@ -45,7 +47,7 @@ function PuanSatiri({ ikon, etiket, puan, ayrinti }) {
         <PuanRozeti sonuc={puan.sonuc} />
         <span className="puan-oran">{O.puanOrani(puan.dogrulanan, puan.toplam)}</span>
       </div>
-      <p className="puan-ayrinti">{ayrinti}</p>
+      {ayrinti && <p className="puan-ayrinti">{ayrinti}</p>}
     </li>
   )
 }
@@ -60,12 +62,10 @@ export default function KartOzeti({ mekan, dizin, eslesme, bilgiEkle }) {
   const degerMetni = dizin.tanim.degerMetni
   const oran = eslesme ? ihtiyacOzeti(eslesme.detay) : null
   const p = puanlar(mekan, dizin)
-  const giris = girisOzeti(mekan, dizin)
   const kat = katOzeti(mekan, dizin)
   const ortam = ortamOzeti(mekan, dizin)
   const katAdi = METIN.harita.kat(kat.kat)
 
-  const girisMetni = giris.durum === 'bilgi_yok' ? O.girisBilgiYok : giris.tur ? O.girisMetni[giris.tur](giris.giris.ad) : O.girisMetni[giris.durum]
   const katMetni =
     kat.durum === 'bilgi_yok' ? O.katBilgiYok : kat.tur === 'giris_kati' ? O.katMetni.giris_kati : O.katMetni[kat.durum](katAdi)
 
@@ -76,12 +76,13 @@ export default function KartOzeti({ mekan, dizin, eslesme, bilgiEkle }) {
         <IhtiyacOzeti sonuc={eslesme.sonuc} ozet={oran} kart />
       ) : dogrulanmisBilgiVar(mekan, dizin) ? (
         <ul className="puan-satirlari">
-          <PuanSatiri ikon="erisim" etiket={PUAN_GRUPLARI.fiziksel.etiket} puan={p.fiziksel} ayrinti={`${girisMetni} · ${katMetni}`} />
+          {/* Giriş ayrıntısı (kapı, eşik, yol tarifi) "Gitmeden önce" bölümünde. */}
+          <PuanSatiri ikon="erisim" etiket={PUAN_GRUPLARI.fiziksel.etiket} puan={p.fiziksel} ayrinti={katMetni} />
           <PuanSatiri
             ikon="duyu"
             etiket={PUAN_GRUPLARI.duyusal.etiket}
             puan={p.duyusal}
-            ayrinti={ortam.durum === 'bilgi_yok' ? O.bilgiYok : ortamMetni(ortam, degerMetni)}
+            ayrinti={ortamMetni(ortam, degerMetni) || null}
           />
         </ul>
       ) : (

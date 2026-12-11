@@ -5,6 +5,7 @@ import { mekanEslesmesi } from '../../lib/eslesme.js'
 import { tumBilgiler } from '../../lib/kartOzeti.js'
 import { geriGidilebilir } from '../../lib/kartGecisi.js'
 import KartOzeti from './KartOzeti.jsx'
+import KartPratik from './KartPratik.jsx'
 import { gurultuNotlari, mekanTuruEtiketi } from '../../data/kriterler.js'
 import { METIN, tarihMetni } from '../../sabitler.js'
 import KriterSatiri from './KriterSatiri.jsx'
@@ -121,6 +122,7 @@ function KartGovdesi({ mekan, dizin, eslesme }) {
   return (
     <div className="kart-govde">
       <KartOzeti mekan={mekan} dizin={dizin} eslesme={eslesme} bilgiEkle={() => setEylem('bildirim')} />
+      <KartPratik mekan={mekan} dizin={dizin} />
 
       <button
         type="button"
