@@ -50,6 +50,11 @@ for (const boyut of BOYUTLAR) {
   await p.goto(`${URL_KOK}/`)
   await cek(p, boyut, '00-ana-sayfa')
 
+  await p.locator('#arama-kutusu').click()
+  await p.keyboard.type('kafe')
+  await p.keyboard.press('ArrowDown')
+  await cek(p, boyut, '00b-arama-onerileri')
+
   await p.goto(`${URL_KOK}/?g=harita`)
   await cek(p, boyut, '01-harita')
 

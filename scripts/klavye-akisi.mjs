@@ -24,6 +24,7 @@ const odak = () =>
   })
 
 let adim = 0
+let n = 0
 async function kaydet(aciklama, beklenen) {
   const o = await odak()
   adim += 1
@@ -67,10 +68,49 @@ await p.waitForLoadState('networkidle')
   await p.waitForLoadState('networkidle')
 }
 
+// Arama önerileri (ARIA combobox): yaz → ↓ ↓ → Enter kartı açar → Esc kartı kapatır, odak kutuya döner.
+{
+  n = await tabIle(/^Nereye gideceksin\?$/, 20)
+  await kaydet(`Arama kutusu (${n} Tab)`, /^Nereye gideceksin\?$/)
+  await p.keyboard.type('kütüp')
+  await p.waitForTimeout(150)
+  const durum = () => p.evaluate(() => { const i = document.getElementById('arama-kutusu'); const a = i.getAttribute('aria-activedescendant'); return { acik: i.getAttribute('aria-expanded'), aktif: a ? document.getElementById(a)?.textContent : null, secili: a ? document.getElementById(a)?.getAttribute('aria-selected') : null, role: i.getAttribute('role'), sayi: document.querySelectorAll('#arama-onerileri [role=option]').length, durum: document.getElementById('arama-sonucu').textContent } })
+  let d = await durum()
+  adim += 1
+  const acildi = d.role === 'combobox' && d.acik === 'true' && d.sayi > 0 && !d.aktif && /öneri/.test(d.durum)
+  console.log(`${acildi ? '✓' : '✗'} ${adim}. "kütüp" yazınca öneriler açıldı (${d.sayi} öneri, etkin yok) → "${d.durum}"`)
+  if (!acildi) hatalar.push(`Öneri listesi açılmadı: ${JSON.stringify(d)}`)
+  await p.keyboard.press('ArrowDown')
+  await p.keyboard.press('ArrowDown')
+  await p.keyboard.press('ArrowUp')
+  d = await durum()
+  adim += 1
+  const ilk = d.aktif && d.secili === 'true'
+  console.log(`${ilk ? '✓' : '✗'} ${adim}. ↓ ↓ ↑ → etkin öneri (aria-activedescendant): "${d.aktif}"`)
+  if (!ilk) hatalar.push(`aria-activedescendant yok: ${JSON.stringify(d)}`)
+  const hedef = d.aktif
+  await p.keyboard.press('Escape')
+  d = await durum()
+  adim += 1
+  console.log(`${d.acik === 'false' ? '✓' : '✗'} ${adim}. Esc listeyi kapattı (aria-expanded=${d.acik})`)
+  if (d.acik !== 'false') hatalar.push('Esc öneri listesini kapatmadı')
+  await p.keyboard.press('ArrowDown')
+  await p.keyboard.press('Enter')
+  await p.waitForTimeout(300)
+  const yol = new URL(p.url())
+  await kaydet(`Enter ile öneri seçildi, kart açıldı (${yol.pathname})`, new RegExp(`^${hedef.split(' · ')[0].replace(/[()]/g, '.')}`))
+  if (!/^\/mekan\/\d+$/.test(yol.pathname) || yol.searchParams.get('q') !== 'kütüp') hatalar.push(`Öneri seçimi kartı açmadı ya da ?q= düştü: ${yol.pathname}${yol.search}`)
+  await p.keyboard.press('Escape')
+  await p.waitForTimeout(200)
+  await kaydet('Esc ile kart kapandı, odak arama kutusuna döndü', /^Nereye gideceksin\?$/)
+  await p.goto(`${URL_KOK}/`)
+  await p.waitForLoadState('networkidle')
+}
+
 await p.keyboard.press('Tab')
 await kaydet('İlk Tab: atlama bağlantısı', /İçeriğe geç/)
 
-let n = await tabIle(/Açıkta floresan yok/)
+n = await tabIle(/Açıkta floresan yok/)
 await kaydet(`İhtiyaç düğmesine ulaşıldı (${n} Tab)`, /Açıkta floresan yok/)
 await p.keyboard.press('Space')
 await p.waitForTimeout(100)

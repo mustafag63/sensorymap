@@ -929,6 +929,52 @@ textarea:disabled {
   color: #5c5f66;
 }
 
+/* Öneri listesi: girişin altında, sayfanın üstünde; gölge yok, belirgin kenar */
+.oneri-listesi {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  z-index: 1200;
+  max-height: min(24rem, 55dvh);
+  overflow-y: auto;
+  border: 2px solid var(--lacivert);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--metin);
+}
+
+.oneri-grup {
+  padding: 0.4rem 0.9rem 0.2rem;
+  color: var(--ikincil-metin);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.oneri {
+  display: block;
+  min-height: 44px;
+  padding: 0.55rem 0.9rem;
+  border-left: 4px solid transparent;
+  cursor: pointer;
+}
+
+.oneri-ad {
+  font-weight: 700;
+}
+
+.oneri-ek {
+  color: var(--ikincil-metin);
+}
+
+/* Etkin öneri: açık zemin + kalın sol kenar (yalnızca renk değil) */
+.oneri-aktif {
+  border-left-color: var(--lacivert);
+  background: #e8eef6;
+}
+
 .arama-sonucu p {
   margin: 0;
   font-weight: 600;

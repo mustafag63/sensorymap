@@ -121,6 +121,10 @@ export const METIN = {
     bulunamadi: 'Bu adla mekân bulunamadı',
     temizle: 'Aramayı temizle',
     bulunanlar: 'Bulunan mekânlar',
+    oneriler: 'Öneriler',
+    grupMekan: 'Mekânlar',
+    grupBina: 'Binalar',
+    oneriSayisi: (n) => `${n} öneri; gezinmek için yukarı ve aşağı ok, seçmek için Enter`,
   },
 
   // Ana sayfadaki ihtiyaç seçimi (filtreler). Gruplar kriterlerden türetilir (src/lib/ihtiyac.js).

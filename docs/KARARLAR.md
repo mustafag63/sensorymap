@@ -196,3 +196,10 @@ Kart açılınca yalnızca şunlar görünür (`src/components/kart/KartOzeti.js
 - Bandın altında gövde en fazla 1200 px ve ortalı: solda "İhtiyaçlarını seç", sağda Liste/Harita ve sonuçlar. Eski sol sütun başlığı ve oradaki arama kutusu kaldırıldı. Arama, ihtiyaç seçimi ve URL (`?q=`, `?f=`, `?g=`, `?hepsi=`) aynı.
 - Odak sırası: arama → "Nasıl çalışır?" → ihtiyaçlar → Liste/Harita → sonuçlar (`npm run klavye` denetler).
 - "İhtiyaçlarını seçersen…" notunun kesilmesi: masaüstünde kart açıkken kart listenin sağ 400 px'ini örtüyordu. ≥ 1200 px'te listeye kart kadar sağ boşluk verilir; 701–1199 px'te kart sağ sütunu tamamen kaplar (yarım örtme yok).
+
+## Arama önerileri (2026-12-11)
+
+- Arama kutusu ARIA 1.2 combobox (liste otomatik tamamlama): yazarken öneri listesi açılır; ↑/↓ gezinir, Enter seçer, Esc listeyi kapatır (açık kartı kapatmaz); odak kutuda kalır, etkin öneri `aria-activedescendant` ve `aria-selected` ile bildirilir; öneri sayısı arama sonucu satırında (`role="status"`). Fare ve dokunma: öneriye tıklamak seçer. Yeni bağımlılık yok.
+- Öneriler (`oneriler()`, `src/lib/arama.js`) en fazla 8, iki grup: **Mekânlar** (ad · bina; adı ya da türü eşleşen) ve **Binalar** (adı ya da bir girişinin adı eşleşen; giriş eşleşmesinde giriş adı gösterilir). Önce mekânlara 5, binalara 3 yer; biri azsa kalan diğerine. Sıra: ad sorguyla başlıyorsa önce, sonra adda/türde geçen, sonra yalnız girişte geçen; eşitlikte Türkçe ad.
+- Normalizasyon aramayla aynı (`sadelestir`). Ek olarak "cafe" ve "kafe" aynı kelime sayılır (The House Cafe, Mobil Cafe girişi "kafe" aramasında çıksın). Mevcut arama da artık mekân türünde arar.
+- Mekân seçilince kart açılır (`?q=` korunur); haritadaysa harita o mekâna yakınlaşır. Bina seçilince `?q=` binanın adı olur ve sorgu bir bina adıyla birebir aynıysa liste ve harita yalnızca o binanın mekânlarını gösterir.

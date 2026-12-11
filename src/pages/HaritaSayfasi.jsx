@@ -86,6 +86,11 @@ export default function HaritaSayfasi() {
               document.getElementById('arama-kutusu')?.focus()
             }}
             sayi={aramaVar ? bulunan.length : null}
+            dizin={dizin}
+            // Mekân önerisi: kart açılır (haritadaysa HaritaOdagi o mekâna yakınlaşır).
+            mekanSec={(id) => navigate({ pathname: `/mekan/${id}`, search: window.location.search })}
+            // Bina önerisi: ?q= binanın adı → liste ve harita o binanın mekânlarına daralır.
+            binaSec={(ad) => aramaDegistir(ad)}
           />
         }
       />
