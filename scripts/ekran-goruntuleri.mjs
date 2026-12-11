@@ -1,4 +1,4 @@
-// Masaüstü (1280 px) ve mobil (390 px) ekran görüntülerini docs/ekran/ altına kaydeder.
+// Masaüstü (1280 px) ve mobil (375 px) ekran görüntülerini docs/ekran/ altına kaydeder.
 // Önce dev sunucusunu başlatın (npm run dev), sonra: npm run ekran
 // Adres: SM_URL ortam değişkeni (varsayılan http://127.0.0.1:5199). Sistemdeki Chrome kullanılır.
 import { mkdirSync } from 'node:fs'
@@ -10,7 +10,7 @@ mkdirSync(KLASOR, { recursive: true })
 
 const BOYUTLAR = [
   { ad: 'masaustu', width: 1280, height: 800 },
-  { ad: 'mobil', width: 390, height: 844 },
+  { ad: 'mobil', width: 375, height: 812 },
 ]
 
 const hatalar = []
@@ -48,6 +48,9 @@ for (const boyut of BOYUTLAR) {
   })
 
   await p.goto(`${URL_KOK}/`)
+  await cek(p, boyut, '00-ana-sayfa')
+
+  await p.goto(`${URL_KOK}/?g=harita`)
   await cek(p, boyut, '01-harita')
 
   await binaPopupunuAc(p)
@@ -57,14 +60,14 @@ for (const boyut of BOYUTLAR) {
   await p.waitForTimeout(600)
   await cek(p, boyut, '03-harita-detay')
 
-  await p.goto(`${URL_KOK}/?f=basamaksiz,sessiz`)
+  await p.goto(`${URL_KOK}/?f=basamaksiz,sessiz&g=harita`)
   await binaPopupunuAc(p)
   await p.locator('.leaflet-popup').getByRole('button', { name: 'Yakınlaştır' }).click()
   await p.keyboard.press('Escape')
   await p.waitForTimeout(600)
   await cek(p, boyut, '04-filtre-harita')
 
-  await p.goto(`${URL_KOK}/?f=basamaksiz,sessiz&g=liste&hepsi=1`)
+  await p.goto(`${URL_KOK}/?f=basamaksiz,sessiz&hepsi=1`)
   await cek(p, boyut, '05-filtre-liste')
 
   await p.goto(`${URL_KOK}/mekan/2`)

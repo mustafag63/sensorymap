@@ -53,6 +53,7 @@ export const METIN = {
     gruplar: { fiziksel: 'Fiziksel erişim', duyusal: 'Duyusal ortam', diger: 'Diğer' },
     secili: (n) => (n === 0 ? 'Henüz ihtiyaç seçilmedi' : `${n} ihtiyaç seçili`),
     temizle: 'Seçimi temizle',
+    sonuclaraGec: 'Sonuçlara geç',
     // Yedek açıklamalar: filtrenin panelde yazılmış açıklaması boşsa gösterilir.
     // Her metin filtrenin koşullarıyla örtüşmeli (ihtiyac.test.js denetler). Sayı, dB ve tanı yok.
     aciklamalar: {

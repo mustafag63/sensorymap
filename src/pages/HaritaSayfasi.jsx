@@ -7,8 +7,17 @@ import { METIN } from '../sabitler.js'
 import Harita from '../components/harita/Harita.jsx'
 import IhtiyacSecici from '../components/IhtiyacSecici.jsx'
 import SonucListesi from '../components/SonucListesi.jsx'
+import Ikon from '../components/Ikon.jsx'
 
-// URL: ?f=basamaksiz,sessiz (filtreler) &g=liste (görünüm) &hepsi=1 (uygun olmayanlar)
+// Mobilde ihtiyaç listesi uzun: sonuçlara atlayıp odağı oraya taşır.
+function sonuclaraGec(e) {
+  e.preventDefault()
+  const hedef = document.getElementById('sonuclar')
+  hedef?.focus()
+  hedef?.scrollIntoView({ block: 'start' })
+}
+
+// URL: ?f=basamaksiz,sessiz (filtreler) &g=harita (görünüm; varsayılan liste) &hepsi=1 (uygun olmayanlar)
 export default function HaritaSayfasi() {
   const { dizin, yukleniyor, hata } = useVeri()
   const [params] = useSearchParams()
@@ -18,7 +27,8 @@ export default function HaritaSayfasi() {
   const tanim = dizin?.tanim
   // Veri gelmeden filtre bilinmez; arşivlenmiş ya da bilinmeyen filtre URL'de olsa da yok sayılır.
   const filtreler = useMemo(() => (tanim ? tanim.filtreleriCoz(fParam) : []), [tanim, fParam])
-  const liste = params.get('g') === 'liste'
+  // Ana akış liste: her ekranda varsayılan Liste, harita ikinci planda (?g=harita).
+  const liste = params.get('g') !== 'harita'
   const hepsi = params.get('hepsi') === '1'
 
   // Açık kart kapanmasın diye yol korunur; virgüller okunaklı kalsın diye kodlanmaz.
@@ -52,14 +62,17 @@ export default function HaritaSayfasi() {
       <h1 className="visually-hidden">{METIN.sayfaBasligi}</h1>
       <div className="ihtiyac-sutunu">
         <IhtiyacSecici secili={filtreler} degistir={degistir} temizle={() => guncelle({ f: null })} />
+        <a href="#sonuclar" className="sonuclara-gec" onClick={sonuclaraGec}>
+          {METIN.ihtiyac.sonuclaraGec}
+        </a>
       </div>
-      <div className="sonuc-sutunu">
+      <div id="sonuclar" className="sonuc-sutunu" tabIndex={-1} aria-label={METIN.liste.baslik} role="region">
         <div className="gorunum-secici" role="group" aria-label={METIN.filtre.gorunum}>
-          <button type="button" className="dugme dugme-kucuk" aria-pressed={!liste} onClick={() => guncelle({ g: null })}>
-            {METIN.filtre.haritaGorunumu}
+          <button type="button" className="dugme" aria-pressed={liste} onClick={() => guncelle({ g: null })}>
+            <Ikon ad="liste" /> {METIN.filtre.listeGorunumu}
           </button>
-          <button type="button" className="dugme dugme-kucuk" aria-pressed={liste} onClick={() => guncelle({ g: 'liste' })}>
-            {METIN.filtre.listeGorunumu}
+          <button type="button" className="dugme" aria-pressed={!liste} onClick={() => guncelle({ g: 'harita' })}>
+            <Ikon ad="harita" /> {METIN.filtre.haritaGorunumu}
           </button>
         </div>
         <p className="visually-hidden" aria-live="polite">
