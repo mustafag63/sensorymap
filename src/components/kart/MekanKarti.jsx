@@ -1,7 +1,11 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { useLocation, useNavigate, useParams } from 'react-router'
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useVeri } from '../../lib/veriBaglami.js'
 import { girisleriSirala } from '../../lib/girisSirasi.js'
+import { mekanEslesmesi } from '../../lib/eslesme.js'
+import { ihtiyacOzeti } from '../../lib/ihtiyac.js'
+import { durumu } from '../../lib/dizin.js'
+import IhtiyacOzeti from '../IhtiyacOzeti.jsx'
 import { gurultuNotlari, kriterGorunur, mekanTuruEtiketi } from '../../data/kriterler.js'
 import { METIN, tarihMetni } from '../../sabitler.js'
 import KriterSatiri from './KriterSatiri.jsx'
@@ -18,30 +22,59 @@ function sonGuncelleme(mekan, dizin) {
 }
 
 /**
- * Önce temel kriterler; diğerleri "Tüm ayrıntıları göster (N)" ile açılır.
- * Temel kriter yoksa hepsi gösterilir. satir(k) → <KriterSatiri>.
+ * Önce temel kriterler (veri yoksa da "Veri yok" ile); temel olmayanlar yalnızca verisi varsa
+ * "Ayrıntılar (N)" altında katlı durur (2026-12-04 kararı). Temel kriter yoksa hepsi açık.
+ * oku(anahtar) → alan satırı, satir(k) → <KriterSatiri>.
  */
-function KriterListesi({ kriterler, satir }) {
+function KriterListesi({ kriterler, oku, satir }) {
   const kimlik = useId()
-  const [tumu, setTumu] = useState(false)
+  const [acik, setAcik] = useState(false)
   const temel = kriterler.filter((k) => k.temel)
-  const diger = kriterler.filter((k) => !k.temel)
-  if (temel.length === 0 || diger.length === 0) return <ul className="kriter-listesi">{kriterler.map(satir)}</ul>
+  const diger = kriterler.filter((k) => !k.temel && durumu(oku(k.anahtar)) !== 'veri_yok')
+  if (temel.length === 0 || diger.length === 0) return <ul className="kriter-listesi">{[...temel, ...diger].map(satir)}</ul>
   return (
     <>
       <ul className="kriter-listesi">{temel.map(satir)}</ul>
-      <ul id={`${kimlik}-ayrinti`} className="kriter-listesi" hidden={!tumu}>
-        {diger.map(satir)}
-      </ul>
       <button
         type="button"
         className="dugme dugme-ikincil dugme-kucuk ayrinti-dugmesi"
-        aria-expanded={tumu}
+        aria-expanded={acik}
         aria-controls={`${kimlik}-ayrinti`}
-        onClick={() => setTumu(!tumu)}
+        onClick={() => setAcik(!acik)}
       >
-        {tumu ? METIN.kart.ayrintilariGizle : METIN.kart.tumAyrintilar(diger.length)}
+        <span aria-hidden="true">{acik ? '▾' : '▸'}</span> {METIN.kart.ayrintilar(diger.length)}
       </button>
+      <ul id={`${kimlik}-ayrinti`} className="kriter-listesi" hidden={!acik}>
+        {diger.map(satir)}
+      </ul>
+    </>
+  )
+}
+
+/** Önerilen (ya da sıradaki ilk) giriş açık; diğer girişler "Diğer girişler (N)" altında katlı. */
+function Girisler({ girisler, blok }) {
+  const kimlik = useId()
+  const [acik, setAcik] = useState(false)
+  const [ilk, ...diger] = girisler
+  return (
+    <>
+      {blok(ilk)}
+      {diger.length > 0 && (
+        <>
+          <button
+            type="button"
+            className="dugme dugme-ikincil dugme-kucuk ayrinti-dugmesi"
+            aria-expanded={acik}
+            aria-controls={`${kimlik}-girisler`}
+            onClick={() => setAcik(!acik)}
+          >
+            <span aria-hidden="true">{acik ? '▾' : '▸'}</span> {METIN.kart.digerGirisler(diger.length)}
+          </button>
+          <div id={`${kimlik}-girisler`} hidden={!acik}>
+            {diger.map(blok)}
+          </div>
+        </>
+      )}
     </>
   )
 }
@@ -53,6 +86,7 @@ export default function MekanKarti() {
   const { search } = useLocation()
   const navigate = useNavigate()
   const { dizin } = useVeri()
+  const [params] = useSearchParams()
   const baslikRef = useRef(null)
   const [acan] = useState(() => document.activeElement)
 
@@ -93,6 +127,44 @@ export default function MekanKarti() {
   if (!dizin) return null
   const bina = mekan && dizin.bina(mekan.bina_id)
   const girisler = mekan ? girisleriSirala(dizin.girisleri(mekan.bina_id), dizin) : []
+  // Seçili ihtiyaçlara göre özet; durum eslesme.js'ten, oran yalnızca gösterim.
+  const filtreler = dizin.tanim.filtreleriCoz(params.get('f'))
+  const eslesme = mekan && filtreler.length > 0 ? mekanEslesmesi(mekan, filtreler, dizin, dizin.tanim) : null
+
+  const okuGiris = (giris) => (ad) => dizin.alan('giris', giris.id, ad)
+  const okuMekan = (ad) => dizin.alan('mekan', mekan.id, ad)
+  const kartKriterleri = (nesne, grup, oku) =>
+    dizin.tanim.nesneKriterleri(nesne, grup).filter((k) => k.kartta !== false && kriterGorunur(k, oku))
+  const mekanSatiri = (k) => {
+    const alan = okuMekan(k.anahtar)
+    // Yoğun saat gürültüsünde sayısal ölçümden gelen notlar (dB sayısı gösterilmez).
+    const notlar = k.anahtar === 'gurultu_yogun' ? gurultuNotlari(alan, okuMekan('gurultu_yogun_db')) : []
+    return (
+      <KriterSatiri key={k.anahtar} kriter={k} alan={alan} notlar={notlar}>
+        <TeyitAlani nesne_turu="mekan" nesne_id={mekan.id} alan={alan} />
+      </KriterSatiri>
+    )
+  }
+  const girisBlogu = ({ giris, onerilen }) => (
+    <article key={giris.id} className={`giris-blogu${onerilen ? ' giris-onerilen' : ''}`} aria-labelledby={`giris-${giris.id}`}>
+      <h4 id={`giris-${giris.id}`}>
+        {giris.ad}
+        {onerilen && <span className="onerilen"> — {METIN.kart.onerilenGiris}</span>}
+      </h4>
+      <KriterListesi
+        kriterler={kartKriterleri('giris', null, okuGiris(giris))}
+        oku={okuGiris(giris)}
+        satir={(k) => {
+          const alan = dizin.alan('giris', giris.id, k.anahtar)
+          return (
+            <KriterSatiri key={k.anahtar} kriter={k} alan={alan}>
+              <TeyitAlani nesne_turu="giris" nesne_id={giris.id} alan={alan} />
+            </KriterSatiri>
+          )
+        }}
+      />
+    </article>
+  )
 
   return (
     <aside className="mekan-karti" aria-labelledby="kart-baslik">
@@ -107,15 +179,16 @@ export default function MekanKarti() {
 
       {mekan && (
         <div className="kart-govde" key={mekan.id}>
-          <dl className="kart-bilgi">
-            <div><dt>{METIN.kart.tur}</dt><dd>{mekanTuruEtiketi(mekan.tur)}</dd></div>
-            <div><dt>{METIN.kart.bina}</dt><dd>{bina?.ad ?? '—'}</dd></div>
-            <div><dt>{METIN.kart.kat}</dt><dd>{METIN.harita.kat(mekan.kat)}</dd></div>
-            <div>
-              <dt>{METIN.kart.sonGuncelleme}</dt>
-              <dd><time dateTime={sonGuncelleme(mekan, dizin)}>{tarihMetni(sonGuncelleme(mekan, dizin))}</time></dd>
-            </div>
-          </dl>
+          <p className="kart-alt">
+            {bina?.ad ?? '—'} · {METIN.harita.kat(mekan.kat)} · {mekanTuruEtiketi(mekan.tur)}
+          </p>
+
+          {eslesme && (
+            <section className="kart-ozet" aria-labelledby="kart-ozet">
+              <h3 id="kart-ozet">{METIN.kart.ihtiyaclarin}</h3>
+              <IhtiyacOzeti sonuc={eslesme.sonuc} ozet={ihtiyacOzeti(eslesme.detay)} />
+            </section>
+          )}
 
           <section aria-labelledby="kart-giris">
             <h3 id="kart-giris">{METIN.kart.nasilGirilir}</h3>
@@ -123,62 +196,25 @@ export default function MekanKarti() {
             {girisler.length > 0 && !girisler.some((x) => x.onerilen) && (
               <p className="kriter-uyari giris-uyarisi">{METIN.kart.dogrulanmisGirisYok}</p>
             )}
-            {girisler.map(({ giris, onerilen }) => (
-              <article key={giris.id} className="giris-blogu" aria-labelledby={`giris-${giris.id}`}>
-                <h4 id={`giris-${giris.id}`}>
-                  {giris.ad}
-                  {onerilen && <span className="onerilen"> — {METIN.kart.onerilenGiris}</span>}
-                </h4>
-                <KriterListesi
-                  kriterler={dizin.tanim.nesneKriterleri('giris').filter((k) => k.kartta !== false && kriterGorunur(k, (ad) => dizin.alan('giris', giris.id, ad)))}
-                  satir={(k) => {
-                    const alan = dizin.alan('giris', giris.id, k.anahtar)
-                    return (
-                      <KriterSatiri key={k.anahtar} kriter={k} alan={alan}>
-                        <TeyitAlani nesne_turu="giris" nesne_id={giris.id} alan={alan} />
-                      </KriterSatiri>
-                    )
-                  }}
-                />
-              </article>
-            ))}
+            {girisler.length > 0 && <Girisler girisler={girisler} blok={girisBlogu} />}
           </section>
 
           <section aria-labelledby="kart-fiziksel">
             <h3 id="kart-fiziksel">{METIN.kart.fiziksel}</h3>
-            <KriterListesi
-              kriterler={dizin.tanim.nesneKriterleri('mekan', 'fiziksel').filter((k) => k.kartta !== false && kriterGorunur(k, (ad) => dizin.alan('mekan', mekan.id, ad)))}
-              satir={(k) => {
-                const alan = dizin.alan('mekan', mekan.id, k.anahtar)
-                return (
-                  <KriterSatiri key={k.anahtar} kriter={k} alan={alan}>
-                    <TeyitAlani nesne_turu="mekan" nesne_id={mekan.id} alan={alan} />
-                  </KriterSatiri>
-                )
-              }}
-            />
+            <KriterListesi kriterler={kartKriterleri('mekan', 'fiziksel', okuMekan)} oku={okuMekan} satir={mekanSatiri} />
           </section>
 
           <section aria-labelledby="kart-duyusal">
             <h3 id="kart-duyusal">{METIN.kart.duyusal}</h3>
-            <KriterListesi
-              kriterler={dizin.tanim.nesneKriterleri('mekan', 'duyusal').filter((k) => k.kartta !== false && kriterGorunur(k, (ad) => dizin.alan('mekan', mekan.id, ad)))}
-              satir={(k) => {
-                const alan = dizin.alan('mekan', mekan.id, k.anahtar)
-                // Yoğun saat gürültüsünde sayısal ölçümden gelen notlar (dB sayısı gösterilmez).
-                const notlar =
-                  k.anahtar === 'gurultu_yogun' ? gurultuNotlari(alan, dizin.alan('mekan', mekan.id, 'gurultu_yogun_db')) : []
-                return (
-                  <KriterSatiri key={k.anahtar} kriter={k} alan={alan} notlar={notlar}>
-                    <TeyitAlani nesne_turu="mekan" nesne_id={mekan.id} alan={alan} />
-                  </KriterSatiri>
-                )
-              }}
-            />
+            <KriterListesi kriterler={kartKriterleri('mekan', 'duyusal', okuMekan)} oku={okuMekan} satir={mekanSatiri} />
             <p className="ipucu">{METIN.kart.gurultuNotu}</p>
           </section>
 
           <KartEylemleri key={mekan.id} mekan={mekan} girisler={girisler.map((x) => x.giris)} />
+
+          <p className="ipucu kart-guncelleme">
+            {METIN.kart.sonGuncelleme}: <time dateTime={sonGuncelleme(mekan, dizin)}>{tarihMetni(sonGuncelleme(mekan, dizin))}</time>
+          </p>
         </div>
       )}
     </aside>
