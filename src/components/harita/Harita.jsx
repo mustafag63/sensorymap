@@ -6,6 +6,7 @@ import { DETAY_ZOOM, METIN } from '../../sabitler.js'
 import BinaIsaretcisi from './BinaIsaretcisi.jsx'
 import MekanIsaretcisi from './MekanIsaretcisi.jsx'
 import GirisIsaretcisi from './GirisIsaretcisi.jsx'
+import HaritaLejanti from './HaritaLejanti.jsx'
 
 // Leaflet dokunma/tıklamada harita kapsayıcısına focus() çağırır ve yalnızca pencerenin kaydırmasını
 // geri alır; bizim kaydırma kabımız .app-main olduğu için odak sayfayı kaydırıp işaretçiyi parmağın
@@ -95,6 +96,7 @@ export default function Harita({ dizin, sonuclar, gorunur = null, secili = null 
         {detay && girisler.map((g) => <GirisIsaretcisi key={g.id} giris={g} dizin={dizin} />)}
       </MapContainer>
       {!detay && <p className="harita-ipucu">{METIN.harita.yakinlastirIpucu}</p>}
+      <HaritaLejanti />
     </div>
   )
 }

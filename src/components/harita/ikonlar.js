@@ -6,9 +6,9 @@ import { METIN, SONUC_GRUPLARI } from '../../sabitler.js'
 const kac = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 
-const KAPI_SVG =
+export const KAPI_SVG =
   '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6 2h11a1 1 0 0 1 1 1v17h2v2H4v-2h1V3a1 1 0 0 1 1-1Zm1 2v16h9V4H7Zm6 7a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4Z"/></svg>'
-const BASAMAKSIZ_SVG =
+export const BASAMAKSIZ_SVG =
   '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 20h20v2H2v-2Zm2-2L20 8v10H4Zm12-4.4L10.6 17H16v-3.4Z"/></svg>'
 
 function sonucParcalari(sonuc) {
@@ -33,10 +33,12 @@ export function mekanIkonu(mekan, sonuc) {
   return ikon(`<span class="isaret isaret-mekan${s.sinif}"><span class="isaret-ad">${kac(mekan.ad)}</span>${s.metin}</span>`)
 }
 
-export function girisIkonu(giris, basamaksiz) {
-  const etiket = basamaksiz ? `<span class="isaret-ad">${kac(METIN.harita.basamaksiz)}</span>` : ''
+// onerilen: binanın önerilen girişi (girisSirasi.js) → kalın kenar + "Önerilen" yazısı.
+export function girisIkonu(giris, basamaksiz, onerilen = false) {
+  const yazilar = [onerilen && METIN.harita.onerilen, basamaksiz && METIN.harita.basamaksiz].filter(Boolean)
+  const etiket = yazilar.length ? `<span class="isaret-ad">${kac(yazilar.join(' · '))}</span>` : ''
   return ikon(
-    `<span class="isaret isaret-giris${basamaksiz ? ' basamaksiz' : ''}">${basamaksiz ? BASAMAKSIZ_SVG : KAPI_SVG}${etiket}` +
+    `<span class="isaret isaret-giris${basamaksiz ? ' basamaksiz' : ''}${onerilen ? ' onerilen' : ''}">${basamaksiz ? BASAMAKSIZ_SVG : KAPI_SVG}${etiket}` +
       `<span class="visually-hidden">${kac(METIN.harita.giris)}: ${kac(giris.ad)}</span></span>`,
   )
 }

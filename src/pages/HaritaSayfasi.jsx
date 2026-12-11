@@ -101,10 +101,16 @@ export default function HaritaSayfasi() {
       />
       <div className={`harita-govde${secili != null ? ' kart-acik' : ''}`}>
         <div className="ihtiyac-sutunu">
-          <IhtiyacSecici secili={filtreler} degistir={degistir} temizle={() => guncelle({ f: null })} />
-          <a href="#sonuclar" className="sonuclara-gec" onClick={sonuclaraGec}>
-            {METIN.ihtiyac.sonuclaraGec}
-          </a>
+          <IhtiyacSecici
+            secili={filtreler}
+            degistir={degistir}
+            temizle={() => guncelle({ f: null })}
+            sonu={
+              <a href="#sonuclar" className="sonuclara-gec" onClick={sonuclaraGec}>
+                {METIN.ihtiyac.sonuclaraGec}
+              </a>
+            }
+          />
         </div>
         <div id="sonuclar" className="sonuc-sutunu" tabIndex={-1} aria-label={METIN.liste.baslik} role="region">
           <div className="gorunum-secici" role="group" aria-label={METIN.filtre.gorunum}>

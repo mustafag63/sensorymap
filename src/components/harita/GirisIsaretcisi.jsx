@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { Marker, Popup } from 'react-leaflet'
 import { kriterGorunur } from '../../data/kriterler.js'
 import { durumu } from '../../lib/dizin.js'
+import { girisleriSirala } from '../../lib/girisSirasi.js'
 import DurumRozeti from '../DurumRozeti.jsx'
 import { girisIkonu } from './ikonlar.js'
 import OdakBaslik from './OdakBaslik.jsx'
@@ -10,7 +11,10 @@ export default function GirisIsaretcisi({ giris, dizin }) {
   const basamaksizAlan = dizin.alan('giris', giris.id, 'basamaksiz')
   // "Basamaksız" ikonu yalnızca doğrulanmış bilgi için gösterilir.
   const basamaksiz = basamaksizAlan?.deger === 'var' && basamaksizAlan.durum === 'dogrulanmis'
-  const ikon = useMemo(() => girisIkonu(giris, basamaksiz), [giris, basamaksiz])
+  // Binanın önerilen girişi (girisSirasi.js kuralı) haritada vurgulanır.
+  const [ilk] = girisleriSirala(dizin.girisleri(giris.bina_id), dizin)
+  const onerilen = !!ilk?.onerilen && ilk.giris.id === giris.id
+  const ikon = useMemo(() => girisIkonu(giris, basamaksiz, onerilen), [giris, basamaksiz, onerilen])
 
   return (
     <Marker

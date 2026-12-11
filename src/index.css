@@ -484,6 +484,70 @@ textarea:disabled {
   color: #fff;
 }
 
+/* Önerilen giriş: kalın lacivert kenar + "Önerilen" yazısı (yalnızca renk değil) */
+.isaret-giris.onerilen {
+  border-width: 4px;
+  border-color: var(--lacivert);
+  padding: 0.1rem 0.45rem;
+}
+
+.isaret-giris.basamaksiz.onerilen {
+  outline: 3px solid var(--lacivert);
+  outline-offset: 0;
+}
+
+/* Harita lejantı (sağ üstte, açılır kapanır) */
+/* Sol üstte, yakınlaştırma düğmelerinin sağında: kart (sağda / altta) örtmesin. */
+.harita-lejant {
+  position: absolute;
+  top: 10px;
+  left: 56px;
+  z-index: 1000;
+  max-width: min(22rem, calc(100% - 66px));
+  padding: 0;
+  border: 2px solid var(--lacivert);
+  border-radius: 6px;
+  background: #fff;
+  font-size: 0.9rem;
+}
+
+.harita-lejant summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.harita-lejant ul {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0 0.75rem 0.5rem;
+  list-style: none;
+}
+
+.harita-lejant li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.harita-lejant p {
+  margin: 0;
+  padding: 0 0.75rem 0.6rem;
+  color: var(--ikincil-metin);
+}
+
+.lejant-ornek {
+  flex: 0 0 auto;
+  justify-content: center;
+  min-width: 2.25rem;
+  box-shadow: none;
+  cursor: default;
+}
+
 /* Filtre sonucu: Uygun = dolu, Bilgi eksik = kesikli kenar, Uygun değil = soluk */
 .isaret.sonuc-uygun {
   background: var(--yesil-metin);
@@ -1070,6 +1134,59 @@ textarea:disabled {
 .ihtiyac-giris {
   margin: 0 0 0.75rem;
   color: var(--ikincil-metin);
+}
+
+/* Başlık düğmesi yalnızca mobilde (liste katlanır); masaüstünde düz başlık */
+.ihtiyac-ac {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .ihtiyac-baslik-metin {
+    display: none;
+  }
+
+  .ihtiyac-ac {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 56px;
+    padding: 0.5rem 0.9rem;
+    border: 2px solid var(--lacivert);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--metin);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .ihtiyac-ac-metin {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .ihtiyac-ac-ozet {
+    color: var(--ikincil-metin);
+    font-size: 0.95rem;
+    font-weight: 400;
+  }
+
+  .ihtiyac-ac-isaret {
+    flex: 0 0 auto;
+    font-size: 1.2rem;
+  }
+
+  .ihtiyac-icerik:not(.acik) {
+    display: none;
+  }
+
+  .ihtiyac-icerik.acik {
+    margin-top: 0.75rem;
+  }
 }
 
 .ihtiyac-grubu {

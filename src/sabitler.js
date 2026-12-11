@@ -86,6 +86,18 @@ export const METIN = {
     kat: (k) => (k === 0 ? 'Giriş katı' : k > 0 ? `${k}. kat` : `Bodrum ${-k}`),
     giris: 'Giriş',
     basamaksiz: 'Basamaksız',
+    onerilen: 'Önerilen',
+    lejant: 'Harita işaretleri',
+    lejantNot: 'İhtiyaç seçince mekân işaretleri sonuca göre değişir.',
+    lejantOgeler: {
+      bina: 'Bina ve içindeki mekân sayısı (yakınlaşınca mekânlar ve girişler görünür)',
+      uygun: 'Uygun eşleşme: dolu',
+      eksik: 'Bilgi eksik: kesikli kenar',
+      uygun_degil: 'Uygun değil: soluk',
+      giris: 'Giriş',
+      basamaksiz: 'Doğrulanmış basamaksız giriş',
+      onerilen: 'Önerilen giriş: kalın kenar',
+    },
     yakinlastirIpucu: 'Mekânları ve girişleri görmek için yakınlaştırın.',
   },
 
