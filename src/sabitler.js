@@ -17,6 +17,44 @@ export const SONUC_GRUPLARI = {
 // Haritada bina işaretçisinden mekân/giriş işaretçilerine geçilen zoom (SPEC §5.1).
 export const DETAY_ZOOM = 18
 
+// Kart ve listedeki iki puan (src/lib/puan.js). Olumlu = koşul sağlanır; doğrulanmış ama
+// sağlanmıyorsa olumsuz; doğrulanmamışsa eksik (eslesme.js filtreSonucu() kuralıyla).
+// Koşullar varsayılan filtrelerden alındı (puan.test.js denetler); tek fark oturma: Orta da olumlu.
+const kosul = (alan, ...degerler) => ({ alan, degerler })
+export const PUAN_GRUPLARI = {
+  fiziksel: {
+    etiket: 'Fiziksel erişim',
+    kisa: 'Fiziksel',
+    ogeler: [
+      // = "Rampa var" filtresi: rampa VEYA basamaksız giriş
+      { anahtar: 'giris', seviye: 'giris', kosullar: [[kosul('rampa_var', 'var')], [kosul('basamaksiz', 'var')]] },
+      // = "Asansörle ulaşılabilir": giriş katı VEYA (asansör var VE çalışıyor)
+      { anahtar: 'kat', seviye: 'mekan', kosullar: [[kosul('kat', 0)], [kosul('asansor_var', 'var'), kosul('asansor_calisiyor', 'evet')]] },
+    ],
+  },
+  duyusal: {
+    etiket: 'Duyusal ortam',
+    kisa: 'Duyusal',
+    ogeler: [
+      // = "Orta gürültü": Sessiz ya da Orta olumlu, Gürültülü olumsuz; doğrulanmış dB ölçümü esas (≤ 70)
+      {
+        anahtar: 'gurultu', seviye: 'mekan', kosullar: [[kosul('gurultu_yogun', 'sessiz', 'orta')]],
+        olcum: { alan: 'gurultu_yogun_db', enFazla: 70, kapsayici: true },
+      },
+      // = "Açıkta floresan yok"
+      { anahtar: 'isik', seviye: 'mekan', kosullar: [[kosul('acik_floresan', 'yok')]] },
+      // "Seyrek oturma" filtresinden farklı: Seyrek VE Orta olumlu, Sık olumsuz (2026-12-11 kararı)
+      { anahtar: 'oturma', seviye: 'mekan', kosullar: [[kosul('oturma', 'seyrek', 'orta')]] },
+    ],
+  },
+}
+
+export const PUAN_DURUMLARI = {
+  uygun: { ikon: '✓', metin: 'Uygun' },
+  eksik: { ikon: '?', metin: 'Bilgi eksik' },
+  uygun_degil: { ikon: '✗', metin: 'Uygun değil' },
+}
+
 // GEÇİCİ: canlı veritabanında test amaçlı örnek veri var (supabase/kontrol/ornek-veri-ekle.sql).
 // Örnek veri silinince (ornek-veri-sil.sql) false yapın; sitenin üstündeki uyarı kalkar.
 export const ORNEK_VERI_UYARISI = true
@@ -85,6 +123,8 @@ export const METIN = {
     oran: (d, t) => `${d} / ${t} ihtiyaç doğrulandı`,
     oranSesli: (d, t) => `${t} ihtiyaçtan ${d} tanesi doğrulandı`,
     ihtiyaclar: 'Seçtiğin ihtiyaçlar',
+    // Liste satırındaki kısa puan: "Fiziksel ✓ · Duyusal ?"; ekran okuyucu için tam cümle.
+    puanKisaSesli: (fiziksel, duyusal) => `Fiziksel erişim: ${fiziksel}. Duyusal ortam: ${duyusal}.`,
     secimYokNotu: 'İhtiyaçlarını seçersen mekânları sana göre sıralarız.',
     uygunYokNotu: 'Seçtiğin ihtiyaçların hepsini doğrulanmış olarak karşılayan mekân yok. Bilgi eksik olanlar aşağıda.',
     sonucYokNotu:
@@ -106,12 +146,12 @@ export const METIN = {
     ozet: {
       ihtiyacOrani: (d, t) => `${d} / ${t} ihtiyacın doğrulandı`,
       ihtiyacOraniSesli: (d, t) => `${t} ihtiyacından ${d} tanesi doğrulandı`,
-      bilgiOrani: (d, t) => `Doğrulanmış bilgi: ${d} / ${t}`,
-      bilgiOraniSesli: (d, t) => `${t} temel bilgiden ${d} tanesi doğrulanmış`,
+      // Puan satırı: "X/Y doğrulandı" = doğrulanmış bilgiyle karara bağlanan öğe / öğe sayısı.
+      puanOrani: (d, t) => `${d}/${t} doğrulandı`,
+      girisBilgiYok: 'Giriş bilgisi yok',
+      katBilgiYok: 'Kat erişimi bilgisi yok',
+      floresan: { yok: 'Açıkta floresan yok', var: 'Açıkta floresan var' },
       satirlar: 'Özet',
-      giris: 'Giriş',
-      kat: 'Kat erişimi',
-      ortam: 'Ortam',
       bilgiYok: 'Bilgi yok',
       girisMetni: {
         basamaksiz: (ad) => `Basamaksız giriş: ${ad}`,

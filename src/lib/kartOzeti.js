@@ -34,7 +34,7 @@ export function katOzeti(mekan, dizin) {
 }
 
 /**
- * Ortam: yoğun saat gürültüsü; varsa baskın ışık ve oturma kısa ek olarak.
+ * Ortam: yoğun saat gürültüsü; varsa baskın ışık, açıkta floresan ve oturma kısa ek olarak.
  * Doğrulanmış sayısal ölçüm kategoriyle çelişirse ölçümün aralığı esas alınır (sayı gösterilmez).
  * @returns {{ durum, parcalar: Array<{ alan, deger, durum, sinirYakin?: boolean }> }}
  */
@@ -51,7 +51,7 @@ export function ortamOzeti(mekan, dizin) {
     const deger = durumu(kategori) !== 'veri_yok' ? kategori.deger : o.kategori
     parcalar.push({ alan: 'gurultu_yogun', deger, durum: o ? 'teyitsiz' : kategori.durum })
   }
-  for (const alan of ['baskin_isik', 'oturma']) {
+  for (const alan of ['baskin_isik', 'acik_floresan', 'oturma']) {
     const a = oku(alan)
     if (durumu(a) !== 'veri_yok') parcalar.push({ alan, deger: a.deger, durum: a.durum })
   }
@@ -69,35 +69,28 @@ export function dogrulanmisBilgiVar(mekan, dizin) {
   )
 }
 
-/**
- * İhtiyaç seçilmemişken "Doğrulanmış bilgi: d / t": kartta gösterilen temel kriterler
- * (mekânınkiler + önerilen ya da sıradaki ilk girişinkiler). Yalnızca sayım; gösterim içindir.
- */
-export function temelBilgiSayisi(mekan, dizin) {
-  const [ilk] = girisleriSirala(dizin.girisleri(mekan.bina_id), dizin)
-  const satirlar = []
-  const ekle = (nesne, id) => {
-    const oku = (ad) => dizin.alan(nesne, id, ad)
-    for (const k of dizin.tanim.nesneKriterleri(nesne)) {
-      if (k.temel && k.kartta !== false && kriterGorunur(k, oku)) satirlar.push(oku(k.anahtar))
-    }
+/** Bir nesnenin kartta listelenen kriterleri: temel olanlar her zaman, diğerleri yalnızca verisi varsa. */
+function listelenecek(dizin, nesne, id, grup) {
+  const oku = (ad) => dizin.alan(nesne, id, ad)
+  const kriterler = dizin.tanim.nesneKriterleri(nesne, grup).filter((k) => k.kartta !== false && kriterGorunur(k, oku))
+  return {
+    temel: kriterler.filter((k) => k.temel),
+    diger: kriterler.filter((k) => !k.temel && durumu(oku(k.anahtar)) !== 'veri_yok'),
   }
-  ekle('mekan', mekan.id)
-  if (ilk) ekle('giris', ilk.giris.id)
-  return { dogrulanan: satirlar.filter((a) => a?.durum === 'dogrulanmis').length, toplam: satirlar.length }
 }
 
-/** "Tüm bilgiler (N)": mekân ve bina girişleri için kayıtlı (veri_yok olmayan) değer sayısı. */
-export function kayitliBilgiSayisi(mekan, dizin) {
-  const girisIdleri = new Set(dizin.girisleri(mekan.bina_id).map((g) => g.id))
-  const kartta = (a) => {
-    const k = dizin.tanim.kriterBul(a.alan_adi) // arşivdeki kriter sitede gösterilmez
-    return !!k && k.kartta !== false
-  }
-  return dizin.alanlar.filter(
-    (a) =>
-      a.durum !== 'veri_yok' &&
-      kartta(a) &&
-      ((a.nesne_turu === 'mekan' && a.nesne_id === mekan.id) || (a.nesne_turu === 'giris' && girisIdleri.has(a.nesne_id))),
-  ).length
+/**
+ * Kartın katlı "Tüm bilgiler" bölümünde gösterilen satırlar ve sayısı. Kart aynı yapıyı çizer;
+ * bu yüzden "Tüm bilgiler (N)" sayısı gerçekte çizilen satır sayısına eşittir.
+ */
+export function tumBilgiler(mekan, dizin) {
+  const girisler = girisleriSirala(dizin.girisleri(mekan.bina_id), dizin).map((x) => ({
+    ...x,
+    kriterler: listelenecek(dizin, 'giris', x.giris.id),
+  }))
+  const fiziksel = listelenecek(dizin, 'mekan', mekan.id, 'fiziksel')
+  const duyusal = listelenecek(dizin, 'mekan', mekan.id, 'duyusal')
+  const say = (l) => l.temel.length + l.diger.length
+  const satir = girisler.reduce((t, g) => t + say(g.kriterler), 0) + say(fiziksel) + say(duyusal)
+  return { girisler, fiziksel, duyusal, satir }
 }

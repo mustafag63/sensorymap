@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { dizinOlustur } from './dizin.js'
-import { dogrulanmisBilgiVar, girisOzeti, katOzeti, kayitliBilgiSayisi, ortamOzeti, temelBilgiSayisi } from './kartOzeti.js'
+import { dogrulanmisBilgiVar, girisOzeti, katOzeti, ortamOzeti, tumBilgiler } from './kartOzeti.js'
 
 const D = 'dogrulanmis'
 const T = 'teyitsiz'
@@ -69,6 +69,8 @@ describe('ortam satırı', () => {
     const o = ortam([['mekan', 1, 'gurultu_yogun', 'sessiz', D], ['mekan', 1, 'baskin_isik', 'dogal', D], ['mekan', 1, 'oturma', 'seyrek', D]])
     expect(o.durum).toBe('dogrulandi')
     expect(o.parcalar.map((p) => [p.alan, p.deger])).toEqual([['gurultu_yogun', 'sessiz'], ['baskin_isik', 'dogal'], ['oturma', 'seyrek']])
+    const f = ortam([['mekan', 1, 'acik_floresan', 'yok', D]])
+    expect(f.parcalar.map((p) => p.alan)).toEqual(['acik_floresan'])
   })
 
   it('bir parça teyitsizse satır ? olur', () => {
@@ -100,22 +102,17 @@ describe('sayılar', () => {
     expect(dogrulanmisBilgiVar(b.mekan, b.dizin)).toBe(true)
   })
 
-  it('temel bilgi: mekân + önerilen/ilk girişin temel kriterleri; yalnızca doğrulanmışlar', () => {
-    const { dizin, mekan } = kur([['giris', 1, 'basamaksiz', 'var', D], ['mekan', 1, 'oturma', 'seyrek', T]])
-    const s = temelBilgiSayisi(mekan, dizin)
-    expect(s.dogrulanan).toBe(1)
-    // 11 = 5 giriş (giriş türü, basamaksız, eşik, kapı genişliği, rampa) + 6 mekân (asansör, çalışıyor,
-    // gürültü, ışık, floresan, oturma); dB sayısı kartta gösterilmediği için sayılmaz.
-    expect(s.toplam).toBe(11)
-  })
-
-  it('tüm bilgiler: kayıtlı ve kartta gösterilen değerler (dB sayılmaz)', () => {
+  it('tüm bilgiler: temel kriterler boşken de, temel olmayanlar yalnızca verisi varsa; dB sayılmaz', () => {
     const { dizin, mekan } = kur([
-      ['giris', 1, 'basamaksiz', 'var', D],
-      ['giris', 2, 'rampa_var', 'yok', T],
-      ['mekan', 1, 'gurultu_yogun_db', '42', D],
-      ['mekan', 1, 'muzik', 'yok', D],
+      ['giris', 1, 'kapi_tipi', 'elle', D], // temel değil, veri var → sayılır
+      ['mekan', 1, 'gurultu_yogun_db', '42', D], // kartta gösterilmez
+      ['mekan', 1, 'muzik', 'yok', D], // temel değil, veri var
     ])
-    expect(kayitliBilgiSayisi(mekan, dizin)).toBe(3)
+    const t = tumBilgiler(mekan, dizin)
+    // giriş başına 5 temel (giriş türü, basamaksız, eşik, kapı genişliği, rampa) × 2 giriş + 1 (kapı tipi)
+    // + mekân fiziksel temel: asansör, çalışıyor (asansör bilinmiyor → bağlı alan görünür) = 2
+    // + duyusal temel: gürültü, ışık, floresan, oturma = 4, + müzik = 1
+    expect(t.girisler.map((g) => g.kriterler.temel.length + g.kriterler.diger.length)).toEqual([6, 5])
+    expect(t.satir).toBe(11 + 2 + 5)
   })
 })

@@ -1,6 +1,7 @@
-import { girisOzeti, katOzeti, ortamOzeti, temelBilgiSayisi, dogrulanmisBilgiVar } from '../../lib/kartOzeti.js'
+import { girisOzeti, katOzeti, ortamOzeti, dogrulanmisBilgiVar } from '../../lib/kartOzeti.js'
 import { ihtiyacOzeti } from '../../lib/ihtiyac.js'
-import { METIN } from '../../sabitler.js'
+import { puanlar } from '../../lib/puan.js'
+import { METIN, PUAN_GRUPLARI, PUAN_DURUMLARI } from '../../sabitler.js'
 import { SonucRozeti } from '../IhtiyacOzeti.jsx'
 import Ikon from '../Ikon.jsx'
 
@@ -14,7 +15,9 @@ function ortamMetni({ parcalar }, degerMetni) {
           ? O.gurultu[p.deger] ?? degerMetni(p.alan, p.deger)
           : p.alan === 'baskin_isik'
             ? O.isik(degerMetni(p.alan, p.deger))
-            : O.oturma(degerMetni(p.alan, p.deger))
+            : p.alan === 'acik_floresan'
+              ? O.floresan[p.deger] ?? degerMetni(p.alan, p.deger)
+              : O.oturma(degerMetni(p.alan, p.deger))
       if (p.sinirYakin) m += ` (${O.sinirYakin})`
       if (p.durum !== 'dogrulanmis') m += ` (${O.teyitEdilmedi})`
       return m
@@ -22,76 +25,69 @@ function ortamMetni({ parcalar }, degerMetni) {
     .join(' · ')
 }
 
-/**
- * İkon + başlık + kısa sonuç + ✓ / ? / ✗. Bilgi yoksa yalnızca "Bilgi yok".
- * yaziyla: ✓ yerine "Doğrulandı" yazısı (ortam satırı, ihtiyaç seçili değilken: ✓ "ihtiyacını
- * karşılıyor" gibi okunmasın; burada yalnızca bilginin doğrulandığını söyler).
- */
-function Satir({ ikon, baslik, durum, metin, yaziyla = false }) {
-  const bilgiYok = durum === 'bilgi_yok'
-  const i = METIN.ihtiyacIsaretleri[durum]
+/** Puan rozeti: renk + ikon + metin (Uygun / Bilgi eksik / Uygun değil). */
+export function PuanRozeti({ sonuc }) {
+  const d = PUAN_DURUMLARI[sonuc]
   return (
-    <li className={`ozet-satiri ihtiyac-durumu-${durum}`}>
-      <Ikon ad={ikon} />
-      <span className="ozet-metni">
-        <span className="ozet-baslik">{baslik}</span>
-        <span>{bilgiYok ? O.bilgiYok : metin}</span>
-      </span>
-      {!bilgiYok && yaziyla && durum === 'dogrulandi' && <span className="ozet-isaret-yazi">{i.metin}</span>}
-      {!bilgiYok && !(yaziyla && durum === 'dogrulandi') && (
-        <span className="ozet-isaret">
-          <span className="ihtiyac-durumu-ikon" aria-hidden="true">
-            {i.ikon}
-          </span>
-          <span className="visually-hidden">{i.metin}</span>
-        </span>
-      )}
+    <span className={`sonuc-rozeti sonuc-rozeti-${sonuc}`}>
+      <span aria-hidden="true">{d.ikon}</span> {d.metin}
+    </span>
+  )
+}
+
+/** Bir puan satırı: ikon + grup adı + rozet + "X/Y doğrulandı"; altında kısa ayrıntı. */
+function PuanSatiri({ ikon, etiket, puan, ayrinti }) {
+  return (
+    <li className="puan-satiri">
+      <div className="puan-ust">
+        <Ikon ad={ikon} />
+        <span className="puan-etiket">{etiket}</span>
+        <PuanRozeti sonuc={puan.sonuc} />
+        <span className="puan-oran">{O.puanOrani(puan.dogrulanan, puan.toplam)}</span>
+      </div>
+      <p className="puan-ayrinti">{ayrinti}</p>
     </li>
   )
 }
 
 /**
- * Kartın üst özeti: büyük durum rozeti + tek cümle, üç özet satırı (giriş, kat erişimi, ortam).
- * eslesme: seçili ihtiyaç varsa mekanEslesmesi() sonucu, yoksa null.
- * bilgiEkle: hiç doğrulanmış bilgi yokken "Bilgi ekle" düğmesi.
+ * Kartın üst özeti: (ihtiyaç seçiliyse) ihtiyaç satırı, sonra "Fiziksel erişim" ve "Duyusal ortam"
+ * puanları (src/lib/puan.js). Hiç doğrulanmış bilgi yoksa puanların yerine not + "Bilgi ekle".
+ * eslesme: seçili ihtiyaç varsa mekanEslesmesi() sonucu (durumu eslesme.js belirler), yoksa null.
  */
 export default function KartOzeti({ mekan, dizin, eslesme, bilgiEkle }) {
   const degerMetni = dizin.tanim.degerMetni
   const oran = eslesme ? ihtiyacOzeti(eslesme.detay) : null
-  const bilgi = eslesme ? null : temelBilgiSayisi(mekan, dizin)
+  const p = puanlar(mekan, dizin)
   const giris = girisOzeti(mekan, dizin)
   const kat = katOzeti(mekan, dizin)
   const ortam = ortamOzeti(mekan, dizin)
   const katAdi = METIN.harita.kat(kat.kat)
 
+  const girisMetni = giris.durum === 'bilgi_yok' ? O.girisBilgiYok : giris.tur ? O.girisMetni[giris.tur](giris.giris.ad) : O.girisMetni[giris.durum]
+  const katMetni =
+    kat.durum === 'bilgi_yok' ? O.katBilgiYok : kat.tur === 'giris_kati' ? O.katMetni.giris_kati : O.katMetni[kat.durum](katAdi)
+
   return (
     <section className="kart-ozet" aria-label={O.satirlar}>
-      <div className="kart-ozet-ust">
-        {eslesme && <SonucRozeti sonuc={eslesme.sonuc} buyuk />}
-        <p className="kart-ozet-cumle">
-          <span aria-hidden="true">
-            {oran ? O.ihtiyacOrani(oran.dogrulanan, oran.toplam) : O.bilgiOrani(bilgi.dogrulanan, bilgi.toplam)}
-          </span>
-          <span className="visually-hidden">
-            {oran ? O.ihtiyacOraniSesli(oran.dogrulanan, oran.toplam) : O.bilgiOraniSesli(bilgi.dogrulanan, bilgi.toplam)}
-          </span>
-        </p>
-      </div>
+      {eslesme && (
+        <div className="kart-ozet-ust">
+          <SonucRozeti sonuc={eslesme.sonuc} buyuk />
+          <p className="kart-ozet-cumle">
+            <span aria-hidden="true">{O.ihtiyacOrani(oran.dogrulanan, oran.toplam)}</span>
+            <span className="visually-hidden">{O.ihtiyacOraniSesli(oran.dogrulanan, oran.toplam)}</span>
+          </p>
+        </div>
+      )}
       {dogrulanmisBilgiVar(mekan, dizin) ? (
-        <ul className="ozet-satirlari">
-          <Satir
-            ikon={giris.tur === 'rampa' ? 'rampa' : 'kapi'}
-            baslik={O.giris}
-            durum={giris.durum}
-            metin={giris.tur ? O.girisMetni[giris.tur](giris.giris.ad) : O.girisMetni[giris.durum]}
+        <ul className="puan-satirlari">
+          <PuanSatiri ikon="erisim" etiket={PUAN_GRUPLARI.fiziksel.etiket} puan={p.fiziksel} ayrinti={`${girisMetni} · ${katMetni}`} />
+          <PuanSatiri
+            ikon="duyu"
+            etiket={PUAN_GRUPLARI.duyusal.etiket}
+            puan={p.duyusal}
+            ayrinti={ortam.durum === 'bilgi_yok' ? O.bilgiYok : ortamMetni(ortam, degerMetni)}
           />
-          <Satir
-            ikon="asansor"
-            baslik={O.kat}
-            durum={kat.durum}
-            metin={kat.tur === 'giris_kati' ? O.katMetni.giris_kati : O.katMetni[kat.durum]?.(katAdi)}
-          />
-          <Satir ikon="ses" baslik={O.ortam} durum={ortam.durum} metin={ortamMetni(ortam, degerMetni)} yaziyla={!eslesme} />
         </ul>
       ) : (
         <div className="liste-notu">

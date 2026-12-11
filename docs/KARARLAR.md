@@ -170,3 +170,14 @@ Kart açılınca yalnızca şunlar görünür (`src/components/kart/KartOzeti.js
 - **Silme:** `supabase/kontrol/ornek-veri-sil.sql` yalnızca bu damgalı satırları siler. Ekip bir örnek değeri panelden değiştirirse damga değişir ve o satır silinmez. Yerel PG 15'te canlının kopyasıyla denendi: ekleme 88, tekrar ekleme durur, ekip olmayan kimlik reddedilir, silme sonrası veri birebir öncekiyle aynı. Öncesinde yedek alındı (`~/sensorymap-yedek/yedek-2026-12-11-ornek-oncesi.*`).
 - Sitenin üstünde "Bazı bilgiler test amaçlı örnek veridir." uyarısı: `src/sabitler.js` → `ORNEK_VERI_UYARISI`. Veri silinince `false` yapılacak.
 - Kart, ortam satırı: ihtiyaç seçili değilken ✓ yerine "Doğrulandı" yazısı (✓ "ihtiyacı karşılıyor" gibi okunmasın).
+
+## Puanlı kart ve liste (2026-12-11)
+
+- Kartın üstünde iki puan: **Fiziksel erişim** (giriş: basamaksız ya da rampa; kat erişimi: giriş katı ya da çalışan asansör) ve **Duyusal ortam** (gürültü, ışık, oturma). Her biri Uygun ✓ / Bilgi eksik ? / Uygun değil ✗ ve "X/Y doğrulandı". Altında kısa ayrıntı (önerilen giriş, kat, ortam).
+- Kural (`src/lib/puan.js`, tanımlar `src/sabitler.js` → `PUAN_GRUPLARI`): her öğe `eslesme.js`'in `filtreSonucu()`'yla değerlendirilir. Doğrulanmış olumsuz varsa Uygun değil; yoksa teyitsiz ya da eksik varsa Bilgi eksik; hepsi doğrulanmış ve olumluysa Uygun. "X/Y doğrulandı": doğrulanmış bilgiyle karara bağlanan öğe sayısı (olumlu ya da olumsuz) / öğe sayısı.
+- Öğeler varsayılan filtrelerle aynı (`puan.test.js` denetler): giriş = "Rampa var", kat = "Asansörle ulaşılabilir", gürültü = "Orta gürültü" (dB ≤ 70 kuralı dahil; Sessiz ve Orta olumlu, Gürültülü olumsuz), ışık = "Açıkta floresan yok". **Fark:** oturmada Seyrek **ve Orta** olumlu ("Seyrek oturma" filtresi yalnızca Seyrek). Baskın ışık türü puana girmez, ayrıntı metninde görünür.
+- Puanlar ihtiyaçtan bağımsızdır: "Sessiz" seçiliyken sınıra yakın (47–53) bir mekân ihtiyaçta Uygun değil, Duyusal ortamda Uygun olabilir (Orta gürültü eşiği).
+- İhtiyaç seçiliyse puanların üstünde durum rozeti ve "2 / 3 ihtiyacın doğrulandı" (durum `eslesme.js`). "Doğrulanmış bilgi: X / N" satırı kaldırıldı.
+- "Tüm bilgiler (N)": N, katlı bölümde çizilen kriter satırı sayısıdır; liste ve sayı aynı fonksiyondan gelir (`tumBilgiler()`).
+- Liste satırında kısa puan: "Fiziksel ✓ · Duyusal ?" (ekran okuyucu: "Fiziksel erişim: Uygun. Duyusal ortam: Bilgi eksik.").
+- Etiketler sadeleşti (canlıda panelin yoluyla, değişiklik kaydında): "Eşik yüksekliği" → **"Kapı eşiği"**, "Kapı net genişliği" → **"Kapı genişliği"**; değerler aynı. `src/data/kriterler.js` uygulanmış migration'ın başlangıç bloklarının kaynağı olduğu için değişmedi; yerel örnek modda eski etiketler görünür.

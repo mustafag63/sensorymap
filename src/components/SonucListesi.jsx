@@ -1,7 +1,27 @@
 import { Link, useLocation } from 'react-router'
 import { adaGore, listeDurumu } from '../lib/ihtiyac.js'
-import { METIN, SONUC_GRUPLARI } from '../sabitler.js'
+import { puanlar } from '../lib/puan.js'
+import { METIN, PUAN_DURUMLARI, PUAN_GRUPLARI, SONUC_GRUPLARI } from '../sabitler.js'
 import IhtiyacOzeti from './IhtiyacOzeti.jsx'
+
+/** Kısa puan: "Fiziksel ✓ · Duyusal ?" (renk + ikon + metin; ekran okuyucu tam cümleyi okur). */
+function PuanKisa({ mekan, dizin }) {
+  const p = puanlar(mekan, dizin)
+  const d = (ad) => PUAN_DURUMLARI[p[ad].sonuc]
+  return (
+    <p className="puan-kisa">
+      <span aria-hidden="true">
+        {['fiziksel', 'duyusal'].map((ad, i) => (
+          <span key={ad}>
+            {i > 0 && ' · '}
+            {PUAN_GRUPLARI[ad].kisa} <span className={`puan-kisa-ikon puan-kisa-${p[ad].sonuc}`}>{d(ad).ikon}</span>
+          </span>
+        ))}
+      </span>
+      <span className="visually-hidden">{METIN.liste.puanKisaSesli(d('fiziksel').metin, d('duyusal').metin)}</span>
+    </p>
+  )
+}
 
 function MekanOgesi({ oge, dizin }) {
   const { search } = useLocation()
@@ -16,6 +36,7 @@ function MekanOgesi({ oge, dizin }) {
       <p className="sonuc-alt">
         {bina?.ad} · {METIN.harita.kat(mekan.kat)}
       </p>
+      <PuanKisa mekan={mekan} dizin={dizin} />
       {ozet && <IhtiyacOzeti sonuc={sonuc} ozet={ozet} />}
     </li>
   )
