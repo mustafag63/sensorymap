@@ -360,9 +360,6 @@ textarea:disabled {
 /* ---------- Harita sayfası ---------- */
 /* Ana sayfa ve kart: büyük gövde yazısı (panel etkilenmez). */
 .harita-sayfasi {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
   position: relative;
   font-size: 1.125rem;
 }
@@ -836,59 +833,105 @@ textarea:disabled {
   }
 }
 
-/* ---------- Tanıtım ve arama ---------- */
-.tanitim {
-  margin: 1rem 1rem 0;
-  padding: 0.75rem 1rem;
-  border: 2px solid var(--lacivert);
-  border-radius: 8px;
-  background: #f5f7fb;
+/* ---------- Giriş bandı (tam genişlik, lacivert; gölge ve animasyon yok) ---------- */
+.giris-bandi {
+  background: var(--lacivert);
+  color: #fff;
 }
 
-.tanitim-ust {
+.giris-bandi-ic {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 1.25rem;
+}
+
+.giris-bandi h1 {
+  margin: 0;
+  font-size: 2rem;
+}
+
+.bant-alt {
+  max-width: 60ch;
+  margin: 0.4rem 0 1rem;
+  color: #e8eef6;
+}
+
+.giris-bandi a {
+  color: #fff;
+}
+
+.giris-bandi :focus-visible {
+  outline-color: #fff;
+}
+
+.bant-adimlar {
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 0.5rem;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  margin: 1rem 0 0.6rem;
+  padding: 0;
+  list-style: none;
+  font-weight: 700;
 }
 
-.tanitim h2 {
-  margin: 0.35rem 0 0.25rem;
-  font-size: 1.2rem;
+.bant-adimlar li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
 }
 
-.tanitim p {
-  margin: 0.4rem 0 0;
+.bant-kimin {
+  margin: 0;
+  color: #e8eef6;
+  font-size: 0.95rem;
 }
 
+/* Hakkında sayfasındaki uzun tanıtımın adım satırı */
 .tanitim-adimlar {
   font-weight: 700;
 }
 
+/* Arama kutusu (bandın ortasında) */
 .arama-kutusu {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
-  margin: 0 0 1rem;
+  max-width: 720px;
 }
 
 .arama-kutusu label {
-  font-size: 1.1rem;
+  font-size: 1.15rem;
   font-weight: 700;
 }
 
-.arama-kutusu input {
-  min-height: 48px;
-  font-size: 1.1rem;
+.arama-alani {
+  position: relative;
 }
 
-.arama-kutusu input::placeholder {
+.arama-alani .ikon {
+  position: absolute;
+  top: 50%;
+  left: 0.9rem;
+  transform: translateY(-50%);
+  color: var(--lacivert);
+  pointer-events: none;
+}
+
+.arama-alani input {
+  width: 100%;
+  min-height: 56px;
+  padding-left: 3rem;
+  border: 2px solid #fff;
+  font-size: 1.15rem;
+}
+
+.arama-alani input::placeholder {
   color: #5c5f66;
 }
 
 .arama-sonucu p {
   margin: 0;
-  color: var(--ikincil-metin);
+  font-weight: 600;
 }
 
 .arama-kutusu .dugme {
@@ -1028,10 +1071,19 @@ textarea:disabled {
   display: none;
 }
 
+.harita-govde {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
 @media (min-width: 701px) {
-  .harita-sayfasi {
+  /* Gövde ekranı doldurur; sütunlar kendi içinde kayar, sayfa bandı yukarı kaydırır. */
+  .harita-govde {
     display: grid;
     grid-template-columns: minmax(20rem, 24rem) minmax(0, 1fr);
+    height: max(30rem, calc(100dvh - 9rem));
+    border-right: 1px solid #d5d7db;
+    border-left: 1px solid #d5d7db;
   }
 
   .ihtiyac-sutunu {
@@ -1042,11 +1094,59 @@ textarea:disabled {
   }
 }
 
+/* Kart açıkken liste kartın altında kalmasın: geniş ekranda kart kadar sağ boşluk,
+   dar masaüstünde kart sağ sütunu tamamen kaplar (yarım örtme yok). */
+@media (min-width: 1200px) {
+  .harita-govde.kart-acik .harita-alani > .sonuc-listesi {
+    padding-right: calc(var(--panel-genislik) + 1rem);
+  }
+}
+
+@media (min-width: 701px) and (max-width: 1199px) {
+  .harita-govde .mekan-karti {
+    width: 100%;
+  }
+}
+
 @media (max-width: 700px) {
-  /* Mobilde sayfa bir bütün olarak kayar: önce ihtiyaçlar, sonra sonuçlar. */
-  .harita-sayfasi {
-    display: block;
-    height: auto;
+  /* Mobilde sayfa bir bütün olarak kayar: bant, ihtiyaçlar, sonra sonuçlar. */
+  /* Bant kısa kalır (en fazla ekranın yarısı): sıkı aralıklar, küçük yazı. */
+  .giris-bandi-ic {
+    padding: 0.75rem 1rem;
+  }
+
+  .giris-bandi h1 {
+    font-size: 1.3rem;
+  }
+
+  .bant-alt {
+    margin: 0.25rem 0 0.6rem;
+    font-size: 0.9rem;
+    line-height: 1.35;
+  }
+
+  .arama-kutusu label {
+    font-size: 1rem;
+  }
+
+  .arama-alani input {
+    font-size: 1rem;
+  }
+
+  .bant-adimlar {
+    gap: 0.25rem 0.75rem;
+    margin: 0.6rem 0 0.4rem;
+    font-size: 0.85rem;
+  }
+
+  .bant-adimlar .ikon {
+    width: 18px;
+    height: 18px;
+  }
+
+  .bant-kimin {
+    font-size: 0.8rem;
+    line-height: 1.35;
   }
 
   .harita-alani {
@@ -2250,4 +2350,21 @@ textarea:disabled {
 
 .ayrinti-dugmesi {
   margin: 0.25rem 0 0.5rem;
+}
+
+/* Çok dar telefonlar: giriş bandı ekranın yarısını geçmesin */
+@media (max-width: 370px) {
+  .giris-bandi h1 {
+    font-size: 1.2rem;
+  }
+
+  .bant-alt,
+  .bant-kimin {
+    font-size: 0.8rem;
+  }
+
+  .bant-adimlar {
+    gap: 0.2rem 0.6rem;
+    font-size: 0.8rem;
+  }
 }

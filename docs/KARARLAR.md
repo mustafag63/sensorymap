@@ -188,3 +188,11 @@ Kart açılınca yalnızca şunlar görünür (`src/components/kart/KartOzeti.js
 - **Tanıtım** ("SensoryMap nedir?") ana sayfanın en üstünde; "Kapat" tercihi `localStorage` (`sensorymap.tanitimKapali`, try/catch: depolama kapalıysa yalnızca o açılışta kapanır); kapanınca odak arama kutusuna. Aynı metin Hakkında sayfasında.
 - **Arama** ("Nereye gideceksin?", `src/lib/arama.js`): mekân, bina ve giriş adında; Türkçe harf, aksan ve büyük/küçük harf farkı yok sayılır; sorgunun her kelimesi geçmeli. Yalnızca listeyi daraltır; durum ve sıra `eslesme.js` / `ihtiyac.js`. URL'de `?q=`; haritada yalnızca bulunan mekânlar, onların binaları ve girişleri gösterilir ve sonuçlar çerçevelenir. Kart açıkken harita o mekâna (en az zoom 18) yakınlaşır. Sonuç sayısı `role="status"` ile duyurulur; sonuç yoksa "Bu adla mekân bulunamadı" ve "Aramayı temizle".
 - `?ornek=1` eklenmedi; puan tanımlarındaki farklar (oturmada Orta, ışıkta yalnız açıkta floresan) olduğu gibi.
+
+## Giriş bandı (2026-12-11)
+
+- Ana sayfanın üstünde tam genişlikte lacivert bant (gölge ve animasyon yok): sayfanın h1'i "Kampüste sana uygun mekânı bul", tek cümlelik alt başlık, en az 56 px yüksekliğinde büyüteç ikonlu arama kutusu ("Nereye gideceksin?"), üç adım (İhtiyacını seç · Mekânı bul · Bilgisini oku) ve "Kimin için?" satırı + Hakkında'ya "Nasıl çalışır?" bağlantısı.
+- Bant her zaman görünür ve kısadır: mobilde ekranın yarısını geçmez (375×812'de 284 px; 360×640'ta 292 px). Uzun tanıtım ve "Kapat"/localStorage kaldırıldı; uzun metin yalnızca Hakkında'da.
+- Bandın altında gövde en fazla 1200 px ve ortalı: solda "İhtiyaçlarını seç", sağda Liste/Harita ve sonuçlar. Eski sol sütun başlığı ve oradaki arama kutusu kaldırıldı. Arama, ihtiyaç seçimi ve URL (`?q=`, `?f=`, `?g=`, `?hepsi=`) aynı.
+- Odak sırası: arama → "Nasıl çalışır?" → ihtiyaçlar → Liste/Harita → sonuçlar (`npm run klavye` denetler).
+- Kart açıkken liste kartın altında kesilmiyordu değil, örtülüyordu: ≥ 1200 px'te listeye kart kadar sağ boşluk, 701–1199 px'te kart sağ sütunu tamamen kaplar.

@@ -96,8 +96,21 @@ export const METIN = {
     metin:
       'AGÜ Sümer Kampüsü ve yakın kafelerdeki mekânların fiziksel erişimini (basamaksız giriş, rampa, asansör) ve duyusal ortamını (gürültü, ışık, oturma yoğunluğu) gösteren bir haritadır. Tekerlekli sandalye kullananlar, hareket kısıtı olanlar ve gürültüye ya da ışığa hassas olanlar için, bir mekâna gitmeden önce oranın kendilerine uygun olup olmadığını görmeyi kolaylaştırır. Bilgiler ekip tarafından yerinde kontrol edilir ya da kullanıcılar tarafından teyit edilir; doğrulanmamış bilgi hiçbir zaman “Uygun” gösterilmez.',
     adimlar: '1. İhtiyacını seç → 2. Mekânı bul → 3. Bilgisini oku',
-    kapat: 'Kapat',
-    kapatEtiketi: 'Tanıtımı kapat',
+  },
+
+  // Ana sayfanın üstündeki giriş bandı (src/components/GirisBandi.jsx). Uzun tanıtım Hakkında'da.
+  bant: {
+    baslik: 'Kampüste sana uygun mekânı bul',
+    alt: 'AGÜ Sümer Kampüsü ve yakın kafelerin fiziksel erişimini ve duyusal ortamını gösteren, doğrulanmış bilgiye dayalı erişilebilirlik haritası.',
+    adimlarEtiketi: 'Nasıl kullanılır',
+    adimlar: [
+      ['secim', 'İhtiyacını seç'],
+      ['konum', 'Mekânı bul'],
+      ['bilgi', 'Bilgisini oku'],
+    ],
+    kiminIcin: 'Kimin için?',
+    kiminIcinMetin: 'Tekerlekli sandalye kullananlar, hareket kısıtı olanlar, gürültüye ya da ışığa hassas olanlar.',
+    nasilCalisir: 'Nasıl çalışır?',
   },
 
   // Mekân arama (src/lib/arama.js): mekân, bina ve giriş adında; URL'de ?q=
@@ -112,8 +125,8 @@ export const METIN = {
 
   // Ana sayfadaki ihtiyaç seçimi (filtreler). Gruplar kriterlerden türetilir (src/lib/ihtiyac.js).
   ihtiyac: {
-    baslik: 'Sana uygun mekânı bul',
-    giris: 'İhtiyaçlarını seç; mekânları doğrulanmış bilgilere göre sıralayalım.',
+    baslik: 'İhtiyaçlarını seç',
+    giris: 'Mekânları doğrulanmış bilgilere göre sıralayalım.',
     gruplar: { fiziksel: 'Fiziksel erişim', duyusal: 'Duyusal ortam', diger: 'Diğer' },
     secili: (n) => (n === 0 ? 'Henüz ihtiyaç seçilmedi' : `${n} ihtiyaç seçili`),
     temizle: 'Seçimi temizle',

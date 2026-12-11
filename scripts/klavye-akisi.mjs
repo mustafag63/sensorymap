@@ -46,6 +46,27 @@ async function tabIle(hedef, sinir = 60, geri = false) {
 await p.goto(`${URL_KOK}/`)
 await p.waitForLoadState('networkidle')
 
+// Odak sırası: arama → ihtiyaçlar → Liste/Harita → sonuçlar (ilk sonuç bağlantısına kadar Tab).
+{
+  const sira = []
+  for (let i = 0; i < 80; i++) {
+    await p.keyboard.press('Tab')
+    const o = await odak()
+    sira.push(o)
+    if (o.rol === 'a' && (await p.evaluate(() => document.activeElement.classList.contains('sonuc-link')))) break
+  }
+  const yer = (re) => sira.findIndex((o) => re.test(o.etiket))
+  const [arama, ihtiyac, liste, sonuc] = [yer(/^Nereye gideceksin\?$/), yer(/^Basamaksız giriş/), yer(/^Liste$/), sira.length - 1]
+  const dogru = arama >= 0 && arama < ihtiyac && ihtiyac < liste && liste < sonuc
+  adim += 1
+  console.log(`${dogru ? '✓' : '✗'} ${adim}. Odak sırası: arama (${arama}) → ihtiyaçlar (${ihtiyac}) → Liste (${liste}) → ilk sonuç (${sonuc})`)
+  if (!dogru) hatalar.push(`Odak sırası yanlış: ${sira.map((o) => o.etiket).join(' | ')}`)
+  const gorunmez = sira.filter((o) => !o.gorunur)
+  if (gorunmez.length) hatalar.push(`Odak göstergesi olmayan öğeler: ${gorunmez.map((o) => o.etiket).join(', ')}`)
+  await p.goto(`${URL_KOK}/`)
+  await p.waitForLoadState('networkidle')
+}
+
 await p.keyboard.press('Tab')
 await kaydet('İlk Tab: atlama bağlantısı', /İçeriğe geç/)
 

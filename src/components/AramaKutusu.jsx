@@ -1,4 +1,5 @@
 import { METIN } from '../sabitler.js'
+import Ikon from './Ikon.jsx'
 
 const A = METIN.arama
 
@@ -12,15 +13,18 @@ export default function AramaKutusu({ deger, degistir, temizle, sayi }) {
   return (
     <div className="arama-kutusu">
       <label htmlFor="arama-kutusu">{A.etiket}</label>
-      <input
-        id="arama-kutusu"
-        type="search"
-        value={deger}
-        placeholder={A.ornek}
-        autoComplete="off"
-        aria-describedby="arama-sonucu"
-        onChange={(e) => degistir(e.target.value)}
-      />
+      <div className="arama-alani">
+        <Ikon ad="buyutec" />
+        <input
+          id="arama-kutusu"
+          type="search"
+          value={deger}
+          placeholder={A.ornek}
+          autoComplete="off"
+          aria-describedby="arama-sonucu"
+          onChange={(e) => degistir(e.target.value)}
+        />
+      </div>
       <div id="arama-sonucu" className="arama-sonucu" role="status">
         {aramaVar && sayi > 0 && <p>{A.bulundu(sayi)}</p>}
         {aramaVar && sayi === 0 && <p>{A.bulunamadi}</p>}
