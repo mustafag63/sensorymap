@@ -4,6 +4,7 @@ import { useVeri } from '../lib/veriBaglami.js'
 import { sonuclariGrupla } from '../lib/eslesme.js'
 import { sonuclariSirala } from '../lib/ihtiyac.js'
 import { mekanAra } from '../lib/arama.js'
+import { kartGecisi } from '../lib/kartGecisi.js'
 import { METIN } from '../sabitler.js'
 import Harita from '../components/harita/Harita.jsx'
 import IhtiyacSecici from '../components/IhtiyacSecici.jsx'
@@ -24,7 +25,8 @@ function sonuclaraGec(e) {
 export default function HaritaSayfasi() {
   const { dizin, yukleniyor, hata } = useVeri()
   const [params] = useSearchParams()
-  const { pathname } = useLocation()
+  const location = useLocation()
+  const { pathname } = location
   const navigate = useNavigate()
   const fParam = params.get('f')
   const tanim = dizin?.tanim
@@ -88,7 +90,10 @@ export default function HaritaSayfasi() {
             sayi={aramaVar ? bulunan.length : null}
             dizin={dizin}
             // Mekân önerisi: kart açılır (haritadaysa HaritaOdagi o mekâna yakınlaşır).
-            mekanSec={(id) => navigate({ pathname: `/mekan/${id}`, search: window.location.search })}
+            mekanSec={(id) => {
+              const { to, ...secenek } = kartGecisi(id, { ...location, search: window.location.search })
+              navigate(to, secenek)
+            }}
             // Bina önerisi: ?q= binanın adı → liste ve harita o binanın mekânlarına daralır.
             binaSec={(ad) => aramaDegistir(ad)}
           />

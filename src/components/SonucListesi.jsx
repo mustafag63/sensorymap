@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router'
+import { kartGecisi } from '../lib/kartGecisi.js'
 import { adaGore, listeDurumu } from '../lib/ihtiyac.js'
 import { puanlar } from '../lib/puan.js'
 import { METIN, PUAN_DURUMLARI, PUAN_GRUPLARI, SONUC_GRUPLARI } from '../sabitler.js'
@@ -24,13 +25,14 @@ function PuanKisa({ mekan, dizin }) {
 }
 
 function MekanOgesi({ oge, dizin }) {
-  const { search } = useLocation()
+  const location = useLocation()
   const { mekan, sonuc, ozet } = oge
+  const gecis = kartGecisi(mekan.id, location)
   const bina = dizin.bina(mekan.bina_id)
 
   return (
     <li className={`sonuc-ogesi${sonuc ? ` sonuc-${sonuc}` : ''}`}>
-      <Link to={`/mekan/${mekan.id}${search}`} className="sonuc-link">
+      <Link to={gecis.to} replace={gecis.replace} state={gecis.state} className="sonuc-link">
         {mekan.ad}
       </Link>
       <p className="sonuc-alt">

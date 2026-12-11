@@ -67,6 +67,7 @@ export const METIN = {
   ornekVeriModu: 'Örnek veri modu: gösterilen mekânlar gerçek değildir.',
   gizlilikNotu: 'İsim, e-posta ya da ses kaydı toplanmaz.',
   ornekVeriUyarisi: 'Bazı bilgiler test amaçlı örnek veridir.',
+  ornekVeriBolgesi: 'Örnek veri uyarısı',
   yukleniyor: 'Yükleniyor…',
   veriHatasi: 'Veriler yüklenemedi. Sayfayı yenileyip tekrar deneyin.',
   kaydedildi: 'Kaydedildi.',
@@ -172,7 +173,7 @@ export const METIN = {
   ihtiyacIsaretleri: {
     dogrulandi: { ikon: '✓', metin: 'Doğrulandı' },
     teyitsiz: { ikon: '?', metin: 'Teyit edilmedi' },
-    bilgi_yok: { ikon: '?', metin: 'Bilgi yok' },
+    bilgi_yok: { ikon: '?', metin: 'Veri yok' },
     uygun_degil: { ikon: '✗', metin: 'Uygun değil' },
   },
 
@@ -185,11 +186,11 @@ export const METIN = {
       ihtiyacOraniSesli: (d, t) => `${t} ihtiyacından ${d} tanesi karşılandı`,
       // Puan satırı: "X/Y doğrulandı" = doğrulanmış bilgiyle karara bağlanan öğe / öğe sayısı.
       puanOrani: (d, t) => `${d}/${t} bilgi doğrulandı`,
-      girisBilgiYok: 'Giriş bilgisi yok',
-      katBilgiYok: 'Kat erişimi bilgisi yok',
+      girisBilgiYok: 'Giriş: veri yok',
+      katBilgiYok: 'Kat erişimi: veri yok',
       floresan: { yok: 'Açıkta floresan yok', var: 'Açıkta floresan var' },
       satirlar: 'Özet',
-      bilgiYok: 'Bilgi yok',
+      bilgiYok: 'Veri yok',
       girisMetni: {
         basamaksiz: (ad) => `Basamaksız giriş: ${ad}`,
         rampa: (ad) => `Rampalı giriş: ${ad}`,

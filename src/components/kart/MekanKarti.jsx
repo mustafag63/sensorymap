@@ -3,6 +3,7 @@ import { useLocation, useNavigate, useParams, useSearchParams } from 'react-rout
 import { useVeri } from '../../lib/veriBaglami.js'
 import { mekanEslesmesi } from '../../lib/eslesme.js'
 import { tumBilgiler } from '../../lib/kartOzeti.js'
+import { geriGidilebilir } from '../../lib/kartGecisi.js'
 import KartOzeti from './KartOzeti.jsx'
 import { gurultuNotlari, mekanTuruEtiketi } from '../../data/kriterler.js'
 import { METIN, tarihMetni } from '../../sabitler.js'
@@ -166,14 +167,20 @@ function KartGovdesi({ mekan, dizin, eslesme }) {
 // Açılınca odak başlığa taşınır; Esc ya da Kapat ile kapanır ve odak açan öğeye döner.
 export default function MekanKarti() {
   const { id } = useParams()
-  const { search } = useLocation()
   const navigate = useNavigate()
   const { dizin } = useVeri()
   const [params] = useSearchParams()
   const baslikRef = useRef(null)
   const [acan] = useState(() => document.activeElement)
 
-  const kapat = () => navigate({ pathname: '/', search })
+  const location = useLocation()
+  const { search } = location
+  // Listeden açıldıysa geri git (geri tuşu kartı yeniden açmasın); değilse liste kartın yerine geçer.
+  const kapat = () => (geriGidilebilir(location) ? navigate(-1) : navigate({ pathname: '/', search }, { replace: true }))
+  const kapatRef = useRef(kapat)
+  useEffect(() => {
+    kapatRef.current = kapat
+  })
   const hazir = dizin != null
 
   // Doğrudan linkle açılışta başlık ancak veri gelince çizilir.
@@ -183,11 +190,11 @@ export default function MekanKarti() {
 
   useEffect(() => {
     const tus = (e) => {
-      if (e.key === 'Escape') navigate({ pathname: '/', search })
+      if (e.key === 'Escape') kapatRef.current()
     }
     document.addEventListener('keydown', tus)
     return () => document.removeEventListener('keydown', tus)
-  }, [navigate, search])
+  }, [])
 
   // Kart açıkken açan öğe yeniden çizilmiş olabilir (ör. teyitten sonra mekân başka
   // sonuç grubuna geçti); o zaman aynı mekânın linkine, o da yoksa içeriğe dönülür.

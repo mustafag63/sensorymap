@@ -2,7 +2,7 @@
 //  - giriş ve kat satırları eslesme.js'in filtreSonucu()'nu, kodun adıyla kullandığı kilitli
 //    sistem kriterleriyle (basamaksiz, rampa_var, asansor_var, asansor_calisiyor) çağırır;
 //  - önerilen giriş girisSirasi.js'ten gelir;
-//  - yalnızca doğrulanmış değer ✓ olur; teyitsiz her zaman ?, veri yoksa yalnızca "Bilgi yok".
+//  - yalnızca doğrulanmış değer ✓ olur; teyitsiz her zaman ?, veri yoksa yalnızca "Veri yok".
 // Satır durumu: 'dogrulandi' | 'teyitsiz' | 'uygun_degil' | 'bilgi_yok' (METIN.ihtiyacIsaretleri).
 import { filtreSonucu } from './eslesme.js'
 import { girisleriSirala } from './girisSirasi.js'

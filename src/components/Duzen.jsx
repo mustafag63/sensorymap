@@ -12,12 +12,16 @@ export default function Duzen() {
       <Header />
       {/* Geçici: canlıdaki test amaçlı örnek veri için (sabitler.js → ORNEK_VERI_UYARISI). */}
       {ORNEK_VERI_UYARISI && (
-        <p className="ornek-veri-uyarisi" role="note">
-          <span aria-hidden="true">⚠ </span>
-          {METIN.ornekVeriUyarisi}
-        </p>
+        <section className="ornek-veri-uyarisi" aria-label={METIN.ornekVeriBolgesi}>
+          <p>
+            <span aria-hidden="true">⚠ </span>
+            {METIN.ornekVeriUyarisi}
+          </p>
+        </section>
       )}
-      <main id="icerik" className="app-main" tabIndex={-1}>
+      {/* tabIndex 0: içeriği kaydıran kap klavyeyle de kaydırılabilsin (metin sayfalarında
+          odaklanabilir öğe yok; PageDown / ok tuşları ancak kap odaktayken çalışır). */}
+      <main id="icerik" className="app-main" tabIndex={0}>
         <Outlet />
       </main>
       <Altbilgi />

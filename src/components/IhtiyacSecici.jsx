@@ -30,8 +30,7 @@ export default function IhtiyacSecici({ secili, degistir, temizle }) {
                     type="button"
                     className="ihtiyac"
                     aria-pressed={acik}
-                    aria-labelledby={`${id}-etiket`}
-                    aria-describedby={aciklama ? `${id}-aciklama` : undefined}
+                    // Erişilebilir ad görünen metnin tamamı: ad + açıklama (WCAG 2.5.3).
                     onClick={() => degistir(f.anahtar)}
                   >
                     <Ikon ad={filtreIkonu(f, grup)} />

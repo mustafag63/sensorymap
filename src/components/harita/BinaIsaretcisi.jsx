@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router'
 import { Marker, Popup, useMap } from 'react-leaflet'
 import { DETAY_ZOOM, METIN } from '../../sabitler.js'
 import { mekanTuruEtiketi } from '../../data/kriterler.js'
+import { kartGecisi } from '../../lib/kartGecisi.js'
 import { binaIkonu } from './ikonlar.js'
 import OdakBaslik from './OdakBaslik.jsx'
 
@@ -15,7 +16,7 @@ function binaSonucu(mekanlar, sonuclar) {
 // gorunur: aramayla bulunan mekânlar (Set; arama yoksa null) → rozet ve popup yalnızca onları sayar.
 export default function BinaIsaretcisi({ bina, dizin, sonuclar, gorunur = null }) {
   const map = useMap()
-  const { search } = useLocation()
+  const location = useLocation()
   const mekanlar = dizin.mekanlari(bina.id).filter((m) => !gorunur || gorunur.has(m.id))
   const sonuc = binaSonucu(mekanlar, sonuclar)
   const ikon = useMemo(() => binaIkonu(bina, mekanlar.length, sonuc), [bina, mekanlar.length, sonuc])
@@ -48,7 +49,7 @@ export default function BinaIsaretcisi({ bina, dizin, sonuclar, gorunur = null }
                   .filter((m) => m.kat === kat)
                   .map((m) => (
                     <li key={m.id}>
-                      <Link to={`/mekan/${m.id}${search}`}>{m.ad}</Link>{' '}
+                      <Link {...kartGecisi(m.id, location)}>{m.ad}</Link>{' '}
                       <span className="ikincil">({mekanTuruEtiketi(m.tur)})</span>
                     </li>
                   ))}
