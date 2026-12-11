@@ -195,4 +195,4 @@ Kart açılınca yalnızca şunlar görünür (`src/components/kart/KartOzeti.js
 - Bant her zaman görünür ve kısadır: mobilde ekranın yarısını geçmez (375×812'de 284 px; 360×640'ta 292 px). Uzun tanıtım ve "Kapat"/localStorage kaldırıldı; uzun metin yalnızca Hakkında'da.
 - Bandın altında gövde en fazla 1200 px ve ortalı: solda "İhtiyaçlarını seç", sağda Liste/Harita ve sonuçlar. Eski sol sütun başlığı ve oradaki arama kutusu kaldırıldı. Arama, ihtiyaç seçimi ve URL (`?q=`, `?f=`, `?g=`, `?hepsi=`) aynı.
 - Odak sırası: arama → "Nasıl çalışır?" → ihtiyaçlar → Liste/Harita → sonuçlar (`npm run klavye` denetler).
-- Kart açıkken liste kartın altında kesilmiyordu değil, örtülüyordu: ≥ 1200 px'te listeye kart kadar sağ boşluk, 701–1199 px'te kart sağ sütunu tamamen kaplar.
+- "İhtiyaçlarını seçersen…" notunun kesilmesi: masaüstünde kart açıkken kart listenin sağ 400 px'ini örtüyordu. ≥ 1200 px'te listeye kart kadar sağ boşluk verilir; 701–1199 px'te kart sağ sütunu tamamen kaplar (yarım örtme yok).
