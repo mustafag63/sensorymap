@@ -68,6 +68,7 @@ for (const boyut of BOYUTLAR) {
   await cek(p, boyut, '04-filtre-harita')
 
   await p.goto(`${URL_KOK}/?f=basamaksiz,sessiz&hepsi=1`)
+  await p.locator('#sonuclar').evaluate((el) => el.scrollIntoView({ block: 'start' }))
   await cek(p, boyut, '05-filtre-liste')
 
   await p.goto(`${URL_KOK}/mekan/2`)

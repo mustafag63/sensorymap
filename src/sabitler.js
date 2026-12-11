@@ -21,7 +21,7 @@ export const METIN = {
   uygulamaAdi: 'SensoryMap',
   sayfaBasligi: 'SensoryMap – AGÜ Sümer Kampüsü Erişilebilirlik Haritası',
   icerigeGec: 'İçeriğe geç',
-  menu: { harita: 'Harita', hakkinda: 'Hakkında', gizlilik: 'Gizlilik', panel: 'Ekip paneli', anaMenu: 'Ana menü' },
+  menu: { harita: 'Mekânlar', hakkinda: 'Hakkında', gizlilik: 'Gizlilik', panel: 'Ekip paneli', anaMenu: 'Ana menü' },
   ornekVeriModu: 'Örnek veri modu: gösterilen mekânlar gerçek değildir.',
   yukleniyor: 'Yükleniyor…',
   veriHatasi: 'Veriler yüklenemedi. Sayfayı yenileyip tekrar deneyin.',

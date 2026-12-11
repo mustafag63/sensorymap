@@ -1,4 +1,4 @@
-// Yalnızca klavyeyle tam akış: filtre seç → sonuç listesi → kart → teyit et → Esc.
+// Yalnızca klavyeyle tam akış: ihtiyaç seç → sonuç listesi (varsayılan) → kart → teyit et → Esc.
 // Sonra ekip paneli (örnek veri modu): kayıt ara → aç → değer gir → temizle →
 // kaydetmeden başka kayda geçme uyarısı → Esc → kaydet; yeni kriter ve yeni filtre ekleme.
 // Her adımda odaklanan öğenin görünür bir odak göstergesi olduğu da denetlenir.
@@ -50,15 +50,17 @@ await p.keyboard.press('Tab')
 await kaydet('İlk Tab: atlama bağlantısı', /İçeriğe geç/)
 
 let n = await tabIle(/Açıkta floresan yok/)
-await kaydet(`Filtre chip'ine ulaşıldı (${n} Tab)`, /Açıkta floresan yok/)
+await kaydet(`İhtiyaç düğmesine ulaşıldı (${n} Tab)`, /Açıkta floresan yok/)
 await p.keyboard.press('Space')
 await p.waitForTimeout(100)
-const chip = await kaydet('Space ile filtre seçildi', /Açıkta floresan yok/)
+const chip = await kaydet('Space ile ihtiyaç seçildi', /Açıkta floresan yok/)
 if (chip.basili !== 'true') hatalar.push('Filtre aria-pressed=true olmadı')
 
 n = await tabIle(/^Liste$/)
 await p.keyboard.press('Enter')
-await kaydet(`Liste görünümüne geçildi (${n} Tab + Enter)`, /^Liste$/)
+await p.waitForTimeout(100)
+const liste = await kaydet(`Liste görünümü seçili (${n} Tab + Enter)`, /^Liste$/)
+if (liste.basili !== 'true') hatalar.push('Liste varsayılan görünüm değil')
 
 n = await tabIle(/ÖRNEK – Çalışma Salonu/)
 await kaydet(`Sonuç listesindeki mekân linki (${n} Tab)`, /ÖRNEK – Çalışma Salonu/)

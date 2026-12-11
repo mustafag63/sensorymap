@@ -123,3 +123,15 @@ Ekip kararları koda ve yeni migration'a (`supabase/migrations/20261127120000_kr
 4. **Kartta boş kriterler:** Temel kriterler veri yoksa da "Veri yok" olarak görünür (eksik bilgi dürüstçe gösterilir); temel olmayan boş kriterler gösterilmez.
 5. **Gürültü dili:** Yaklaşık dB, "telefon desibelmetre değildir"; IEC / dB(A) iddiası yok; ±3 dB yalnızca 47–53.
 6. **Yedek:** Silme geri alınamaz ve ücretsiz planda otomatik yedek yok → her migration'dan ve testlerden önce elle yedek alınır.
+
+## Sade arayüz (2026-12-11, `ui-sade` dalı)
+
+- Ana akış "ihtiyacını seç → sana uygun mekânlar". Filtreler "ihtiyaç" olarak iki grupta büyük aç/kapa düğmeleri (`aria-pressed`) halinde gösterilir: **Fiziksel erişim**, **Duyusal ortam** (karışık kriterli filtre "Diğer").
+- Grup ve ikon tanım tablolarına eklenmedi; filtrenin koşullarında geçen kriterlerin `grup` alanından türetilir (`kat` fiziksel). İkon: koşullardaki ilk ikonlu kriter, yoksa grubun ikonu (`src/lib/ihtiyac.js`).
+- Düğme açıklaması: panelde yazılan `filtre_tanimlari.aciklama`; boşsa `sabitler.js`'teki yedek metin. Yedek metinlerde sayı, dB ve tanı ifadesi yok; `ihtiyac.test.js` her yedeğin yazıldığı filtre koşullarını denetler. "Rampa var" açıklaması rampa VEYA basamaksız girişi anlatır (27 Kasım kararı 1).
+- Sonuç listesi sıralı: Uygun Eşleşme → Bilgi eksik → Uygun değil (varsayılan katlı). Grup içinde önce doğrulanan ihtiyaç sayısı, sonra ad.
+- Oran ("2 / 3 ihtiyaç doğrulandı"; ekran okuyucu "3 ihtiyaçtan 2 tanesi doğrulandı") yalnızca gösterimdir: her seçili filtre bir ihtiyaçtır ve `eslesme.js`'in filtre sonucu sayılır. VEYA alternatifleri ve bina girişleri orada zaten en iyi alternatife göre birleşir; kısmi alternatife puan verilmez. Durum yine `eslesme.js`'ten gelir; teyitsiz/eksik hiçbir zaman ✓ değildir.
+- Boş durumlar: ihtiyaç seçilmemişse tüm mekânlar ada göre (oransız); Uygun Eşleşme yoksa not + Bilgi eksik grubu; hiç sonuç yoksa (hepsi Uygun değil) açıklama + "Seçimi temizle".
+- Görünüm: her ekranda varsayılan **Liste**; harita `?g=harita` (önceki `g=liste` kararının yerine). Harita zoom kuralları aynı; yakınlaştırma/karo animasyonları kapalı. Menüde "Harita" → "Mekânlar".
+- Mobilde ihtiyaç listesinin altında "Sonuçlara geç" bağlantısı (odak sonuç bölgesine taşınır).
+- Kart: ad, "bina · kat · tür", seçili ihtiyaçlara göre özet, "Binaya nasıl girilir" (ilk giriş açık, diğerleri katlı; `girisSirasi.js` aynı), temel kriterler, "Ayrıntılar (N)" (yalnızca verisi olan temel olmayan kriterler), eylemler, son güncelleme.

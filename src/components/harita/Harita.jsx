@@ -29,7 +29,14 @@ export default function Harita({ dizin, sonuclar }) {
 
   return (
     <div className="harita-kapsayici" role="region" aria-label={METIN.harita.bolgeEtiketi}>
-      <MapContainer center={CAMPUS_CENTER} zoom={DEFAULT_ZOOM} className="campus-map" keyboard zoomControl={false}>
+      <MapContainer center={CAMPUS_CENTER} zoom={DEFAULT_ZOOM} className="campus-map"
+        keyboard
+        zoomControl={false}
+        // Sakin görünüm: yakınlaştırma ve karo geçiş animasyonları kapalı.
+        zoomAnimation={false}
+        fadeAnimation={false}
+        markerZoomAnimation={false}
+      >
         <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} maxZoom={19} />
         <ZoomControl position="topleft" zoomInTitle={METIN.harita.yakinlastir} zoomOutTitle={METIN.harita.uzaklastir} />
         <HaritaOlaylari onZoom={setZoom} />

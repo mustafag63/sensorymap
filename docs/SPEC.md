@@ -135,7 +135,7 @@ Gürültü filtresi yoğun saat değerini kullanır (temkinli tercih). Sakin saa
 
 | Yol | İçerik |
 | --- | --- |
-| `/` | Harita + filtre çubuğu + sonuç listesi |
+| `/` | İhtiyaç seçimi + sonuç listesi (varsayılan) / harita |
 | `/mekan/:id` | Mekân kartı (paylaşılabilir link; mobilde tam ekran) |
 | `/gizlilik` | Gizlilik metni (Sena Nur'dan gelecek; şimdilik yer tutucu) |
 | `/hakkinda` | Proje, sınırlılıklar ("tıbbi araç değildir", "telefon desibelmetre değildir") |
@@ -147,10 +147,11 @@ Gürültü filtresi yoğun saat değerini kullanır (temkinli tercih). Sakin saa
 - Filtre uygulanınca işaretçiler sonuca göre vurgulanır: Uygun = dolu işaretçi, Bilgi eksik = kesikli kenar, Uygun değil = soluk.
 - Harita ekran okuyucuyla kullanılamayacağı için **liste görünümü zorunlu** (WCAG): aynı sonuçlar haritanın yanında/altında liste olarak; "Harita / Liste" geçişi.
 
-### 5.2 Filtre çubuğu
-- Yatay kaydırılabilir "chip" düğmeler; `aria-pressed` ile durum.
-- Seçili filtre sayısı ve "Temizle".
+### 5.2 İhtiyaç seçimi (filtreler)
+- Filtreler "ihtiyaç" olarak iki grupta (Fiziksel erişim / Duyusal ortam) büyük aç/kapa düğmeleri; ikon + ad + sade açıklama; `aria-pressed` ile durum (2026-12-11, bkz. `docs/KARARLAR.md`).
+- Seçili ihtiyaç sayısı ve "Seçimi temizle".
 - Seçim URL'de saklanır (`?f=basamaksiz,sessiz`), paylaşılabilir.
+- Varsayılan görünüm Liste; harita `?g=harita`. Liste satırında durum rozeti, "2 / 3 ihtiyaç doğrulandı" ve ihtiyaç başına ✓ / ? / ✗.
 
 ### 5.3 Mekân kartı
 1. Üst: ad, tür, bina, kat, son güncelleme tarihi.
