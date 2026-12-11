@@ -136,3 +136,14 @@ Ekip kararları koda ve yeni migration'a (`supabase/migrations/20261127120000_kr
 - Mobilde ihtiyaç listesinin altında "Sonuçlara geç" bağlantısı (odak sonuç bölgesine taşınır).
 - Kart: ad, "bina · kat · tür", seçili ihtiyaçlara göre özet, "Binaya nasıl girilir" (ilk giriş açık, diğerleri katlı; `girisSirasi.js` aynı), temel kriterler, "Ayrıntılar (N)" (yalnızca verisi olan temel olmayan kriterler), eylemler, son güncelleme.
 - "Ortam sesini ölç" (`src/components/kart/SesOlcumu.jsx`, kökteki `ali-buton.jsx`'ten uyarlandı): izin istenmeden önce "Ses kaydedilmez ve hiçbir yere gönderilmez" notu görünür; 10 sn; sonuç yalnızca kategori (Sessiz / Orta / Gürültülü), 47–53 için "Sınıra yakın" notu, 70,0 = Orta; "yaklaşık" ve "Telefon bir desibelmetre değildir". Sonuç hiçbir yere yazılmaz. Mikrofon akışı bitince, iptalde, hata/izin reddinde, sekme gizlenince, sayfadan çıkınca ve kart kapanınca kapatılır; sonuç ve hatalar `role="status"` ile duyurulur. Kategori `src/lib/sesOlcumu.js` → `gurultuOlcumu()` (kural tek yerde). Ali'nin sürümündeki 67–73 "sınıra yakın" bandı ve sonucu dışarı veren geri çağırma kaldırıldı.
+
+## Gizlilik sayfası (2026-12-11)
+
+Kaynak `H4_Sena_Privacy_Ethics_Control_Notes.docx` (repo kökü, git'te izlenmiyor) bir denetim listesidir; 3. hafta politika metninin kendisi değildir. Metin sitenin gerçekte yaptığına göre yazıldı; çelişkiler Mustafa'ya soruldu:
+- **Bölge:** ad verilmeden "Türkiye dışındaki sunucular (Supabase, Vercel)". Bölge repoda yapılandırılmamış; Tokyo/Frankfurt kararı açık.
+- **İletişim / sorumlu:** "GLB 300 Grup 3 proje ekibi", e-posta yok; talepler karttaki "Hatalı bilgi bildir" formuyla (kişisel bilgi yazmadan).
+- **Silme:** bildirimler, teyitler ve hatalı bilgi bildirimleri en geç **31 Ocak 2027**'de silinir (otomatik değil; ekip elle siler).
+- **Anonim kimlik:** belgedeki "localStorage'da rastgele ID" yerine gerçek mekanizma: Supabase anonim oturumu, ilk bildirim/teyitte oluşur, tarayıcıda saklanır, tarayıcı verisi silinince yenisi oluşur. Sena'ya belgeyi güncellemesi iletilecek.
+- **Mikrofon notu:** iki ifade birleşti: "Ses kaydedilmez ve hiçbir yere gönderilmez; yalnızca anlık ses seviyesi hesaplanır."
+- **Toplanan alanlar:** belgedekilere ek olarak bildirim ve teyitte `anonim_id`, bildirim hedefi giriş de olabilir; yazıldı. IP/tarayıcı/konum bizim tablolarımızda yok, ama sağlayıcıların teknik kayıtlarında olabileceği yazıldı ("hiç tutulmaz" denmedi).
+- Belgedeki "Quiet (<50 dB(A) range)" önerisi takım kuralıyla (sayı ve dB(A) yok) çeliştiği için kullanılmadı. Her sayfada kısa gizlilik notu (belge madde 1) bu işin kapsamında değil.

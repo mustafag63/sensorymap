@@ -131,7 +131,7 @@ export const METIN = {
     // Ortam sesini ölç (src/components/kart/SesOlcumu.jsx). Sayı gösterilmez, sonuç kaydedilmez.
     ses: {
       baslik: 'Ortam sesi',
-      gizlilik: 'Ses kaydedilmez ve hiçbir yere gönderilmez. Mikrofon yalnızca 10 saniye açık kalır; tarayıcın izin isteyecek.',
+      gizlilik: 'Ses kaydedilmez ve hiçbir yere gönderilmez; yalnızca anlık ses seviyesi hesaplanır. Mikrofon 10 saniye açık kalır; tarayıcın izin isteyecek.',
       yaklasik: 'Sonuç yaklaşıktır. Telefon bir desibelmetre değildir.',
       olc: 'Ortam sesini ölç',
       olcuyor: 'Ölçülüyor…',
@@ -507,9 +507,79 @@ export const METIN = {
     ],
     haritaVerisi: 'Harita verisi © OpenStreetMap katkıcıları.',
   },
+  // Gizlilik sayfası (2026-12-11). Kaynak: Sena Nur'un 4. hafta kontrol notları; metin sitenin
+  // gerçekte yaptığına göre yazıldı (çelişkiler ve kararlar: docs/KARARLAR.md "Gizlilik sayfası").
+  // Onam formu bu sayfada yayımlanmaz.
   gizlilik: {
     baslik: 'Gizlilik',
-    yerTutucu: 'Gizlilik metni hazırlanıyor ve yakında burada yayımlanacak.',
+    ozet: 'SensoryMap, AGÜ GLB 300 dersi için hazırlanmış ticari olmayan bir öğrenci projesidir. Tıbbi bir araç değildir. Kişisel bilgilerini sormayız; verileri yalnızca GLB 300 ders projesi kapsamında kullanırız.',
+    bolumler: [
+      {
+        baslik: 'Toplamadığımız bilgiler',
+        maddeler: [
+          'Adın, e-posta adresin ya da telefon numaran',
+          'Yaşın',
+          'Tanı ya da sağlık bilgisi',
+          'Konum geçmişin',
+          'Ses kaydı',
+        ],
+        not: 'Siteyi kullanmak için hesap açman gerekmez. Yalnızca gezinmek bizim veritabanımıza hiçbir şey kaydetmez.',
+      },
+      {
+        baslik: 'Kaydettiğimiz bilgiler',
+        metin: 'Yalnızca sen bir katkı yaptığında şu bilgiler kaydedilir:',
+        maddeler: [
+          'Bilgi ekle / düzelt: hangi mekân ya da giriş, hangi bilgi, verdiğin değer, tarih ve anonim kimlik.',
+          'Teyit: hangi bildirimi teyit ettiğin, tarih ve anonim kimlik.',
+          'Hatalı bilgi bildir: hangi mekân, yazdığın açıklama ve tarih. Bu formda anonim kimlik kullanılmaz.',
+        ],
+      },
+      {
+        baslik: 'Anonim kimlik',
+        paragraflar: [
+          'İlk kez bilgi eklediğinde ya da teyit ettiğinde, veritabanı hizmetimiz Supabase senin için rastgele bir anonim kimlik oluşturur ve bu kimlik tarayıcında saklanır. Adın ya da e-postanla hiçbir bağlantısı yoktur.',
+          'Bu kimlik yalnızca kuralları uygulamak için kullanılır: kimse kendi bildirimini teyit edemez ve aynı bildirimi iki kez teyit edemez.',
+          'Tarayıcı verilerini silersen bu kimlik de silinir; bir sonraki katkında yenisi oluşur ve eski katkılarınla bağı kalmaz.',
+        ],
+      },
+      {
+        baslik: 'Bildirim, teyit ve hatalı bilgi',
+        paragraflar: [
+          'Eklediğin bilgi önce “Teyit edilmedi” olarak görünür. Başka iki kişi aynı bilgiyi teyit edince “Doğrulandı” olur.',
+          'Doğrulanmış bir bilgiyle çelişen bildirim, mevcut bilgiyi silmez; kartta “Bu bilgiye itiraz var” notu çıkar.',
+          'Hatalı bilgi bildirimlerini yalnızca proje ekibi görür. Açıklamaya kişisel bilgi yazma.',
+        ],
+      },
+      {
+        baslik: 'Ortam sesi ölçümü',
+        paragraflar: [
+          'Mikrofon yalnızca “Ortam sesini ölç” düğmesine bastığında ve izin verdiğinde, 10 saniye açık kalır.',
+          'Ses kaydedilmez ve hiçbir yere gönderilmez; yalnızca anlık ses seviyesi hesaplanır. Sonuç yalnızca Sessiz / Orta / Gürültülü olarak, yalnızca sana gösterilir ve kaydedilmez.',
+          'Sonuç yaklaşıktır. Telefon bir desibelmetre değildir.',
+        ],
+      },
+      {
+        baslik: 'Veriler nerede tutulur',
+        paragraflar: [
+          'Site Vercel’de, veritabanı Supabase’de barındırılır. Veriler Türkiye dışındaki sunucularda tutulur.',
+          'Bizim tablolarımızda IP adresi, tarayıcı bilgisi ya da konum yoktur. Bu hizmet sağlayıcılar, hizmeti sunmak için kendi teknik kayıtlarında IP adresi gibi bilgileri tutabilir.',
+        ],
+      },
+      {
+        baslik: 'Ne kadar süre saklanır',
+        paragraflar: [
+          'Bildirimler, teyitler ve hatalı bilgi bildirimleri yalnızca GLB 300 ders projesi kapsamında kullanılır ve proje bitince, en geç 31 Ocak 2027’de silinir.',
+        ],
+      },
+      {
+        baslik: 'Hakların ve silme talebi',
+        paragraflar: [
+          'Bu sitedeki verilerden GLB 300 Grup 3 proje ekibi sorumludur.',
+          '6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında; verilerinin işlenip işlenmediğini öğrenme, bilgi isteme, düzeltilmesini ya da silinmesini isteme ve itiraz etme hakların vardır.',
+          'Talebini bir mekân kartındaki “Hatalı bilgi bildir” formuyla iletebilirsin. Adını ya da iletişim bilgini yazma; hangi mekân ve hangi bilgi için, yaklaşık hangi tarihte katkı yaptığını yazman yeterli. Kimliğin anonim olduğu için katkını ancak bu bilgilerle bulabiliriz.',
+        ],
+      },
+    ],
   },
   bulunamadi: { baslik: 'Sayfa bulunamadı', geri: 'Haritaya dön' },
 }
