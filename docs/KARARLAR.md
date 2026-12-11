@@ -43,7 +43,7 @@ SPEC.md'de yazmayan konularda verilen kararlar (en basit çözüm).
 - Panelde yalnızca değiştirilen kriterler kaydedilir; değer boşaltılırsa alan `veri_yok` olur. "Yerinde doğrulandı" değer seçilmeden işaretlenemez.
 - Ölçüm zamanı tarayıcının yerel saatiyle girilir ve ISO (UTC) olarak saklanır.
 - Supabase'de giriş yapan hesap `ekip_uyeleri`'nde değilse panel "ekip üyesi değil" uyarısı ve çıkış düğmesi gösterir.
-- "Ortam sesini ölç" düğmesi `disabled` yerine `aria-disabled` ile devre dışıdır; klavye ve ekran okuyucu "4. haftada eklenecek" açıklamasına ulaşabilsin diye.
+- ~~"Ortam sesini ölç" düğmesi `aria-disabled` ile devre dışı~~ → 2026-12-11'de Ali'nin modülü entegre edildi (aşağıda "Sade arayüz").
 - Kart masaüstünde filtre çubuğunun altında, yalnızca harita/liste alanında açılır; mobilde alttan açılan panel alt bilgiyi örter.
 - Kart kapanınca açan öğe artık yoksa (ör. teyitten sonra mekân başka sonuç grubuna geçti) odak aynı mekânın linkine döner.
 - Filtre/görünüm düğmeleri URL'yi çağrı anındaki `window.location`'dan okur; hızlı ardışık tıklamalarda seçim kaybolmaz.
@@ -135,3 +135,4 @@ Ekip kararları koda ve yeni migration'a (`supabase/migrations/20261127120000_kr
 - Görünüm: her ekranda varsayılan **Liste**; harita `?g=harita` (önceki `g=liste` kararının yerine). Harita zoom kuralları aynı; yakınlaştırma/karo animasyonları kapalı. Menüde "Harita" → "Mekânlar".
 - Mobilde ihtiyaç listesinin altında "Sonuçlara geç" bağlantısı (odak sonuç bölgesine taşınır).
 - Kart: ad, "bina · kat · tür", seçili ihtiyaçlara göre özet, "Binaya nasıl girilir" (ilk giriş açık, diğerleri katlı; `girisSirasi.js` aynı), temel kriterler, "Ayrıntılar (N)" (yalnızca verisi olan temel olmayan kriterler), eylemler, son güncelleme.
+- "Ortam sesini ölç" (`src/components/kart/SesOlcumu.jsx`, kökteki `ali-buton.jsx`'ten uyarlandı): izin istenmeden önce "Ses kaydedilmez ve hiçbir yere gönderilmez" notu görünür; 10 sn; sonuç yalnızca kategori (Sessiz / Orta / Gürültülü), 47–53 için "Sınıra yakın" notu, 70,0 = Orta; "yaklaşık" ve "Telefon bir desibelmetre değildir". Sonuç hiçbir yere yazılmaz. Mikrofon akışı bitince, iptalde, hata/izin reddinde, sekme gizlenince, sayfadan çıkınca ve kart kapanınca kapatılır; sonuç ve hatalar `role="status"` ile duyurulur. Kategori `src/lib/sesOlcumu.js` → `gurultuOlcumu()` (kural tek yerde). Ali'nin sürümündeki 67–73 "sınıra yakın" bandı ve sonucu dışarı veren geri çağırma kaldırıldı.

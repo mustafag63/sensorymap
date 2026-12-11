@@ -1626,8 +1626,31 @@ textarea:disabled {
   margin-top: 0.75rem;
 }
 
+.ses-olcumu h4 {
+  margin: 0 0 0.25rem;
+}
+
 .ses-olcumu .ipucu {
   margin-top: 0.25rem;
+}
+
+.ses-gizlilik {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-left: 4px solid var(--lacivert);
+  background: var(--zemin-gri);
+  font-weight: 600;
+}
+
+.ses-ilerleme {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0.25rem 0;
+}
+
+.ses-sonucu p {
+  margin: 0.25rem 0 0;
 }
 
 .olcum-alanlari {
