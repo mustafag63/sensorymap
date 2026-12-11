@@ -9,9 +9,9 @@ export const DURUMLAR = {
 }
 
 export const SONUC_GRUPLARI = {
-  uygun: { anahtar: 'uygun', baslik: 'Uygun Eşleşme', kisa: 'Uygun eşleşme' },
-  eksik: { anahtar: 'eksik', baslik: 'Bilgi eksik', kisa: 'Bilgi eksik' },
-  uygun_degil: { anahtar: 'uygun_degil', baslik: 'Uygun değil', kisa: 'Uygun değil' },
+  uygun: { anahtar: 'uygun', baslik: 'Uygun Eşleşme', kisa: 'Uygun eşleşme', ikon: '✓' },
+  eksik: { anahtar: 'eksik', baslik: 'Bilgi eksik', kisa: 'Bilgi eksik', ikon: '?' },
+  uygun_degil: { anahtar: 'uygun_degil', baslik: 'Uygun değil', kisa: 'Uygun değil', ikon: '✗' },
 }
 
 // Haritada bina işaretçisinden mekân/giriş işaretçilerine geçilen zoom (SPEC §5.1).
@@ -71,9 +71,25 @@ export const METIN = {
     baslik: 'Mekânlar',
     tumMekanlar: 'Tüm mekânlar',
     bos: 'Bu grupta mekân yok.',
-    uygunOlmayanlariGoster: 'Uygun olmayanları da göster',
-    eksikAlanlar: 'Eksik bilgiler',
+    uygunOlmayanlariGoster: (n) => `Uygun olmayanları göster (${n})`,
+    uygunOlmayanlariGizle: 'Uygun olmayanları gizle',
     sonucOzeti: (u, e, d) => `${u} uygun eşleşme, ${e} bilgi eksik, ${d} uygun değil`,
+    // Oranda Türkçe ek yok: "2 / 3 ihtiyaç doğrulandı"; ekran okuyucu için tam cümle.
+    oran: (d, t) => `${d} / ${t} ihtiyaç doğrulandı`,
+    oranSesli: (d, t) => `${t} ihtiyaçtan ${d} tanesi doğrulandı`,
+    ihtiyaclar: 'Seçtiğin ihtiyaçlar',
+    secimYokNotu: 'İhtiyaçlarını seçersen mekânları sana göre sıralarız.',
+    uygunYokNotu: 'Seçtiğin ihtiyaçların hepsini doğrulanmış olarak karşılayan mekân yok. Bilgi eksik olanlar aşağıda.',
+    sonucYokNotu:
+      'Seçtiğin ihtiyaçları karşılayan ya da bilgisi eksik olan mekân yok: her mekânda en az bir ihtiyaç doğrulanmış olarak karşılanmıyor. Daha az ihtiyaç seçmeyi deneyebilirsin.',
+  },
+
+  // Seçili ihtiyaç başına işaret (✓ / ? / ✗). Renk tek başına anlam taşımaz: ikon + metin.
+  ihtiyacIsaretleri: {
+    dogrulandi: { ikon: '✓', metin: 'Doğrulandı' },
+    teyitsiz: { ikon: '?', metin: 'Teyit edilmedi' },
+    bilgi_yok: { ikon: '?', metin: 'Bilgi yok' },
+    uygun_degil: { ikon: '✗', metin: 'Uygun değil' },
   },
 
   kart: {

@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { FILTRELER, KRITERLER } from '../data/kriterler.js'
 import { METIN } from '../sabitler.js'
 import { VARSAYILAN_TANIMLAR as TANIM, tanimlarOlustur } from './tanimlar.js'
-import { filtreAciklamasi, filtreGrubu, filtreIkonu, ihtiyacGruplari } from './ihtiyac.js'
+import { dizinOlustur } from './dizin.js'
+import { mekanEslesmesi, sonuclariGrupla } from './eslesme.js'
+import {
+  adaGore, filtreAciklamasi, filtreGrubu, filtreIkonu, ihtiyacGruplari, ihtiyacOzeti, listeDurumu, sonuclariSirala,
+} from './ihtiyac.js'
 
 const filtre = (a) => FILTRELER.find((f) => f.anahtar === a)
 const k = (alan, ...degerler) => ({ alan, degerler })
@@ -77,5 +81,133 @@ describe('açıklamalar', () => {
     }
     expect(Object.keys(METIN.ihtiyac.aciklamalar).sort()).toEqual(Object.keys(yazildigi).sort())
     for (const [anahtar, kosullar] of Object.entries(yazildigi)) expect(filtre(anahtar).kosullar, anahtar).toEqual(kosullar)
+  })
+})
+
+// ---------- Oran ve sıralama ----------
+
+const D = 'dogrulanmis'
+const T = 'teyitsiz'
+
+// Bina 1 (giriş 1), mekânlar: [id, ad, kat]; alanlar: [nesne_turu, nesne_id, alan_adi, deger, durum].
+function veri(mekanlar, alanlar) {
+  return dizinOlustur({
+    binalar: [{ id: 1, ad: 'B' }],
+    girisler: [{ id: 1, bina_id: 1, ad: 'G' }],
+    mekanlar: mekanlar.map(([id, ad, kat = 1]) => ({ id, bina_id: 1, ad, tur: 'kafe', kat })),
+    alanlar: alanlar.map(([nesne_turu, nesne_id, alan_adi, deger, durum]) => ({ nesne_turu, nesne_id, alan_adi, deger, durum })),
+  })
+}
+const ozetle = (dizin, id, filtreler) => {
+  const e = mekanEslesmesi(dizin.mekan(id), filtreler, dizin, TANIM)
+  return { sonuc: e.sonuc, ...ihtiyacOzeti(e.detay) }
+}
+const isaretler = (o) => o.satirlar.map((s) => [s.filtre.anahtar, s.isaret])
+
+describe('ihtiyaç oranı (yalnızca gösterim; durum eslesme.js\'ten)', () => {
+  it('VEYA: bir alternatif doğrulanmış sağlıyorsa ✓ (Rampa var = rampa yok ama basamaksız)', () => {
+    const d = veri([[1, 'M']], [['giris', 1, 'rampa_var', 'yok', D], ['giris', 1, 'basamaksiz', 'var', D]])
+    const o = ozetle(d, 1, ['rampa'])
+    expect(o).toMatchObject({ sonuc: 'uygun', toplam: 1, dogrulanan: 1 })
+  })
+
+  it('VEYA: bir alternatif ✗, diğeri teyitsiz → ? (en iyi alternatif teyitsiz)', () => {
+    const d = veri([[1, 'M']], [['giris', 1, 'rampa_var', 'yok', D], ['giris', 1, 'basamaksiz', 'var', T]])
+    const o = ozetle(d, 1, ['rampa'])
+    expect(o.sonuc).toBe('eksik')
+    expect(isaretler(o)).toEqual([['rampa', 'teyitsiz']])
+  })
+
+  it('VE içinde bir koşul teyitsiz → ? ; kat 0 alternatifi doğrulanmış → ✓', () => {
+    const asansor = [['mekan', 1, 'asansor_var', 'var', D], ['mekan', 1, 'asansor_calisiyor', 'evet', T]]
+    expect(isaretler(ozetle(veri([[1, 'M', 2]], asansor), 1, ['asansor']))).toEqual([['asansor', 'teyitsiz']])
+    expect(isaretler(ozetle(veri([[1, 'M', 0]], asansor), 1, ['asansor']))).toEqual([['asansor', 'dogrulandi']])
+  })
+
+  it('VE içinde doğrulanmış "hayır" → ✗ (asansör çalışmıyor)', () => {
+    const d = veri([[1, 'M', 2]], [['mekan', 1, 'asansor_var', 'var', D], ['mekan', 1, 'asansor_calisiyor', 'hayir', D]])
+    expect(isaretler(ozetle(d, 1, ['asansor']))).toEqual([['asansor', 'uygun_degil']])
+  })
+
+  it('veri yok → ? bilgi_yok; teyitsiz → ? teyitsiz; ikisi de doğrulandı sayılmaz', () => {
+    const d = veri([[1, 'M']], [['mekan', 1, 'baskin_isik', 'dogal', T], ['giris', 1, 'basamaksiz', 'var', D]])
+    const o = ozetle(d, 1, ['basamaksiz', 'sessiz', 'dogal_isik'])
+    expect(o).toMatchObject({ sonuc: 'eksik', toplam: 3, dogrulanan: 1 })
+    expect(isaretler(o)).toEqual([['basamaksiz', 'dogrulandi'], ['sessiz', 'bilgi_yok'], ['dogal_isik', 'teyitsiz']])
+  })
+
+  it('ölçüm teyitsiz, kategori doğrulanmış "sessiz" → ? (doğrulandı sayılmaz)', () => {
+    const d = veri([[1, 'M']], [['mekan', 1, 'gurultu_yogun', 'sessiz', D], ['mekan', 1, 'gurultu_yogun_db', '42', T]])
+    expect(isaretler(ozetle(d, 1, ['sessiz']))).toEqual([['sessiz', 'teyitsiz']])
+  })
+
+  it('yüksek oran durumu değiştirmez: 2/3 doğrulanmış ama 1 ✗ → yine Uygun değil', () => {
+    const d = veri([[1, 'M']], [['giris', 1, 'basamaksiz', 'var', D], ['mekan', 1, 'oturma', 'seyrek', D], ['mekan', 1, 'baskin_isik', 'led', D]])
+    const o = ozetle(d, 1, ['basamaksiz', 'dogal_isik', 'seyrek_oturma'])
+    expect(o).toMatchObject({ sonuc: 'uygun_degil', dogrulanan: 2, toplam: 3 })
+  })
+})
+
+describe('sıralama', () => {
+  // Hepsi aynı binada; basamaksiz giriş doğrulanmış (herkes için ✓).
+  const d = veri(
+    [[1, 'Çay ocağı'], [2, 'Atölye'], [3, 'Büfe'], [4, 'Cami avlusu'], [5, 'Depo']],
+    [
+      ['giris', 1, 'basamaksiz', 'var', D],
+      ['mekan', 1, 'oturma', 'seyrek', D], // 2/2 uygun
+      ['mekan', 2, 'oturma', 'seyrek', D], // 2/2 uygun
+      ['mekan', 3, 'oturma', 'seyrek', T], // 1/2 eksik
+      ['mekan', 5, 'oturma', 'sik', D], // 1/2 uygun değil
+    ],
+  )
+  const s = sonuclariSirala(sonuclariGrupla(d.mekanlar, ['basamaksiz', 'seyrek_oturma'], d, TANIM))
+  const adlar = (g) => g.map((o) => o.mekan.ad)
+
+  it('gruplar sabit; grup içinde önce doğrulanan sayısı, sonra Türkçe ad', () => {
+    expect(adlar(s.uygun)).toEqual(['Atölye', 'Çay ocağı'])
+    expect(adlar(s.eksik)).toEqual(['Büfe', 'Cami avlusu'])
+    expect(adlar(s.uygun_degil)).toEqual(['Depo'])
+    expect(s.uygun[0].ozet).toMatchObject({ dogrulanan: 2, toplam: 2 })
+  })
+
+  it('aynı grupta daha çok doğrulanan öne geçer', () => {
+    const d2 = veri(
+      [[1, 'A'], [2, 'B']],
+      [['mekan', 2, 'oturma', 'seyrek', D], ['mekan', 1, 'baskin_isik', 'dogal', T], ['mekan', 2, 'baskin_isik', 'dogal', T]],
+    )
+    const s2 = sonuclariSirala(sonuclariGrupla(d2.mekanlar, ['dogal_isik', 'seyrek_oturma'], d2, TANIM))
+    expect(s2.eksik.map((o) => [o.mekan.ad, o.ozet.dogrulanan])).toEqual([['B', 1], ['A', 0]])
+  })
+
+  it('ihtiyaç seçilmeden: ada göre (Türkçe)', () => {
+    expect(adaGore(d.mekanlar).map((m) => m.ad)).toEqual(['Atölye', 'Büfe', 'Cami avlusu', 'Çay ocağı', 'Depo'])
+  })
+})
+
+describe('liste durumları (boş durumlar)', () => {
+  const g = (u, e, n) => ({ uygun: Array(u).fill({}), eksik: Array(e).fill({}), uygun_degil: Array(n).fill({}) })
+
+  it('hiç ihtiyaç seçilmemişse: secim_yok (oran yok, ada göre liste)', () => {
+    expect(listeDurumu(0, null)).toBe('secim_yok')
+    expect(listeDurumu(0, g(1, 1, 1))).toBe('secim_yok')
+  })
+
+  it('seçim var ama Uygun Eşleşme yok: uygun_yok (Bilgi eksik grubu açık)', () => {
+    expect(listeDurumu(2, g(0, 3, 1))).toBe('uygun_yok')
+  })
+
+  it('tüm mekânlar Uygun değil ya da hiç mekân yok: sonuc_yok', () => {
+    expect(listeDurumu(1, g(0, 0, 5))).toBe('sonuc_yok')
+    expect(listeDurumu(1, g(0, 0, 0))).toBe('sonuc_yok')
+  })
+
+  it('en az bir Uygun Eşleşme: normal', () => {
+    expect(listeDurumu(1, g(1, 0, 4))).toBe('normal')
+  })
+
+  it('gerçek veriyle: bütün mekânlarda ✗ → sonuc_yok', () => {
+    const d = veri([[1, 'A'], [2, 'B']], [['mekan', 1, 'oturma', 'sik', D], ['mekan', 2, 'oturma', 'orta', D]])
+    const s = sonuclariSirala(sonuclariGrupla(d.mekanlar, ['seyrek_oturma'], d, TANIM))
+    expect(listeDurumu(1, s)).toBe('sonuc_yok')
   })
 })

@@ -1,14 +1,12 @@
 import { Link, useLocation } from 'react-router'
-import { mekanTuruEtiketi } from '../data/kriterler.js'
+import { adaGore, listeDurumu } from '../lib/ihtiyac.js'
 import { METIN, SONUC_GRUPLARI } from '../sabitler.js'
-import DurumRozeti from './DurumRozeti.jsx'
+import IhtiyacOzeti from './IhtiyacOzeti.jsx'
 
 function MekanOgesi({ oge, dizin }) {
   const { search } = useLocation()
-  const { mekan, sonuc, detay = [] } = oge
+  const { mekan, sonuc, ozet } = oge
   const bina = dizin.bina(mekan.bina_id)
-  const eksikler = detay.filter((d) => d.sonuc === 'eksik')
-  const saglanmayanlar = detay.filter((d) => d.sonuc === 'saglamaz')
 
   return (
     <li className={`sonuc-ogesi${sonuc ? ` sonuc-${sonuc}` : ''}`}>
@@ -16,26 +14,9 @@ function MekanOgesi({ oge, dizin }) {
         {mekan.ad}
       </Link>
       <p className="sonuc-alt">
-        {mekanTuruEtiketi(mekan.tur)} · {bina?.ad} · {METIN.harita.kat(mekan.kat)}
+        {bina?.ad} · {METIN.harita.kat(mekan.kat)}
       </p>
-      {eksikler.length > 0 && (
-        <div className="eksik-bilgiler">
-          <span className="visually-hidden">{METIN.liste.eksikAlanlar}:</span>
-          <ul>
-            {eksikler.map((d) => (
-              <li key={d.filtre.anahtar}>
-                {d.filtre.etiket} <DurumRozeti durum={d.durum} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-      {saglanmayanlar.length > 0 && (
-        <p className="sonuc-alt">
-          <span aria-hidden="true">✕ </span>
-          {saglanmayanlar.map((d) => d.filtre.etiket).join(', ')}
-        </p>
-      )}
+      {ozet && <IhtiyacOzeti sonuc={sonuc} ozet={ozet} />}
     </li>
   )
 }
@@ -59,24 +40,47 @@ function Grup({ anahtar, ogeler, dizin, baslik }) {
   )
 }
 
-// Harita ekran okuyucuyla kullanılamadığı için zorunlu liste alternatifi (SPEC §5.1).
-export default function SonucListesi({ dizin, filtreVar, gruplar, hepsi, hepsiSec }) {
-  if (!filtreVar) {
+// Sıralı sonuç listesi: Uygun Eşleşme → Bilgi eksik → Uygun değil (varsayılan katlı).
+// gruplar: sonuclariSirala() çıktısı (ihtiyaç seçilmemişse null). Harita ekran okuyucuyla
+// kullanılamadığı için bu liste her zaman erişilebilir alternatiftir (SPEC §5.1).
+export default function SonucListesi({ dizin, seciliSayisi, gruplar, hepsi, hepsiSec, temizle }) {
+  const durum = listeDurumu(seciliSayisi, gruplar)
+
+  if (durum === 'secim_yok') {
     return (
       <div className="sonuc-listesi">
-        <Grup anahtar="tum" baslik={METIN.liste.tumMekanlar} dizin={dizin} ogeler={dizin.mekanlar.map((mekan) => ({ mekan }))} />
+        <p className="liste-notu">{METIN.liste.secimYokNotu}</p>
+        <Grup anahtar="tum" baslik={METIN.liste.tumMekanlar} dizin={dizin} ogeler={adaGore(dizin.mekanlar).map((mekan) => ({ mekan }))} />
       </div>
     )
   }
+
+  const g = (anahtar) => <Grup anahtar={anahtar} baslik={SONUC_GRUPLARI[anahtar].baslik} ogeler={gruplar[anahtar]} dizin={dizin} />
   return (
     <div className="sonuc-listesi">
-      <Grup anahtar="uygun" baslik={SONUC_GRUPLARI.uygun.baslik} ogeler={gruplar.uygun} dizin={dizin} />
-      <Grup anahtar="eksik" baslik={SONUC_GRUPLARI.eksik.baslik} ogeler={gruplar.eksik} dizin={dizin} />
-      <label className="onay-kutusu">
-        <input type="checkbox" checked={hepsi} onChange={(e) => hepsiSec(e.target.checked)} />
-        {METIN.liste.uygunOlmayanlariGoster} ({gruplar.uygun_degil.length})
-      </label>
-      {hepsi && <Grup anahtar="uygun_degil" baslik={SONUC_GRUPLARI.uygun_degil.baslik} ogeler={gruplar.uygun_degil} dizin={dizin} />}
+      {durum === 'sonuc_yok' && (
+        <div className="liste-notu">
+          <p>{METIN.liste.sonucYokNotu}</p>
+          <button type="button" className="dugme dugme-ikincil" onClick={temizle}>
+            {METIN.ihtiyac.temizle}
+          </button>
+        </div>
+      )}
+      {durum === 'uygun_yok' && <p className="liste-notu">{METIN.liste.uygunYokNotu}</p>}
+      {durum === 'normal' && g('uygun')}
+      {durum !== 'sonuc_yok' && g('eksik')}
+      {gruplar.uygun_degil.length > 0 && (
+        <button
+          type="button"
+          className="dugme dugme-ikincil uygun-degil-dugmesi"
+          aria-expanded={hepsi}
+          aria-controls="uygun-degil-grubu"
+          onClick={() => hepsiSec(!hepsi)}
+        >
+          {hepsi ? METIN.liste.uygunOlmayanlariGizle : METIN.liste.uygunOlmayanlariGoster(gruplar.uygun_degil.length)}
+        </button>
+      )}
+      <div id="uygun-degil-grubu">{hepsi && gruplar.uygun_degil.length > 0 && g('uygun_degil')}</div>
     </div>
   )
 }

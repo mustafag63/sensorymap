@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { Outlet, useLocation, useNavigate, useSearchParams } from 'react-router'
 import { useVeri } from '../lib/veriBaglami.js'
 import { sonuclariGrupla } from '../lib/eslesme.js'
+import { sonuclariSirala } from '../lib/ihtiyac.js'
 import { METIN } from '../sabitler.js'
 import Harita from '../components/harita/Harita.jsx'
 import IhtiyacSecici from '../components/IhtiyacSecici.jsx'
@@ -39,6 +40,7 @@ export default function HaritaSayfasi() {
   }
 
   const gruplar = useMemo(() => (dizin ? sonuclariGrupla(dizin.mekanlar, filtreler, dizin, dizin.tanim) : null), [dizin, filtreler])
+  const sirali = useMemo(() => (gruplar && filtreler.length > 0 ? sonuclariSirala(gruplar) : null), [gruplar, filtreler])
   const sonuclar = useMemo(() => {
     const m = new Map()
     if (gruplar) for (const [sonuc, ogeler] of Object.entries(gruplar)) for (const o of ogeler) m.set(o.mekan.id, sonuc)
@@ -76,10 +78,11 @@ export default function HaritaSayfasi() {
             {liste ? (
               <SonucListesi
                 dizin={dizin}
-                filtreVar={filtreler.length > 0}
-                gruplar={gruplar}
+                seciliSayisi={filtreler.length}
+                gruplar={sirali}
                 hepsi={hepsi}
                 hepsiSec={(h) => guncelle({ hepsi: h ? '1' : null })}
+                temizle={() => guncelle({ f: null })}
               />
             ) : (
               <Harita dizin={dizin} sonuclar={sonuclar} />
