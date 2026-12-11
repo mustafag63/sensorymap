@@ -17,6 +17,10 @@ export const SONUC_GRUPLARI = {
 // Haritada bina işaretçisinden mekân/giriş işaretçilerine geçilen zoom (SPEC §5.1).
 export const DETAY_ZOOM = 18
 
+// GEÇİCİ: canlı veritabanında test amaçlı örnek veri var (supabase/kontrol/ornek-veri-ekle.sql).
+// Örnek veri silinince (ornek-veri-sil.sql) false yapın; sitenin üstündeki uyarı kalkar.
+export const ORNEK_VERI_UYARISI = true
+
 export const METIN = {
   uygulamaAdi: 'SensoryMap',
   sayfaBasligi: 'SensoryMap – AGÜ Sümer Kampüsü Erişilebilirlik Haritası',
@@ -24,6 +28,7 @@ export const METIN = {
   menu: { harita: 'Mekânlar', hakkinda: 'Hakkında', gizlilik: 'Gizlilik', panel: 'Ekip paneli', anaMenu: 'Ana menü' },
   ornekVeriModu: 'Örnek veri modu: gösterilen mekânlar gerçek değildir.',
   gizlilikNotu: 'İsim, e-posta ya da ses kaydı toplanmaz.',
+  ornekVeriUyarisi: 'Bazı bilgiler test amaçlı örnek veridir.',
   yukleniyor: 'Yükleniyor…',
   veriHatasi: 'Veriler yüklenemedi. Sayfayı yenileyip tekrar deneyin.',
   kaydedildi: 'Kaydedildi.',

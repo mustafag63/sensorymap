@@ -102,6 +102,7 @@ Bina → giriş → mekân modeliyle birebir. Kat: 0 = giriş katı (sitede "Asa
 - **İzlenmeyen dosyalar (repo kökü, commit'leme):** `ali-buton.jsx` (Ali'nin orijinali; uyarlanmış kopyası sitede), `H4_Sena_Privacy_Ethics_Control_Notes.docx` (Sena'nın denetim listesi; gizlilik sayfası buna göre, çelişkiler KARARLAR.md'de).
 - ⏳ Konumlar tahmini.
 - 🔜 Roller, CSV içe aktarma gelecek işe ertelendi (rol ayrımı yapılmayacak).
+- **⚠ GEÇİCİ ÖRNEK VERİ CANLIDA (11 Aralık):** 88 varsayımsal alan değeri (damga `guncelleme = 2026-12-11 11:11:11.201211+00`). Sitenin üstünde uyarı var (`ORNEK_VERI_UYARISI`). Gerçek kullanıcı testinden ya da gerçek veri girişinden önce silinmeli: `psql "$DB_URL" -f supabase/kontrol/ornek-veri-sil.sql`, sonra `ORNEK_VERI_UYARISI = false`. Ayrıntı: KARARLAR.md "Geçici örnek veri".
 - **Güvenlik:** 11 Aralık'ta veritabanı şifresi Claude Code sohbetine yazıldı → Supabase'de **şifre sıfırlanmalı** ve `~/.sensorymap-db-url` silinmeli.
 
 ## 9. Açık işler (öncelik sırasıyla)

@@ -161,3 +161,12 @@ Kart açılınca yalnızca şunlar görünür (`src/components/kart/KartOzeti.js
 5. **"Tüm bilgiler (N)"** katlı: eski giriş / fiziksel / duyusal listesi olduğu gibi (içinde "Diğer girişler" ve "Ayrıntılar" yine katlı). N = mekân ve bina girişleri için kayıtlı, kartta gösterilen değer sayısı.
 6. **Eylemler:** "Bilgi ekle / düzelt", "Hatalı bilgi bildir", "Ortam sesini ölç". Ses açıklaması yalnızca bu düğmeye basınca görünür; mikrofon ancak "Ölçümü başlat" ile açılır (açıklama izin isteğinden önce görünür). "Telefon bir desibelmetre değildir" kartta yalnızca ses açıklamasında geçer; gürültü notu "Gürültü sayı olarak değil aralık olarak gösterilir." oldu.
 - Teyitsiz bilgi hiçbir satırda ✓ sayılmaz (`kartOzeti.test.js`).
+
+## Geçici örnek veri (2026-12-11)
+
+- Ekip tasarımı dolu haliyle görsün diye canlı veritabanına **88 varsayımsal alan değeri** girildi (`supabase/kontrol/ornek-veri-ekle.sql`): 14 pilot mekân ve 9 giriş. Antrenman salonu ve Fitness Center girişi bilerek boş. "Basamaksız giriş + Asansörle ulaşılabilir + Orta gürültü" seçiminde 5 Uygun, 6 Bilgi eksik (teyitsiz ve veri yok karışık), 4 Uygun değil. 49,5 dB "sınıra yakın" örneği: Çelik grup çalışma odaları.
+- **İşaret:** `alanlar`'da not alanı yok ve `kaynak` yalnızca `ekip`/`kullanici` alıyor. Bu yüzden her örnek satırın `guncelleme` değeri aynı damga: `2026-12-11 11:11:11.201211+00` (ORNEK_VERI_2026-12-11).
+- Yalnızca boş alanlara yazıldı (`on conflict do nothing`); 31 gerçek değer birebir aynı kaldı. Yazma panelin yoluyla yapıldı: `authenticated` rolü + ekip üyesi kimliği → RLS ve `alan_kontrol` trigger'ı devrede; hiçbiri kapatılmadı.
+- **Silme:** `supabase/kontrol/ornek-veri-sil.sql` yalnızca bu damgalı satırları siler. Ekip bir örnek değeri panelden değiştirirse damga değişir ve o satır silinmez. Yerel PG 15'te canlının kopyasıyla denendi: ekleme 88, tekrar ekleme durur, ekip olmayan kimlik reddedilir, silme sonrası veri birebir öncekiyle aynı. Öncesinde yedek alındı (`~/sensorymap-yedek/yedek-2026-12-11-ornek-oncesi.*`).
+- Sitenin üstünde "Bazı bilgiler test amaçlı örnek veridir." uyarısı: `src/sabitler.js` → `ORNEK_VERI_UYARISI`. Veri silinince `false` yapılacak.
+- Kart, ortam satırı: ihtiyaç seçili değilken ✓ yerine "Doğrulandı" yazısı (✓ "ihtiyacı karşılıyor" gibi okunmasın).

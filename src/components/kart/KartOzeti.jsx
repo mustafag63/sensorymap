@@ -22,8 +22,12 @@ function ortamMetni({ parcalar }, degerMetni) {
     .join(' · ')
 }
 
-/** İkon + başlık + kısa sonuç + ✓ / ? / ✗. Bilgi yoksa yalnızca "Bilgi yok". */
-function Satir({ ikon, baslik, durum, metin }) {
+/**
+ * İkon + başlık + kısa sonuç + ✓ / ? / ✗. Bilgi yoksa yalnızca "Bilgi yok".
+ * yaziyla: ✓ yerine "Doğrulandı" yazısı (ortam satırı, ihtiyaç seçili değilken: ✓ "ihtiyacını
+ * karşılıyor" gibi okunmasın; burada yalnızca bilginin doğrulandığını söyler).
+ */
+function Satir({ ikon, baslik, durum, metin, yaziyla = false }) {
   const bilgiYok = durum === 'bilgi_yok'
   const i = METIN.ihtiyacIsaretleri[durum]
   return (
@@ -33,7 +37,8 @@ function Satir({ ikon, baslik, durum, metin }) {
         <span className="ozet-baslik">{baslik}</span>
         <span>{bilgiYok ? O.bilgiYok : metin}</span>
       </span>
-      {!bilgiYok && (
+      {!bilgiYok && yaziyla && durum === 'dogrulandi' && <span className="ozet-isaret-yazi">{i.metin}</span>}
+      {!bilgiYok && !(yaziyla && durum === 'dogrulandi') && (
         <span className="ozet-isaret">
           <span className="ihtiyac-durumu-ikon" aria-hidden="true">
             {i.ikon}
@@ -86,7 +91,7 @@ export default function KartOzeti({ mekan, dizin, eslesme, bilgiEkle }) {
             durum={kat.durum}
             metin={kat.tur === 'giris_kati' ? O.katMetni.giris_kati : O.katMetni[kat.durum]?.(katAdi)}
           />
-          <Satir ikon="ses" baslik={O.ortam} durum={ortam.durum} metin={ortamMetni(ortam, degerMetni)} />
+          <Satir ikon="ses" baslik={O.ortam} durum={ortam.durum} metin={ortamMetni(ortam, degerMetni)} yaziyla={!eslesme} />
         </ul>
       ) : (
         <div className="liste-notu">

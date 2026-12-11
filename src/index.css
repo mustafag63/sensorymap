@@ -102,6 +102,17 @@ h5 {
   text-decoration-thickness: 3px;
 }
 
+/* Geçici örnek veri uyarısı (sabitler.js → ORNEK_VERI_UYARISI) */
+.ornek-veri-uyarisi {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0.4rem 1rem;
+  border-bottom: 2px solid var(--sari-cizgi);
+  background: var(--sari-zemin);
+  color: var(--sari-metin);
+  font-weight: 700;
+}
+
 .app-main {
   flex: 1 1 auto;
   min-height: 0;
@@ -684,6 +695,14 @@ textarea:disabled {
 .ozet-isaret {
   flex: 0 0 auto;
   font-size: 1.25rem;
+}
+
+.ozet-isaret-yazi {
+  flex: 0 0 auto;
+  align-self: center;
+  color: var(--yesil-metin);
+  font-size: 0.95rem;
+  font-weight: 700;
 }
 
 .tum-bilgiler-dugmesi {
