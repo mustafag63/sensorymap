@@ -10,6 +10,10 @@ export default function Altbilgi() {
           <strong>{METIN.ornekVeriModu}</strong>
         </p>
       )}
+      {/* Kısa gizlilik notu her sayfada (Sena Nur'un 4. hafta kontrol notu). */}
+      <p className="gizlilik-notu">
+        {METIN.gizlilikNotu} <Link to="/gizlilik">{METIN.menu.gizlilik}</Link>
+      </p>
       <Link to="/panel">{METIN.menu.panel}</Link>
     </footer>
   )

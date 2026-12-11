@@ -23,6 +23,7 @@ export const METIN = {
   icerigeGec: 'İçeriğe geç',
   menu: { harita: 'Mekânlar', hakkinda: 'Hakkında', gizlilik: 'Gizlilik', panel: 'Ekip paneli', anaMenu: 'Ana menü' },
   ornekVeriModu: 'Örnek veri modu: gösterilen mekânlar gerçek değildir.',
+  gizlilikNotu: 'İsim, e-posta ya da ses kaydı toplanmaz.',
   yukleniyor: 'Yükleniyor…',
   veriHatasi: 'Veriler yüklenemedi. Sayfayı yenileyip tekrar deneyin.',
   kaydedildi: 'Kaydedildi.',

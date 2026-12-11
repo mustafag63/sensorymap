@@ -131,6 +131,16 @@ h5 {
   min-height: 44px;
 }
 
+.gizlilik-notu {
+  margin: 0 auto 0 0;
+}
+
+/* Cümle içindeki bağlantı satır içinde kalır (WCAG 2.5.8 satır içi istisnası). */
+.app-footer .gizlilik-notu a {
+  display: inline;
+  min-height: 0;
+}
+
 .ornek-mod {
   margin: 0;
   padding: 0.25rem 0.5rem;
@@ -708,16 +718,22 @@ textarea:disabled {
     text-align: left;
   }
 
-  /* Alt bilgi tek satır: not daralıp kırılır, link yanında kalır. */
+  /* Alt bilgi: örnek veri notu (varsa) üstte tam satır; gizlilik notu ve panel linki altta. */
   .app-footer {
-    flex-wrap: nowrap;
+    gap: 0 0.75rem;
     padding: 0.25rem 0.75rem;
   }
 
   .ornek-mod {
-    flex: 1 1 0;
+    flex: 1 1 100%;
     min-width: 0;
     font-size: 0.75rem;
+  }
+
+  .gizlilik-notu {
+    flex: 1 1 0;
+    min-width: 0;
+    font-size: 0.8125rem;
   }
 
   .app-footer a {
