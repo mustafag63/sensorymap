@@ -41,12 +41,30 @@ export const METIN = {
   },
 
   filtre: {
-    bolgeEtiketi: 'Filtreler',
-    secili: (n) => (n === 0 ? 'Filtre seçilmedi' : `${n} filtre seçili`),
-    temizle: 'Temizle',
     gorunum: 'Görünüm',
     haritaGorunumu: 'Harita',
     listeGorunumu: 'Liste',
+  },
+
+  // Ana sayfadaki ihtiyaç seçimi (filtreler). Gruplar kriterlerden türetilir (src/lib/ihtiyac.js).
+  ihtiyac: {
+    baslik: 'Sana uygun mekânı bul',
+    giris: 'İhtiyaçlarını seç; mekânları doğrulanmış bilgilere göre sıralayalım.',
+    gruplar: { fiziksel: 'Fiziksel erişim', duyusal: 'Duyusal ortam', diger: 'Diğer' },
+    secili: (n) => (n === 0 ? 'Henüz ihtiyaç seçilmedi' : `${n} ihtiyaç seçili`),
+    temizle: 'Seçimi temizle',
+    // Yedek açıklamalar: filtrenin panelde yazılmış açıklaması boşsa gösterilir.
+    // Her metin filtrenin koşullarıyla örtüşmeli (ihtiyac.test.js denetler). Sayı, dB ve tanı yok.
+    aciklamalar: {
+      basamaksiz: 'Binanın en az bir kapısına basamak çıkmadan girilebiliyor.',
+      rampa: 'Binanın en az bir girişinde rampa var ya da giriş basamaksız.',
+      asansor: 'Mekân giriş katında ya da çalışan bir asansörle ulaşılabiliyor.',
+      sessiz: 'En kalabalık saatte bile sessiz; kütüphane gibi.',
+      orta_gurultu: 'En kalabalık saatte en fazla sohbet düzeyinde ses; sessiz yerler de dahil.',
+      dogal_isik: 'Ortamı çoğunlukla gün ışığı aydınlatıyor.',
+      floresan_yok: 'Tavanda açıkta, çıplak floresan tüp yok.',
+      seyrek_oturma: 'Masalar arası geniş; aralardan rahatça geçilebiliyor.',
+    },
   },
 
   liste: {

@@ -4,7 +4,7 @@ import { useVeri } from '../lib/veriBaglami.js'
 import { sonuclariGrupla } from '../lib/eslesme.js'
 import { METIN } from '../sabitler.js'
 import Harita from '../components/harita/Harita.jsx'
-import FiltreCubugu from '../components/FiltreCubugu.jsx'
+import IhtiyacSecici from '../components/IhtiyacSecici.jsx'
 import SonucListesi from '../components/SonucListesi.jsx'
 
 // URL: ?f=basamaksiz,sessiz (filtreler) &g=liste (görünüm) &hepsi=1 (uygun olmayanlar)
@@ -48,41 +48,47 @@ export default function HaritaSayfasi() {
   return (
     <div className="harita-sayfasi">
       <h1 className="visually-hidden">{METIN.sayfaBasligi}</h1>
-      <FiltreCubugu
-        secili={filtreler}
-        degistir={degistir}
-        temizle={() => guncelle({ f: null })}
-        liste={liste}
-        gorunumSec={(l) => guncelle({ g: l ? 'liste' : null })}
-      />
-      <p className="visually-hidden" aria-live="polite">
-        {filtreler.length > 0 && gruplar
-          ? METIN.liste.sonucOzeti(gruplar.uygun.length, gruplar.eksik.length, gruplar.uygun_degil.length)
-          : ''}
-      </p>
-      {yukleniyor && <p className="durum-mesaji">{METIN.yukleniyor}</p>}
-      {hata && (
-        <p className="durum-mesaji hata-mesaji" role="alert">
-          {METIN.veriHatasi}
-        </p>
-      )}
-      {dizin && (
-        <div className="harita-alani">
-          {liste ? (
-            <SonucListesi
-              dizin={dizin}
-              filtreVar={filtreler.length > 0}
-              gruplar={gruplar}
-              hepsi={hepsi}
-              hepsiSec={(h) => guncelle({ hepsi: h ? '1' : null })}
-            />
-          ) : (
-            <Harita dizin={dizin} sonuclar={sonuclar} />
-          )}
-          {/* Kart, filtre çubuğunu örtmesin diye yalnızca harita/liste alanında açılır. */}
-          <Outlet />
+      <div className="ihtiyac-sutunu">
+        <IhtiyacSecici secili={filtreler} degistir={degistir} temizle={() => guncelle({ f: null })} />
+      </div>
+      <div className="sonuc-sutunu">
+        <div className="gorunum-secici" role="group" aria-label={METIN.filtre.gorunum}>
+          <button type="button" className="dugme dugme-kucuk" aria-pressed={!liste} onClick={() => guncelle({ g: null })}>
+            {METIN.filtre.haritaGorunumu}
+          </button>
+          <button type="button" className="dugme dugme-kucuk" aria-pressed={liste} onClick={() => guncelle({ g: 'liste' })}>
+            {METIN.filtre.listeGorunumu}
+          </button>
         </div>
-      )}
+        <p className="visually-hidden" aria-live="polite">
+          {filtreler.length > 0 && gruplar
+            ? METIN.liste.sonucOzeti(gruplar.uygun.length, gruplar.eksik.length, gruplar.uygun_degil.length)
+            : ''}
+        </p>
+        {yukleniyor && <p className="durum-mesaji">{METIN.yukleniyor}</p>}
+        {hata && (
+          <p className="durum-mesaji hata-mesaji" role="alert">
+            {METIN.veriHatasi}
+          </p>
+        )}
+        {dizin && (
+          <div className="harita-alani">
+            {liste ? (
+              <SonucListesi
+                dizin={dizin}
+                filtreVar={filtreler.length > 0}
+                gruplar={gruplar}
+                hepsi={hepsi}
+                hepsiSec={(h) => guncelle({ hepsi: h ? '1' : null })}
+              />
+            ) : (
+              <Harita dizin={dizin} sonuclar={sonuclar} />
+            )}
+            {/* Kart, filtre çubuğunu örtmesin diye yalnızca harita/liste alanında açılır. */}
+            <Outlet />
+          </div>
+        )}
+      </div>
     </div>
   )
 }
