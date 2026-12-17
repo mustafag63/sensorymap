@@ -1,4 +1,5 @@
 import { useId, useMemo } from 'react'
+import 'leaflet/dist/leaflet.css'
 import { MapContainer, Marker, TileLayer, useMapEvents } from 'react-leaflet'
 import L from 'leaflet'
 import KaydirmadanOdak from './KaydirmadanOdak.jsx'

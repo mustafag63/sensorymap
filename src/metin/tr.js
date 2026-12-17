@@ -27,6 +27,7 @@ export const METIN = {
 
   harita: {
     bolgeEtiketi: 'Kampüs haritası',
+    yukleniyor: 'Harita yükleniyor…',
     yakinlastir: 'Yakınlaştır',
     uzaklastir: 'Uzaklaştır',
     mekanSayisi: (n) => `${n} mekân`,
@@ -39,7 +40,7 @@ export const METIN = {
     lejantNot: 'İhtiyaç seçince mekân işaretleri sonuca göre değişir.',
     lejantOgeler: {
       bina: 'Bina ve içindeki mekân sayısı (yakınlaşınca mekânlar ve girişler görünür)',
-      uygun: 'Uygun eşleşme: dolu',
+      uygun: 'Uygun: dolu',
       eksik: 'Bilgi eksik: kesikli kenar',
       uygun_degil: 'Uygun değil: soluk',
       giris: 'Giriş',

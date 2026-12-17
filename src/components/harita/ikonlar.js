@@ -11,6 +11,9 @@ export const KAPI_SVG =
 export const BASAMAKSIZ_SVG =
   '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 20h20v2H2v-2Zm2-2L20 8v10H4Zm12-4.4L10.6 17H16v-3.4Z"/></svg>'
 
+// Ekran okuyucu için parçalar arasında gizli ayraç: "Ana Bina, 3 mekân" ("Ana Bina3 mekân" değil).
+const AYRAC = '<span class="visually-hidden">, </span>'
+
 function sonucParcalari(sonuc) {
   if (!sonuc) return { sinif: '', metin: '' }
   return { sinif: ` sonuc-${sonuc}`, metin: `<span class="visually-hidden">, ${kac(SONUC_GRUPLARI[sonuc].kisa)}</span>` }
@@ -23,7 +26,7 @@ function ikon(html) {
 export function binaIkonu(bina, mekanSayisi, sonuc) {
   const s = sonucParcalari(sonuc)
   return ikon(
-    `<span class="isaret isaret-bina${s.sinif}"><span class="isaret-ad">${kac(bina.ad)}</span>` +
+    `<span class="isaret isaret-bina${s.sinif}"><span class="isaret-ad">${kac(bina.ad)}</span>${AYRAC}` +
       `<span class="isaret-rozet">${kac(METIN.harita.mekanSayisi(mekanSayisi))}</span>${s.metin}</span>`,
   )
 }
@@ -39,6 +42,6 @@ export function girisIkonu(giris, basamaksiz, onerilen = false) {
   const etiket = yazilar.length ? `<span class="isaret-ad">${kac(yazilar.join(' · '))}</span>` : ''
   return ikon(
     `<span class="isaret isaret-giris${basamaksiz ? ' basamaksiz' : ''}${onerilen ? ' onerilen' : ''}">${basamaksiz ? BASAMAKSIZ_SVG : KAPI_SVG}${etiket}` +
-      `<span class="visually-hidden">${kac(METIN.harita.giris)}: ${kac(giris.ad)}</span></span>`,
+      `${etiket ? AYRAC : ''}<span class="visually-hidden">${kac(METIN.harita.giris)}: ${kac(giris.ad)}</span></span>`,
   )
 }

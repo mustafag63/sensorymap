@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { Suspense, lazy, useMemo, useState } from 'react'
 import { Outlet, useLocation, useMatch, useNavigate, useSearchParams } from 'react-router'
 import { useVeri } from '../lib/veriBaglami.js'
 import { sonuclariGrupla } from '../lib/eslesme.js'
@@ -7,12 +7,14 @@ import { mekanAra } from '../lib/arama.js'
 import { binaGecisi, kartGecisi } from '../lib/kartGecisi.js'
 import { useDuyusalMod } from '../lib/duyusalMod.js'
 import { METIN } from '../sabitler.js'
-import Harita from '../components/harita/Harita.jsx'
 import IhtiyacSecici from '../components/IhtiyacSecici.jsx'
 import SonucListesi from '../components/SonucListesi.jsx'
 import Ikon from '../components/Ikon.jsx'
 import GirisBandi from '../components/GirisBandi.jsx'
 import AramaKutusu from '../components/AramaKutusu.jsx'
+
+// Leaflet yalnızca harita görünümü açılınca yüklenir (B-13); liste haritasız tam çalışır.
+const Harita = lazy(() => import('../components/harita/Harita.jsx'))
 
 // Mobilde ihtiyaç listesi uzun: sonuçlara atlayıp odağı oraya taşır.
 function sonuclaraGec(e) {
@@ -163,7 +165,9 @@ export default function HaritaSayfasi() {
                   temizle={() => guncelle({ f: null })}
                 />
               ) : (
-                <Harita dizin={dizin} sonuclar={sonuclar} gorunur={gorunur} secili={secili} />
+                <Suspense fallback={<p className="durum-mesaji">{METIN.harita.yukleniyor}</p>}>
+                  <Harita dizin={dizin} sonuclar={sonuclar} gorunur={gorunur} secili={secili} />
+                </Suspense>
               )}
             </div>
           )}

@@ -571,7 +571,8 @@ textarea:disabled {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  min-height: 32px;
+  /* Dokunma hedefi 44 px (B-16). */
+  min-height: 44px;
   padding: 0.15rem 0.5rem;
   border: 2px solid var(--mavi);
   border-radius: 6px;
@@ -2480,7 +2481,7 @@ textarea:disabled {
 }
 
 .panel-isaret {
-  min-height: 28px;
+  min-height: 44px;
   font-size: var(--y-mini);
   gap: 0.25rem;
 }
