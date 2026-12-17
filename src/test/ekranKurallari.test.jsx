@@ -119,3 +119,17 @@ describe('güvenilirlik etiketi (K-1)', () => {
     }
   })
 })
+
+describe('ihtiyaç seçimi (K-1)', () => {
+  it('seçili ihtiyaçta ✓ yok; seçili olduğu aria-pressed ve "Seçili" sözcüğüyle belli', async () => {
+    const kap = await ciz('/?f=sessiz,basamaksiz')
+    const dugmeler = [...kap.querySelectorAll('.ihtiyac-secici button.ihtiyac')]
+    expect(dugmeler.length).toBeGreaterThan(0)
+    for (const d of dugmeler) {
+      expect(d.textContent).not.toContain('✓')
+      const basili = d.getAttribute('aria-pressed') === 'true'
+      expect(d.querySelector('.ihtiyac-isaret').textContent).toBe(basili ? METIN.ihtiyac.seciliIsaret : METIN.ihtiyac.secIsaret)
+    }
+    expect(dugmeler.filter((d) => d.getAttribute('aria-pressed') === 'true')).toHaveLength(2)
+  })
+})
