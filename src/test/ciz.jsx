@@ -11,13 +11,13 @@ import BinaPaneli from '../components/BinaPaneli.jsx'
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
 /** Ana sayfayı (liste + açık kart ya da bina paneli) `yol` adresinde çizer. Kök öğeyi ve kapatıcıyı döndürür. */
-export async function sayfaCiz(dizin, yol) {
+export async function sayfaCiz(dizin, yol, baglam = {}) {
   const kap = document.createElement('div')
   document.body.append(kap)
   const kok = createRoot(kap)
   await act(async () => {
     kok.render(
-      <VeriBaglami.Provider value={{ dizin, yukleniyor: false, hata: null, yenile() {} }}>
+      <VeriBaglami.Provider value={{ dizin, yukleniyor: false, hata: null, yenile() {}, ...baglam }}>
         <MemoryRouter initialEntries={[yol]}>
           <Routes>
             <Route path="/" element={<HaritaSayfasi />}>

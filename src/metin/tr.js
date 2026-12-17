@@ -21,7 +21,9 @@ export const METIN = {
     'Sitenin dolu hâlini görebilmek için bazı mekânlara test amaçlı, varsayımsal bilgiler girildi. Gerçek ölçümler girilince bu bilgiler silinecek ve bu not kalkacak. Kararını yalnızca bu bilgilere dayandırma.',
   ornekVeriBolgesi: 'Örnek veri uyarısı',
   yukleniyor: 'Yükleniyor…',
-  veriHatasi: 'Veriler yüklenemedi. Sayfayı yenileyip tekrar deneyin.',
+  veriHatasi: 'Mekân bilgileri yüklenemedi. İnternet bağlantını kontrol edip tekrar dene.',
+  tekrarDene: 'Tekrar dene',
+  deneniyor: 'Tekrar deneniyor…',
   kaydedildi: 'Kaydedildi.',
   islemHatasi: 'İşlem tamamlanamadı',
 
@@ -337,7 +339,8 @@ export const METIN = {
       kaydedilmedi: 'Bu sonuç yalnızca sana gösterilir; kaydedilmez ve mekânın bilgisini değiştirmez.',
       https: 'Mikrofon için sitenin güvenli bağlantıyla (https) açılması gerekir.',
       desteklenmiyor: 'Bu tarayıcı mikrofonla ses ölçümünü desteklemiyor.',
-      izinYok: 'Mikrofon izni verilmedi; ölçüm yapılmadı.',
+      izinYok:
+        'Mikrofon izni verilmedi; ölçüm yapılmadı. İzni tarayıcının adres çubuğundaki kilit simgesinden açabilirsin. Ölçüm yapmadan da kartı kullanabilirsin.',
       cihazYok: 'Mikrofon kullanılamadı; ölçüm yapılmadı.',
       durduruldu: 'Sayfadan ayrıldığın için ölçüm durduruldu; mikrofon kapatıldı.',
     },

@@ -2881,3 +2881,60 @@ textarea:disabled {
   width: 100%;
   margin-bottom: 0.5rem;
 }
+
+/* ---------- Durum ekranları (B-11) ---------- */
+.iskelet-kap {
+  padding: var(--b2) var(--b4);
+}
+
+.iskelet {
+  display: grid;
+  gap: var(--b3);
+  margin: var(--b3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Statik iskelet: hareket yok (duyusal hassasiyet); yalnızca yer tutar. */
+.iskelet-oge {
+  display: grid;
+  gap: var(--b2);
+  min-height: 7.5rem;
+  padding: var(--b4);
+  border: var(--cizgi-ince) solid var(--cizgi);
+  border-radius: var(--r-yuzey);
+  background: var(--yuzey);
+}
+
+.iskelet-cizgi {
+  display: block;
+  width: 70%;
+  height: 0.9rem;
+  border-radius: var(--r-kucuk);
+  background: var(--cizgi);
+}
+
+.iskelet-uzun {
+  width: 55%;
+  height: 1.2rem;
+}
+
+.iskelet-kisa {
+  width: 40%;
+}
+
+.hata-kutusu {
+  display: grid;
+  justify-items: start;
+  gap: var(--b3);
+  margin: var(--b3) var(--b4);
+  padding: var(--b4);
+  border: var(--cizgi-kalin) solid var(--hata);
+  border-radius: var(--r-yuzey);
+  background: var(--hata-zemin);
+  color: var(--metin);
+}
+
+.hata-kutusu p {
+  margin: 0;
+}

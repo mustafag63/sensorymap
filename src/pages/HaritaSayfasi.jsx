@@ -11,6 +11,7 @@ import IhtiyacSecici from '../components/IhtiyacSecici.jsx'
 import SonucListesi from '../components/SonucListesi.jsx'
 import Ikon from '../components/Ikon.jsx'
 import GirisBandi from '../components/GirisBandi.jsx'
+import DurumEkrani from '../components/DurumEkrani.jsx'
 import AramaKutusu from '../components/AramaKutusu.jsx'
 
 // Leaflet yalnızca harita görünümü açılınca yüklenir (B-13); liste haritasız tam çalışır.
@@ -26,7 +27,7 @@ function sonuclaraGec(e) {
 
 // URL: ?f=basamaksiz,sessiz (filtreler) &q=kutuphane (arama) &g=harita (görünüm; varsayılan liste) &hepsi=1 (uygun olmayanlar)
 export default function HaritaSayfasi() {
-  const { dizin, yukleniyor, hata } = useVeri()
+  const { dizin, yukleniyor, hata, yenile } = useVeri()
   const [params] = useSearchParams()
   const location = useLocation()
   const { pathname } = location
@@ -145,12 +146,7 @@ export default function HaritaSayfasi() {
               ? METIN.liste.sonucOzeti(gruplar.uygun.length, gruplar.eksik.length, gruplar.uygun_degil.length)
               : ''}
           </p>
-          {yukleniyor && <p className="durum-mesaji">{METIN.yukleniyor}</p>}
-          {hata && (
-            <p className="durum-mesaji hata-mesaji" role="alert">
-              {METIN.veriHatasi}
-            </p>
-          )}
+          {!dizin && <DurumEkrani yukleniyor={yukleniyor} hata={hata} yenile={yenile} />}
           {dizin && (
             <div className="harita-alani">
               {liste ? (
