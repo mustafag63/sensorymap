@@ -232,6 +232,8 @@ export const METIN = {
     pratik: {
       baslik: 'Gitmeden önce',
       girisBaslik: 'Önerilen giriş',
+      // Önerilen giriş yoksa başlık "Önerilen giriş" olmaz (SPEC §5.3).
+      girisBaslikYok: 'Giriş',
       girisTur: { basamaksiz: 'basamaksız', rampa: 'rampalı' },
       kapi: (m) => `Kapı ${m}`,
       esik: (m) => `Eşik ${m}`,
@@ -269,7 +271,7 @@ export const METIN = {
     // Yoğun saat gürültüsü için ±3 dB notları (src/data/kriterler.js gurultuNotlari).
     gurultuNot: {
       bilinmiyor: 'Sınıra yakınlık bilinmiyor: sayısal ölçüm yok.',
-      sessiz_orta: 'Ölçüm Sessiz/Orta sınırına yakın (±3 dB); “Sessiz” filtresinde uygun sayılmaz.',
+      sessiz_orta: 'Ölçüm Sessiz ile Orta arasındaki sınıra yakın; “Sessiz” ihtiyacında uygun sayılmaz.',
       celiski: 'Sayısal ölçüm bu aralıkla çelişiyor; filtrelerde ölçüm esas alınır.',
       olcum_teyitsiz: 'Sayısal ölçüm henüz doğrulanmadı; filtrelerde “Bilgi eksik” sayılır.',
     },
