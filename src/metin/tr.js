@@ -32,7 +32,7 @@ export const METIN = {
     yukleniyor: 'Harita yükleniyor…',
     yakinlastir: 'Yakınlaştır',
     uzaklastir: 'Uzaklaştır',
-    mekanSayisi: (n) => `${n} mekân`,
+    mekanSayisi: (n) => (n === 0 ? 'yalnızca girişler' : `${n} mekân`),
     katListesi: 'Kat kat mekânlar',
     kat: (k) => (k === 0 ? 'Giriş katı' : k > 0 ? `${k}. kat` : `Bodrum ${-k}`),
     giris: 'Giriş',

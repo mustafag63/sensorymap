@@ -267,3 +267,41 @@ Bu kararlar iki tasarım yönü için de geçerli; Aşama 3'te kabul ölçütüd
 **K-7 · Kullanıcı testi bulguları:** `docs/kullanici-testi.md` sonra eklenecek; 4. bölüm o zaman eşleştirilir.
 
 Bu kararlarla ilk 10 listesindeki 2. madde (terim sistemi) K-1'e göre uygulanır: puan rozeti betimleyici hâle getirilmez, kaldırılır.
+
+---
+
+## 7. Aşama 3 sonu: bulguların durumu (2026-12-18)
+
+| Bulgu | Durum | Nasıl / neden |
+|---|---|---|
+| B-01 Kritik (yazı %200) | Kapandı | Kabuk sayfa akışında; `npm run kabul` 320 px ve yazı %200'de (375/1280) taşma yok, menü ve "Kapat" ekranda. |
+| B-02 Yüksek (sabit kabuk) | Kapandı | Menü, bant, alt bilgi sabit değil; kabul testi `position` denetler. Bant tek satır. |
+| B-03 Yüksek (eksikten katkıya yol) | Kapandı | "Bu bilgiyi biliyorum" (form eksik kriter seçili); "Doğrulanmayı bekleyen bilgiler" kartta görünür. |
+| B-04 Yüksek (iki anlamlı "Uygun", ✓) | Kapandı | Güvenilirlik ve uygunluk ayrı katman; ✓ yalnızca Uygun. Testler: `ekranKurallari.test.jsx`. |
+| B-05 Yüksek (durumların anlamı) | Kapandı | Plakanın ve grup başlığının altında tek cümle; Hakkında tanımı düzeltildi. |
+| B-06 Yüksek (bina düzeyinde giriş) | Kapandı | `/bina/:id` bina paneli. |
+| B-07 Orta (asansör ölçüleri) | Kapandı | Kat satırının altında. |
+| B-08 Orta (token yok) | Kapandı | `src/stil/tokenlar.css`. |
+| B-09 Orta (işaretçiler) | Kısmen | Ayraçlı adlar, 44 px, mekânsız binada "yalnızca girişler" yapıldı. Etiket çakışması ve lejantın yeri açık: harita ikinci planda (liste varsayılan, duyusal modda hiç yok); kümeleme bağımlılık gerektirir. |
+| B-10 Orta (panel) | Kapandı | axe ihlali giderildi, sekmeler ızgara, örnek veri notu bir kez. |
+| B-11 Orta (durum ekranları) | Kapandı | İskelet, "Tekrar dene". Bildirim gönderiminde ağ hatası örnek modda denenemez; mesaj `METIN.islemHatasi` ile gösteriliyor. |
+| B-12 Orta (yoğunluk) | Kısmen | Puan rozetleri kalktı; liste satırında olgu satırları iki tane. Uygun satırlar hâlâ tek tek listeleniyor (hangi ihtiyacın karşılandığı açık kalsın diye). |
+| B-13 Düşük (paket) | Kapandı | Ana paket 579 → 365 KB. |
+| B-14 Düşük (saat) | Karar | K-5: saat gösterilmez. |
+| B-15 Düşük (mikrofon izni) | Kapandı | İznin nereden açılacağı yazıyor. |
+| B-16 Düşük (küçük hedefler) | Kapandı | Başlık bağlantısı, "İçeriğe geç", alt bilgi bağlantısı ≥ 44 px. |
+
+**Dokunulmaz kurallar ve testleri:**
+
+| Kural | Test |
+|---|---|
+| Durum yalnızca kütüphanelerden | Arayüz testleri sonucu `mekanEslesmesi()` ile karşılaştırır (`ekranKurallari.test.jsx`). |
+| Teyitsiz/eksik asla ✓ / Uygun değil | ✓ yalnızca `data-uygunluk="uygun"` içinde (liste ve kart, 6 ihtiyaç kümesi); doğrulanmamış mekân Uygun grubunda yok. |
+| Önerilen giriş kuralı ve sabit metin | Kart ve bina panelinde iki yönde. |
+| dB görünmez | Liste ve kart, 6 ihtiyaç kümesi; bina paneli; ses ölçümü kayıtlı satırında rakam yok. |
+| Ses kaydedilmez, mikrofon kapanır | `sesOlcumu.test.js`. |
+| Liste haritasız tam işlevli | Duyusal mod testi (harita yok, liste ve bağlantılar var); harita ayrı parça. |
+| WCAG 2.2 AA, 375 px, klavye | `npm run kabul` (axe-core, taşma), `npm run klavye`. |
+| Gizlilik notu ve örnek veri bandı | Kabuk her sayfada; kabul testi bandın sabit olmadığını denetler; duyusal mod notu birebir test. |
+
+Önce/sonra: `docs/ux/once-sonra/` (375 px), yeni görüntüler `docs/ekran/`.

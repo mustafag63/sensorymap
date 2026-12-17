@@ -82,6 +82,12 @@ for (const boyut of BOYUTLAR) {
   await p.goto(`${URL_KOK}/mekan/2?f=basamaksiz,asansor,floresan_yok`)
   await cek(p, boyut, '06b-kart-ihtiyacli')
 
+  await p.goto(`${URL_KOK}/mekan/4?f=basamaksiz,sessiz`)
+  await cek(p, boyut, '06c-kart-bilgi-eksik')
+
+  await p.goto(`${URL_KOK}/bina/1`)
+  await cek(p, boyut, '06d-bina-paneli')
+
   await p.goto(`${URL_KOK}/mekan/4`)
   await p.locator('.tum-bilgiler-dugmesi').click()
   await p.locator('.itiraz').scrollIntoViewIfNeeded()
@@ -99,6 +105,13 @@ for (const boyut of BOYUTLAR) {
 
   await p.goto(`${URL_KOK}/gizlilik`)
   await cek(p, boyut, '11-gizlilik')
+
+  // Duyusal mod: tercih yalnızca localStorage'da; görüntüden sonra kapatılır.
+  await p.goto(`${URL_KOK}/?f=basamaksiz,sessiz`)
+  await p.evaluate(() => localStorage.setItem('sensorymap.duyusalMod', '1'))
+  await p.goto(`${URL_KOK}/?f=basamaksiz,sessiz&g=harita`)
+  await cek(p, boyut, '12-duyusal-mod')
+  await p.evaluate(() => localStorage.removeItem('sensorymap.duyusalMod'))
   await p.close()
 }
 await tarayici.close()
