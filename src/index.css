@@ -1960,15 +1960,23 @@ textarea:disabled {
 }
 
 .bolum-secici {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 1rem 0 0.5rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr));
+  gap: var(--b2);
+  margin: var(--b4) 0 var(--b2);
+}
+
+/* Seçili sekme: dolu zemin + kalın alt çizgi (yalnızca renk değil). */
+.bolum-secici .dugme[aria-pressed='true'] {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.3em;
 }
 
 .bolum-secici .dugme {
+  justify-content: center;
   background: var(--yuzey);
-  color: var(--mavi);
+  color: var(--vurgu);
 }
 
 .bolum-secici .dugme[aria-pressed='true'] {
