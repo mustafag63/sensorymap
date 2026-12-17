@@ -9,7 +9,8 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { mekanEslesmesi } from '../lib/eslesme.js'
 import { METIN, SONUC_GRUPLARI } from '../sabitler.js'
 import { sayfaCiz } from './ciz.jsx'
-import { DB, dizin } from './sentetik.js'
+import { dizinOlustur } from '../lib/dizin.js'
+import { DB, SENTETIK, dizin } from './sentetik.js'
 
 const FILTRE_KUMELERI = [[], ['basamaksiz'], ['sessiz'], ['asansor'], ['floresan_yok'], ['basamaksiz', 'sessiz', 'asansor', 'seyrek_oturma']]
 const adres = (yol, f) => (f.length ? `${yol}?f=${f.join(',')}` : yol)
@@ -198,6 +199,51 @@ describe('mekân kartı (K-1)', () => {
     const kap = await ciz(`/mekan/${id}?f=sessiz,basamaksiz,asansor`)
     for (const d of kap.querySelectorAll('[hidden]')) d.removeAttribute('hidden')
     expect(kap.querySelector('.mekan-karti').textContent).not.toMatch(/teyit/i)
+  })
+})
+
+describe('asansör "Sığıyor / Sığmıyor" satırında güvenilirlik etiketi', () => {
+  const satir = (kap) => kap.querySelector('.olgu-alt-tekerlekli')
+  it('doğrulanmış değer: "Sığmıyor" ve "Doğrulandı" aynı satırda', async () => {
+    const s = satir(await ciz('/mekan/2'))
+    expect(s.textContent).toContain('Sığmıyor')
+    expect(s.querySelector('[data-guven]').dataset.guven).toBe('dogrulanmis')
+    expect(s.textContent).toContain(METIN.guven.dogrulanmis)
+  })
+  it('doğrulanmamış değer: "Doğrulanmadı" etiketi, ✓ yok', async () => {
+    const veri = structuredClone(SENTETIK)
+    veri.alanlar.find((a) => a.nesne_id === 2 && a.alan_adi === 'asansor_tekerlekli').durum = 'teyitsiz'
+    acik = await sayfaCiz(dizinOlustur(veri), '/mekan/2')
+    const s = satir(acik.kap)
+    expect(s.textContent).toContain('Sığmıyor')
+    expect(s.querySelector('[data-guven]').dataset.guven).toBe('teyitsiz')
+    expect(s.textContent).toContain(METIN.guven.teyitsiz)
+    expect(s.textContent).not.toContain('✓')
+  })
+})
+
+describe('listede uygun ihtiyaçlar özetlenir (B-12)', () => {
+  const F = ['basamaksiz', 'sessiz', 'asansor', 'seyrek_oturma']
+  it('oran "x / y ihtiyaç uygun"; tek tek yalnızca Bilgi eksik ve Uygun değil; ekran okuyucu aynı özeti okur', async () => {
+    const kap = await ciz(adres('/', F))
+    const ogeler = [...kap.querySelectorAll('.sonuc-ogeleri > li')]
+    expect(ogeler.length).toBeGreaterThan(0)
+    let gizlenenUygun = 0
+    for (const li of ogeler) {
+      const oran = li.querySelector('.oran')
+      const [d, t] = oran.querySelector('[aria-hidden="true"]').textContent.match(/\d+/g).map(Number)
+      expect(oran.textContent).toContain(METIN.liste.oran(d, t))
+      expect(oran.querySelector('.visually-hidden').textContent).toBe(METIN.liste.oranSesli(d, t))
+      const satirlar = [...li.querySelectorAll('.ihtiyac-durumu')]
+      expect(satirlar.every((x) => x.dataset.uygunluk !== 'uygun')).toBe(true)
+      expect(satirlar.length).toBe(t - d)
+      gizlenenUygun += d
+    }
+    expect(gizlenenUygun).toBeGreaterThan(0) // test boşa geçmesin: en az bir uygun ihtiyaç özetlendi
+  })
+  it('kartta her ihtiyaç tek tek kalır', async () => {
+    const kap = await ciz(adres('/mekan/2', F))
+    expect(kap.querySelectorAll('.mekan-karti .ihtiyac-durumu').length).toBe(F.length)
   })
 })
 

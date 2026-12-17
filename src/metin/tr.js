@@ -135,9 +135,11 @@ export const METIN = {
     uygunOlmayanlariGizle: 'Uygun olmayanları gizle',
     sonucOzeti: (u, e, d) => `${u} uygun, ${e} bilgi eksik, ${d} uygun değil`,
     // Oranda Türkçe ek yok: "2 / 3 ihtiyaç karşılandı"; ekran okuyucu için tam cümle.
-    oran: (d, t) => `${d} / ${t} ihtiyaç karşılandı`,
-    oranSesli: (d, t) => `${t} ihtiyaçtan ${d} tanesi karşılandı`,
+    oran: (d, t) => `${d} / ${t} ihtiyaç uygun`,
+    oranSesli: (d, t) => `${t} ihtiyaçtan ${d} tanesi uygun`,
     ihtiyaclar: 'Seçtiğin ihtiyaçlar',
+    // Listede uygun ihtiyaçlar tek tek yazılmaz (B-12); yalnızca bunlar.
+    acikIhtiyaclar: 'Bilgisi eksik ya da uygun olmayan ihtiyaçlar',
     secimYokNotu: 'İhtiyaçlarını seçersen mekânları sana göre sıralarız.',
     uygunYokNotu: 'Seçtiğin ihtiyaçların hepsini doğrulanmış olarak karşılayan mekân yok. Bilgi eksik olanlar aşağıda.',
     sonucYokNotu:

@@ -26,19 +26,26 @@ function katSatiri(mekan, dizin) {
   const kaynak = k.tur === 'asansor' ? dizin.alan('mekan', mekan.id, 'asansor_calisiyor') ?? dizin.alan('mekan', mekan.id, 'asansor_var') : null
   // B-07: asansör sandalyeye uyuyor mu (kabin, kapı) özetin içinde.
   const o = k.tur === 'asansor' ? asansorOlculeri(mekan, dizin) : null
-  const alt = o ? asansorMetni(o, (a, d) => gorunenDeger(dizin.tanim, a, d)) : null
+  const alt = o ? asansorAlti(o, (a, d) => gorunenDeger(dizin.tanim, a, d)) : null
   return { anahtar: 'kat', ikon: 'asansor', etiket: G.kat.etiket, deger, guven: guven(k.durum), kaynak, alt }
 }
 
 const dogrulanmadiEki = (a) => (a.durum === 'dogrulanmis' ? '' : ` (${G.dogrulanmadi})`)
-function asansorMetni(o, degerMetni) {
-  return [
-    o.tekerlekli && `${G.asansor.tekerlekli}: ${degerMetni('asansor_tekerlekli', o.tekerlekli.deger)}${dogrulanmadiEki(o.tekerlekli)}`,
+// "Sığıyor / Sığmıyor" kendi satırında ve her zaman güvenilirlik etiketiyle (Doğrulandı / Doğrulanmadı):
+// sandalyeyle gidecek kişi için karar veren bilgi bu. Kabin ve kapı ölçüleri ikinci satırda.
+function asansorAlti(o, degerMetni) {
+  const tekerlekli = o.tekerlekli && {
+    metin: `${G.asansor.tekerlekli}: ${degerMetni('asansor_tekerlekli', o.tekerlekli.deger)}`,
+    guven: o.tekerlekli.durum,
+    kaynak: o.tekerlekli,
+  }
+  const olculer = [
     o.kabin && `${G.asansor.kabin} ${degerMetni('asansor_kabin', o.kabin.deger)}${dogrulanmadiEki(o.kabin)}`,
     o.kapi && `${G.asansor.kapi} ${degerMetni('asansor_kapi_cm', o.kapi.deger)}${dogrulanmadiEki(o.kapi)}`,
   ]
     .filter(Boolean)
     .join(' · ')
+  return { tekerlekli, olculer: olculer || null }
 }
 
 function ortamSatirlari(mekan, dizin) {
@@ -104,7 +111,16 @@ export default function OlguSatirlari({ mekan, dizin, kisa = false }) {
               <span className="olgu-etiket">{s.etiket}:</span> {s.deger ?? <span className="visually-hidden">{G.bilinmiyor}</span>}
             </span>{' '}
             <DurumRozeti durum={s.guven} ek={kisa ? null : guvenEki(s)} />
-            {!kisa && s.alt && <p className="olgu-alt">{s.alt}</p>}
+            {!kisa && s.alt && (
+              <div className="olgu-alt">
+                {s.alt.tekerlekli && (
+                  <p className="olgu-alt-tekerlekli">
+                    <span>{s.alt.tekerlekli.metin}</span> <DurumRozeti durum={s.alt.tekerlekli.guven} ek={guvenEki(s.alt.tekerlekli)} />
+                  </p>
+                )}
+                {s.alt.olculer && <p>{s.alt.olculer}</p>}
+              </div>
+            )}
           </div>
         </li>
       ))}

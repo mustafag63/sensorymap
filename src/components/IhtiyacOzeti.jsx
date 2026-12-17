@@ -53,6 +53,7 @@ function Biliyorum({ filtre, biliyorum, adres }) {
 export default function IhtiyacOzeti({ sonuc, ozet, kart = false, biliyorum = null, biliyorumAdresi = null }) {
   const oran = kart ? METIN.kart.ozet.ihtiyacOrani : METIN.liste.oran
   const oranSesli = kart ? METIN.kart.ozet.ihtiyacOraniSesli : METIN.liste.oranSesli
+  const satirlar = kart ? ozet.satirlar : ozet.satirlar.filter(({ isaret }) => METIN.ihtiyacIsaretleri[isaret].uygunluk !== 'uygun')
   return (
     <div className={`ihtiyac-ozeti${kart ? ' ihtiyac-ozeti-kart' : ''}`}>
       <div className="ihtiyac-ozeti-ust">
@@ -64,8 +65,10 @@ export default function IhtiyacOzeti({ sonuc, ozet, kart = false, biliyorum = nu
       </div>
       {/* Bilgi eksik ↔ Uygun değil farkı plakanın göründüğü yerde tek cümle (K-1; listede grup başlığında). */}
       {kart && SONUC_GRUPLARI[sonuc] && <p className="plaka-aciklama">{SONUC_GRUPLARI[sonuc].aciklama}</p>}
-      <ul className="ihtiyac-durumlari" aria-label={METIN.liste.ihtiyaclar}>
-        {ozet.satirlar.map(({ filtre, isaret }) => {
+      {/* Kartta her ihtiyaç; listede yalnızca Bilgi eksik ve Uygun değil olanlar, uygunlar oranda özetlenir (B-12). */}
+      {satirlar.length > 0 && (
+      <ul className="ihtiyac-durumlari" aria-label={kart ? METIN.liste.ihtiyaclar : METIN.liste.acikIhtiyaclar}>
+        {satirlar.map(({ filtre, isaret }) => {
           const i = METIN.ihtiyacIsaretleri[isaret]
           return (
             <li key={filtre.anahtar} className={`ihtiyac-durumu ihtiyac-durumu-${isaret}`} data-uygunluk={i.uygunluk}>
@@ -84,6 +87,7 @@ export default function IhtiyacOzeti({ sonuc, ozet, kart = false, biliyorum = nu
           )
         })}
       </ul>
+      )}
     </div>
   )
 }

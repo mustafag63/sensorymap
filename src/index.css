@@ -1029,6 +1029,14 @@ textarea:disabled {
   font-size: var(--y-kucuk);
 }
 
+.olgu-alt p {
+  margin: 0;
+}
+
+.olgu-alt-tekerlekli {
+  color: var(--metin);
+}
+
 .plaka-aciklama {
   margin: var(--b2) 0 0;
   color: var(--ikincil);
