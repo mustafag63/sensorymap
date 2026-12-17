@@ -276,10 +276,11 @@ h5 {
   margin: 0 auto 0 0;
 }
 
-/* Cümle içindeki bağlantı satır içinde kalır (WCAG 2.5.8 satır içi istisnası). */
+/* Cümle içindeki bağlantı satır içinde kalır ama dokunma alanı 44 px (B-16). */
 .app-footer .gizlilik-notu a {
-  display: inline;
+  display: inline-block;
   min-height: 0;
+  padding-block: 0.65rem;
 }
 
 .ornek-mod {
@@ -294,8 +295,22 @@ h5 {
 
 .metin-sayfasi {
   max-width: 70ch;
-  padding: 1rem;
+  padding: var(--b5) var(--b4) var(--b6);
   margin: 0 auto;
+}
+
+.metin-sayfasi h1 {
+  margin: 0 0 var(--b3);
+  font-size: var(--y-buyuk);
+}
+
+.metin-sayfasi h2 {
+  margin: var(--b6) 0 var(--b2);
+  font-size: var(--y-orta);
+}
+
+.metin-sayfasi li + li {
+  margin-top: var(--b1);
 }
 
 .durum-mesaji {
@@ -330,7 +345,10 @@ h5 {
   left: 0.5rem;
   top: -100px;
   z-index: 3000;
-  padding: 0.5rem 1rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hedef);
+  padding: 0 1rem;
   background: var(--odak);
   color: var(--odak-ic);
   font-weight: 700;
