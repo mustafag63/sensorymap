@@ -95,6 +95,58 @@ h5 {
   display: none;
 }
 
+/* Duyusal mod anahtarı: kutu işareti + metin (yalnızca renk değil); açıkken kutu dolu. */
+.duyusal-dugmesi {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--b2);
+  min-height: var(--hedef);
+  padding: 0 var(--b3);
+  border: var(--cizgi-kalin) solid var(--vurgu-ustu);
+  border-radius: var(--r-kucuk);
+  background: transparent;
+  color: var(--vurgu-ustu);
+  font: inherit;
+  font-weight: var(--agir-kalin);
+  cursor: pointer;
+}
+
+.duyusal-kutu {
+  flex: 0 0 auto;
+  width: 1.1em;
+  height: 1.1em;
+  border: var(--cizgi-kalin) solid currentcolor;
+  border-radius: 3px;
+}
+
+.duyusal-dugmesi[aria-pressed='true'] .duyusal-kutu {
+  background: currentcolor;
+  box-shadow: inset 0 0 0 3px var(--vurgu);
+}
+
+.duyusal-notu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--b2) var(--b4);
+  margin: var(--b3) var(--b4) 0;
+  padding: var(--b3) var(--b4);
+  border: var(--cizgi-ince) solid var(--kenar);
+  border-radius: var(--r-kucuk);
+}
+
+.duyusal-notu p {
+  flex: 1 1 16rem;
+  margin: 0;
+}
+
+.ana-menu-kap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--b2) var(--b4);
+}
+
 .ana-menu {
   display: flex;
   flex-wrap: wrap;
@@ -141,6 +193,9 @@ h5 {
 
   .ana-menu-kap {
     flex: 1 1 100%;
+    flex-direction: column;
+    align-items: stretch;
+    padding-bottom: var(--b3);
   }
 
   .ana-menu-kap:not(.acik) {

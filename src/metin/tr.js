@@ -55,6 +55,14 @@ export const METIN = {
     listeGorunumu: 'Liste',
   },
 
+  // Duyusal mod: renkleri azaltır, hareketi kapatır, haritayı gizler.
+  duyusal: {
+    dugme: 'Duyusal mod',
+    aciklama: 'Daha az renk, hareket yok, harita yerine yalnızca liste.',
+    haritaGizli: 'Duyusal mod açık: harita gizlendi, mekânlar liste olarak gösteriliyor.',
+    kapat: 'Duyusal modu kapat',
+  },
+
   // Ana sayfanın üstündeki kısa tanıtım (Hakkında sayfasında da). Klinik ya da tanı ifadesi yok.
   tanitim: {
     baslik: 'SensoryMap nedir?',
@@ -639,6 +647,10 @@ export const METIN = {
           'Ses kaydı',
         ],
         not: 'Siteyi kullanmak için hesap açman gerekmez. Yalnızca gezinmek bizim veritabanımıza hiçbir şey kaydetmez.',
+      },
+      {
+        baslik: 'Duyusal mod',
+        paragraflar: ['Duyusal mod tercihi yalnızca cihazınızda saklanır, sunucuya gönderilmez.'],
       },
       {
         baslik: 'Kaydettiğimiz bilgiler',
