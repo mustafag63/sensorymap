@@ -34,7 +34,7 @@ describe('örnek kaynak: bildirim ve teyit kuralları', () => {
     const b = await bekleyen('mekan', 5, 'oturma')
     kullanici(2)
     await kaynak.teyitEt(b.id)
-    await expect(kaynak.teyitEt(b.id)).rejects.toThrow(/zaten teyit/)
+    await expect(kaynak.teyitEt(b.id)).rejects.toThrow(/zaten doğruladınız/)
     expect((await alan('mekan', 5, 'oturma')).durum).toBe('teyitsiz')
     kullanici(3)
     await kaynak.teyitEt(b.id)

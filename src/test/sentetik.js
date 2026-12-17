@@ -12,18 +12,18 @@ export const DB = { m1: '46.37', m2: '49.51', m3: '41.23' }
 
 export const SENTETIK = {
   binalar: [
-    { id: 1, ad: 'Teyitsiz Bina', enlem: 38.7, boylam: 35.4 },
+    { id: 1, ad: 'Doğrulanmamış Bina', enlem: 38.7, boylam: 35.4 },
     { id: 2, ad: 'Doğrulanmış Bina', enlem: 38.71, boylam: 35.41 },
   ],
   girisler: [
-    { id: 11, bina_id: 1, ad: 'Teyitsiz kapı', enlem: 38.7, boylam: 35.4 },
+    { id: 11, bina_id: 1, ad: 'Doğrulanmamış kapı', enlem: 38.7, boylam: 35.4 },
     { id: 21, bina_id: 2, ad: 'Basamaksız kapı', enlem: 38.71, boylam: 35.41 },
     { id: 22, bina_id: 2, ad: 'Basamaklı kapı', enlem: 38.71, boylam: 35.41 },
   ],
   mekanlar: [
     { id: 1, bina_id: 1, ad: 'Sakin oda', tur: 'kutuphane', kat: 0 },
     { id: 2, bina_id: 2, ad: 'Sınır oda', tur: 'calisma_salonu', kat: 1 },
-    { id: 3, bina_id: 2, ad: 'Teyitsiz oda', tur: 'kafe', kat: 0 },
+    { id: 3, bina_id: 2, ad: 'Doğrulanmamış oda', tur: 'kafe', kat: 0 },
   ],
   alanlar: [
     ['giris', 11, 'basamaksiz', 'var', T],

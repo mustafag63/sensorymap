@@ -932,25 +932,44 @@ textarea:disabled {
   font-size: var(--y-govde);
 }
 
-.puan-kisa {
-  margin: 0.15rem 0 0;
-  font-weight: 600;
+/* Olgu + güvenilirlik satırları (ihtiyaç seçilmemişken; K-1) */
+.olgu-satirlari {
+  display: grid;
+  gap: var(--b2);
+  margin: var(--b2) 0 0;
+  padding: 0;
+  list-style: none;
 }
 
-.puan-kisa-ikon {
-  font-weight: 700;
+.olgu-satiri {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--b1) var(--b2);
 }
 
-.puan-kisa-uygun {
-  color: var(--yesil-metin);
+.olgu-satiri > .ikon {
+  flex: none;
+  color: var(--vurgu);
 }
 
-.puan-kisa-eksik {
-  color: var(--sari-metin);
+.olgu-metni {
+  min-width: 0;
 }
 
-.puan-kisa-uygun_degil {
-  color: var(--gri-metin);
+.olgu-etiket {
+  font-weight: var(--agir-kalin);
+}
+
+.olgu-satirlari-kisa {
+  gap: var(--b1);
+}
+
+.grup-aciklama {
+  max-width: 60ch;
+  margin: 0 0 var(--b3);
+  color: var(--ikincil);
+  font-size: var(--y-kucuk);
 }
 
 /* "Gitmeden önce": giriş, gürültü zamanı, doğrulayan */
@@ -1566,6 +1585,7 @@ textarea:disabled {
 
 .sonuc-ogeleri {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
   margin: 0;
   padding: 0;
@@ -1722,12 +1742,16 @@ textarea:disabled {
 }
 
 .ihtiyac-durumu-dogrulandi .ihtiyac-durumu-ikon {
-  color: var(--yesil-metin);
+  color: var(--dogrulandi);
 }
 
 .ihtiyac-durumu-teyitsiz .ihtiyac-durumu-ikon,
 .ihtiyac-durumu-bilgi_yok .ihtiyac-durumu-ikon {
-  color: var(--sari-metin);
+  color: var(--dogrulanmadi);
+}
+
+.ihtiyac-durumu-uygun_degil .ihtiyac-durumu-ikon {
+  color: var(--degil-metin);
 }
 
 .ihtiyac-durumu-metin {

@@ -6,7 +6,7 @@
 //  4. Teyitsiz veriye dayanan mekân "Uygun" grubunda görünmez.
 import { afterEach, describe, expect, it } from 'vitest'
 import { mekanEslesmesi } from '../lib/eslesme.js'
-import { METIN } from '../sabitler.js'
+import { METIN, SONUC_GRUPLARI } from '../sabitler.js'
 import { sayfaCiz } from './ciz.jsx'
 import { DB, dizin } from './sentetik.js'
 
@@ -68,9 +68,9 @@ describe('teyitsiz ya da eksik veri ✓ olmaz', () => {
     const kap = await ciz('/?f=sessiz')
     const uygun = kap.querySelector('.grup-uygun')?.textContent ?? ''
     expect(uygun).toContain('Sakin oda') // doğrulanmış 46,37 → sessiz
-    expect(uygun).not.toContain('Teyitsiz oda') // ölçüm teyitsiz → Bilgi eksik
+    expect(uygun).not.toContain('Doğrulanmamış oda') // ölçüm teyitsiz → Bilgi eksik
     expect(uygun).not.toContain('Sınır oda') // 47–53 sınıra yakın → Uygun değil
-    expect(kap.querySelector('.grup-eksik').textContent).toContain('Teyitsiz oda')
+    expect(kap.querySelector('.grup-eksik').textContent).toContain('Doğrulanmamış oda')
   })
 })
 
@@ -131,5 +131,44 @@ describe('ihtiyaç seçimi (K-1)', () => {
       expect(d.querySelector('.ihtiyac-isaret').textContent).toBe(basili ? METIN.ihtiyac.seciliIsaret : METIN.ihtiyac.secIsaret)
     }
     expect(dugmeler.filter((d) => d.getAttribute('aria-pressed') === 'true')).toHaveLength(2)
+  })
+})
+
+// ✓ işareti yalnızca uygunluğu "uygun" olan bir öğenin içinde görünür (K-1).
+function tikKontrolu(kap) {
+  const yuruyen = document.createTreeWalker(kap, NodeFilter.SHOW_TEXT)
+  let n
+  while ((n = yuruyen.nextNode())) {
+    if (!n.textContent.includes('✓')) continue
+    expect(n.parentElement.closest('[data-uygunluk]')?.dataset.uygunluk, `"${n.parentElement.outerHTML}"`).toBe('uygun')
+  }
+}
+
+describe('sonuç listesi (K-1)', () => {
+  it('ihtiyaç seçilmemişken "Uygun" sözcüğü yok; her mekânda olgu + güvenilirlik satırı var', async () => {
+    const kap = await ciz('/')
+    const liste = kap.querySelector('.sonuc-listesi')
+    expect(liste.textContent).not.toMatch(/\bUygun\b/)
+    expect(liste.textContent).not.toContain('✓')
+    const ogeler = liste.querySelectorAll('.sonuc-ogesi')
+    expect(ogeler.length).toBe(3)
+    for (const o of ogeler) expect(o.querySelectorAll('.olgu-satiri [data-guven]').length).toBeGreaterThan(0)
+  })
+
+  it('her grup başlığının altında Bilgi eksik ↔ Uygun değil farkını anlatan tek cümle var', async () => {
+    const kap = await ciz('/?f=sessiz,basamaksiz&hepsi=1')
+    for (const g of kap.querySelectorAll('.sonuc-grubu')) {
+      const anahtar = [...g.classList].find((c) => c.startsWith('grup-')).slice(5)
+      expect(g.querySelector('.grup-aciklama')?.textContent).toBe(SONUC_GRUPLARI[anahtar].aciklama)
+    }
+  })
+
+  it.each(FILTRE_KUMELERI.filter((f) => f.length))('✓ yalnızca uygunluğu "uygun" olan öğede (f=%s)', async (...f) => {
+    tikKontrolu(await ciz(adres('/', f.flat()) + (f.length ? '&hepsi=1' : '')))
+  })
+
+  it('görünen metinde "teyit" kökü yok (liste)', async () => {
+    const kap = await ciz('/?f=sessiz,floresan_yok&hepsi=1')
+    expect(kap.querySelector('.sonuc-listesi').textContent).not.toMatch(/teyit/i)
   })
 })

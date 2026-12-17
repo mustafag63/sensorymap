@@ -67,7 +67,7 @@ export const METIN = {
   tanitim: {
     baslik: 'SensoryMap nedir?',
     metin:
-      'AGÜ Sümer Kampüsü ve yakın kafelerdeki mekânların fiziksel erişimini (basamaksız giriş, rampa, asansör) ve duyusal ortamını (gürültü, ışık, oturma yoğunluğu) gösteren bir haritadır. Tekerlekli sandalye kullananlar, hareket kısıtı olanlar ve gürültüye ya da ışığa hassas olanlar için, bir mekâna gitmeden önce oranın kendilerine uygun olup olmadığını görmeyi kolaylaştırır. Bilgiler ekip tarafından yerinde kontrol edilir ya da kullanıcılar tarafından teyit edilir; doğrulanmamış bilgi hiçbir zaman “Uygun” gösterilmez.',
+      'AGÜ Sümer Kampüsü ve yakın kafelerdeki mekânların fiziksel erişimini (basamaksız giriş, rampa, asansör) ve duyusal ortamını (gürültü, ışık, oturma yoğunluğu) gösteren bir haritadır. Tekerlekli sandalye kullananlar, hareket kısıtı olanlar ve gürültüye ya da ışığa hassas olanlar için, bir mekâna gitmeden önce oranın kendilerine uygun olup olmadığını görmeyi kolaylaştırır. Bilgiler ekip tarafından yerinde kontrol edilir ya da kullanıcılar tarafından doğrulanır; doğrulanmamış bilgi hiçbir zaman “Uygun” gösterilmez.',
     adimlar: '1. İhtiyacını seç → 2. Mekânı bul → 3. Bilgisini oku',
   },
 
@@ -130,25 +130,49 @@ export const METIN = {
     bos: 'Bu grupta mekân yok.',
     uygunOlmayanlariGoster: (n) => `Uygun olmayanları göster (${n})`,
     uygunOlmayanlariGizle: 'Uygun olmayanları gizle',
-    sonucOzeti: (u, e, d) => `${u} uygun eşleşme, ${e} bilgi eksik, ${d} uygun değil`,
+    sonucOzeti: (u, e, d) => `${u} uygun, ${e} bilgi eksik, ${d} uygun değil`,
     // Oranda Türkçe ek yok: "2 / 3 ihtiyaç karşılandı"; ekran okuyucu için tam cümle.
     oran: (d, t) => `${d} / ${t} ihtiyaç karşılandı`,
     oranSesli: (d, t) => `${t} ihtiyaçtan ${d} tanesi karşılandı`,
     ihtiyaclar: 'Seçtiğin ihtiyaçlar',
-    // Liste satırındaki kısa puan: "Fiziksel ✓ · Duyusal ?"; ekran okuyucu için tam cümle.
-    puanKisaSesli: (fiziksel, duyusal) => `Fiziksel erişim: ${fiziksel}. Duyusal ortam: ${duyusal}.`,
     secimYokNotu: 'İhtiyaçlarını seçersen mekânları sana göre sıralarız.',
     uygunYokNotu: 'Seçtiğin ihtiyaçların hepsini doğrulanmış olarak karşılayan mekân yok. Bilgi eksik olanlar aşağıda.',
     sonucYokNotu:
       'Seçtiğin ihtiyaçları karşılayan ya da bilgisi eksik olan mekân yok: her mekânda en az bir ihtiyaç doğrulanmış olarak karşılanmıyor. Daha az ihtiyaç seçmeyi deneyebilirsin.',
   },
 
-  // Seçili ihtiyaç başına işaret (✓ / ? / ✗). Renk tek başına anlam taşımaz: ikon + metin.
+  // Seçili ihtiyaç başına uygunluk (K-1): ✓ yalnızca doğrulanmış bilgiyle karşılanan ihtiyaçta.
+  // "Bilgi eksik"in nedeni parantezde: bilgi doğrulanmadı ya da hiç yok.
   ihtiyacIsaretleri: {
-    dogrulandi: { ikon: '✓', metin: 'Doğrulandı' },
-    teyitsiz: { ikon: '?', metin: 'Teyit edilmedi' },
-    bilgi_yok: { ikon: '?', metin: 'Veri yok' },
-    uygun_degil: { ikon: '✗', metin: 'Uygun değil' },
+    dogrulandi: { ikon: '✓', metin: 'Uygun', uygunluk: 'uygun' },
+    teyitsiz: { ikon: '?', metin: 'Bilgi eksik (doğrulanmadı)', uygunluk: 'eksik' },
+    bilgi_yok: { ikon: '?', metin: 'Bilgi eksik (bilgi yok)', uygunluk: 'eksik' },
+    uygun_degil: { ikon: '✗', metin: 'Uygun değil', uygunluk: 'uygun_degil' },
+  },
+
+  // İhtiyaç seçilmemişken olgu + güvenilirlik satırları (K-1): "Uygun" sözcüğü yok.
+  olgu: {
+    giris: {
+      etiket: 'Giriş',
+      var: (tur) => (tur === 'rampa' ? 'Rampalı' : 'Basamaksız'),
+      uygun_degil: 'Basamaksız ya da rampalı giriş yok',
+      teyitsiz: 'Basamaksız ya da rampalı olduğu bildirildi',
+    },
+    kat: {
+      etiket: 'Kat',
+      giris_kati: 'Giriş katında',
+      dogrulandi: (kat) => `${kat}, çalışan asansör var`,
+      uygun_degil: (kat) => `${kat}, çalışan asansör yok`,
+      teyitsiz: (kat) => `${kat}, asansör bildirildi`,
+      bilgi_yok: (kat) => kat,
+    },
+    // Yoğun saatteki gürültü kategorisi (K-1 örneği: "Ortam: Orta gürültü · Doğrulandı").
+    gurultu: { etiket: 'Ortam', sessiz: 'Sessiz', orta: 'Orta gürültü', gurultulu: 'Gürültülü' },
+    sinirYakin: 'sınıra yakın',
+    baskin_isik: 'Işık',
+    acik_floresan: 'Açıkta floresan',
+    oturma: 'Oturma',
+    bilinmiyor: 'bilinmiyor',
   },
 
   kart: {
@@ -169,19 +193,19 @@ export const METIN = {
         basamaksiz: (ad) => `Basamaksız giriş: ${ad}`,
         rampa: (ad) => `Rampalı giriş: ${ad}`,
         uygun_degil: 'Basamaksız ya da rampalı giriş yok',
-        teyitsiz: 'Basamaksız ya da rampalı giriş teyit edilmedi',
+        teyitsiz: 'Basamaksız ya da rampalı giriş doğrulanmadı',
       },
       katMetni: {
         giris_kati: 'Giriş katında',
         dogrulandi: (kat) => `${kat}, çalışan asansörle`,
         uygun_degil: (kat) => `${kat}, çalışan asansör yok`,
-        teyitsiz: (kat) => `${kat}, asansör bilgisi teyit edilmedi`,
+        teyitsiz: (kat) => `${kat}, asansör bilgisi doğrulanmadı`,
       },
       gurultu: { sessiz: 'Sessiz', orta: 'Orta gürültü', gurultulu: 'Gürültülü' },
       sinirYakin: 'sınıra yakın',
       isik: (etiket) => `${etiket} ışık`,
       oturma: (etiket) => `${etiket} oturma`,
-      teyitEdilmedi: 'teyit edilmedi',
+      teyitEdilmedi: 'doğrulanmadı',
       dogrulanmisYok: 'Bu mekân için henüz doğrulanmış bilgi yok.',
       bilgiEkle: 'Bilgi ekle',
       tumBilgiler: (n) => `Tüm bilgiler (${n})`,
@@ -204,16 +228,16 @@ export const METIN = {
       dogrulamaBaslik: 'Bilgiyi kim doğruladı?',
       dogrulama: ({ ekip, kullanici }, tarih) =>
         (ekip && kullanici
-          ? 'Ekip yerinde kontrol etti, kullanıcılar teyit etti'
+          ? 'Ekip yerinde kontrol etti, kullanıcılar doğruladı'
           : ekip
             ? 'Ekip yerinde kontrol etti'
-            : 'Kullanıcılar teyit etti (her bilgi en az 2 kişi)') + (tarih ? ` · son: ${tarih}` : ''),
+            : 'Kullanıcılar doğruladı (her bilgi en az 2 kişi)') + (tarih ? ` · son: ${tarih}` : ''),
       // Tek bir değerin kaynağı (Tüm bilgiler'deki satırlarda)
       kaynak: {
         ekip_yerinde: (t) => `Ekip yerinde kontrol etti${t ? ` · ${t}` : ''}`,
-        kullanici_teyit: (t) => `2 kişi teyit etti${t ? ` · ${t}` : ''}`,
+        kullanici_teyit: (t) => `2 kişi doğruladı${t ? ` · ${t}` : ''}`,
         ekip_girdi: () => 'Ekip girdi; yerinde doğrulanmadı',
-        kullanici_bildirdi: () => 'Bir kişi bildirdi; teyit bekliyor',
+        kullanici_bildirdi: () => 'Bir kişi bildirdi; doğrulama bekliyor',
       },
     },
     sonGuncelleme: 'Son güncelleme',
@@ -240,12 +264,12 @@ export const METIN = {
     sinirFazla: (sinir) => `Önerilen en fazla ${sinir}`,
     olcumCihazi: 'Cihaz',
     itiraz: 'Bu bilgiye itiraz var',
-    itirazDetay: (deger) => `Bir kullanıcı “${deger}” bildirdi; iki teyit alırsa değer değişir.`,
-    teyitEt: 'Bu bilgiyi teyit et',
-    teyitSayisi: (n) => `${n}/2 teyit`,
-    kendiBildirimin: 'Bu bildirimi siz yaptınız; başkalarının teyidi bekleniyor.',
-    teyitEttin: 'Teyit ettiniz.',
-    teyitAlindi: 'Teyidiniz kaydedildi.',
+    itirazDetay: (deger) => `Bir kullanıcı “${deger}” bildirdi; iki kişi daha doğrularsa değer değişir.`,
+    teyitEt: 'Bu bilgiyi doğrula',
+    teyitSayisi: (n) => `${n}/2 doğrulama`,
+    kendiBildirimin: 'Bu bildirimi siz yaptınız; başka iki kişinin doğrulaması bekleniyor.',
+    teyitEttin: 'Doğruladınız.',
+    teyitAlindi: 'Doğrulamanız kaydedildi.',
     eylemler: 'Eylemler',
     bilgiEkle: 'Bilgi ekle / düzelt',
     hataBildir: 'Hatalı bilgi bildir',
@@ -285,7 +309,7 @@ export const METIN = {
     secin: 'Seçin',
     gonder: 'Gönder',
     vazgec: 'Vazgeç',
-    gonderildi: 'Bildiriminiz kaydedildi. Başka iki kişi teyit edince doğrulanır.',
+    gonderildi: 'Bildiriminiz kaydedildi. Başka iki kişi de doğrulayınca “Doğrulandı” olur.',
     zatenDogru: 'Bildiriminiz kaydedildi; bu değer zaten doğrulanmış.',
     itirazOldu: 'Bildiriminiz kaydedildi. Doğrulanmış değerden farklı olduğu için itiraz olarak gösterilecek.',
     anonimNot: 'Ad, e-posta veya sağlık bilgisi istenmez. Bildirim, bu tarayıcıya özel anonim bir kimlikle kaydedilir.',
@@ -339,14 +363,14 @@ export const METIN = {
     cozulmusleriGoster: 'Çözülmüşleri de göster',
     cozulduEtiket: 'Çözüldü',
     bekleyenYok: 'Bekleyen bildirim yok.',
-    teyit: (n) => `${n}/2 teyit`,
+    teyit: (n) => `${n}/2 doğrulama`,
     bolumler: 'Panel bölümleri',
     yeniKayit: 'Yeni kayıt',
     binalar: 'Binalar',
     girisler: 'Girişler',
     mekanlar: 'Mekânlar',
     konumIsaretci: 'Seçilen konum',
-    sutun: { kayit: 'Kayıt', kriter: 'Kriter', deger: 'Değer', tarih: 'Tarih', teyit: 'Teyit', aciklama: 'Açıklama', durum: 'Durum' },
+    sutun: { kayit: 'Kayıt', kriter: 'Kriter', deger: 'Değer', tarih: 'Tarih', teyit: 'Doğrulama', aciklama: 'Açıklama', durum: 'Durum' },
     acik: 'Açık',
     kartiAc: 'Kartı aç',
     haritaBaslik: 'Kayıtları haritada seç',
@@ -511,7 +535,7 @@ export const METIN = {
       olcumAlan: 'Ölçüm alanı',
       olcumSinir: 'Sınır',
       olcumKapsayici: 'Sınır dahil (≤); işaretsizse “altında” (<)',
-      olcumAciklama: 'Ölçüm doğrulanmışsa kategori yerine sayı esas alınır; ölçüm teyitsizse sonuç “Bilgi eksik” olur.',
+      olcumAciklama: 'Ölçüm doğrulanmışsa kategori yerine sayı esas alınır; ölçüm doğrulanmamışsa sonuç “Bilgi eksik” olur.',
       onizleme: 'Önizleme',
       onizlemeSayilari: (s) =>
         `Bu filtre şu an ${s.uygun} mekânda Uygun, ${s.eksik} mekânda Bilgi eksik, ${s.uygun_degil} mekânda Uygun değil.`,
@@ -591,8 +615,8 @@ export const METIN = {
   // Veri katmanının fırlattığı hatalar (iki kaynakta da aynı metin).
   hatalar: {
     yetki: 'Bu işlem için yetkiniz yok.',
-    kendiTeyit: 'Kendi bildiriminizi teyit edemezsiniz.',
-    ikinciTeyit: 'Bu bildirimi zaten teyit ettiniz.',
+    kendiTeyit: 'Kendi bildiriminizi doğrulayamazsınız.',
+    ikinciTeyit: 'Bu bildirimi zaten doğruladınız.',
     sonuclanmis: 'Bu bildirim zaten sonuçlandı.',
     kayitYok: 'Kayıt bulunamadı.',
     gecersizDeger: 'Geçersiz değer.',
@@ -608,18 +632,18 @@ export const METIN = {
       'SensoryMap, AGÜ Sümer Kampüsü’ndeki mekânların fiziksel (rampa, asansör, basamaksız giriş) ve duyusal (gürültü, ışık, oturma yoğunluğu) özelliklerini harita üzerinde gösteren bir öğrenci projesidir (GLB 300, Grup 3). Amaç, bir mekâna gitmeden önce ortamın nasıl olduğunu görebilmektir.',
     durumBaslik: 'Bilgiler nasıl doğrulanır?',
     durumlar: {
-      dogrulanmis: 'Ekip yerinde kontrol etti ya da başka iki kişi aynı bilgiyi teyit etti.',
-      teyitsiz: 'Bir kişi bildirdi, henüz teyit edilmedi.',
+      dogrulanmis: 'Ekip yerinde kontrol etti ya da başka iki kişi aynı bilgiyi doğruladı.',
+      teyitsiz: 'Bir kişi bildirdi ya da ekip girdi ama yerinde kontrol etmedi; henüz doğrulanmadı.',
       veri_yok: 'Bu konuda henüz bilgi yok.',
     },
-    eslesmeNotu: 'Filtrelerde yalnızca doğrulanmış bilgiler “Uygun Eşleşme” sayılır; eksik ya da teyit edilmemiş bilgisi olan mekânlar ayrı bir grupta gösterilir.',
+    eslesmeNotu: 'Filtrelerde yalnızca doğrulanmış bilgiler “Uygun” sayılır; bilgisi eksik ya da doğrulanmamış mekânlar “Bilgi eksik” grubunda gösterilir.',
     sinirlilikBaslik: 'Sınırlılıklar',
     sinirliliklar: [
       'SensoryMap tıbbi bir araç değildir; sağlıkla ilgili bir öneri ya da değerlendirme sunmaz.',
       'Telefon desibelmetre değildir. Gürültü bilgisi yaklaşık bir aralık olarak (sessiz / orta / gürültülü) gösterilir.',
       'Gürültü ve oturma yoğunluğu günün saatine göre değişir; gösterilen değer ölçüm zamanındaki durumdur.',
       'Bilgiler ekip ve kullanıcı katkılarına dayanır; zamanla eskiyebilir. Hatalı bilgi görürseniz mekân kartından bildirebilirsiniz.',
-      'Teyitler anonim bir tarayıcı kimliğiyle yapılır. Tarayıcı verisi silinince yeni kimlik oluşur; bu yüzden teyit sistemi kötüye kullanıma karşı tamamen korunaklı değildir.',
+      'Doğrulamalar anonim bir tarayıcı kimliğiyle yapılır. Tarayıcı verisi silinince yeni kimlik oluşur; bu yüzden doğrulama sistemi kötüye kullanıma karşı tamamen korunaklı değildir.',
       'Eşik değerleri (kapı, rampa, eşik yüksekliği) ekip tarafından kesinleştirilecektir.',
     ],
     ekipBaslik: 'Ekip',
@@ -659,22 +683,22 @@ export const METIN = {
         metin: 'Yalnızca sen bir katkı yaptığında şu bilgiler kaydedilir:',
         maddeler: [
           'Bilgi ekle / düzelt: hangi mekân ya da giriş, hangi bilgi, verdiğin değer, tarih ve anonim kimlik.',
-          'Teyit: hangi bildirimi teyit ettiğin, tarih ve anonim kimlik.',
+          'Doğrulama: hangi bildirimi doğruladığın, tarih ve anonim kimlik.',
           'Hatalı bilgi bildir: hangi mekân, yazdığın açıklama ve tarih. Bu formda anonim kimlik kullanılmaz.',
         ],
       },
       {
         baslik: 'Anonim kimlik',
         paragraflar: [
-          'İlk kez bilgi eklediğinde ya da teyit ettiğinde, veritabanı hizmetimiz Supabase senin için rastgele bir anonim kimlik oluşturur ve bu kimlik tarayıcında saklanır. Adın ya da e-postanla hiçbir bağlantısı yoktur.',
-          'Bu kimlik yalnızca kuralları uygulamak için kullanılır: kimse kendi bildirimini teyit edemez ve aynı bildirimi iki kez teyit edemez.',
+          'İlk kez bilgi eklediğinde ya da doğruladığında, veritabanı hizmetimiz Supabase senin için rastgele bir anonim kimlik oluşturur ve bu kimlik tarayıcında saklanır. Adın ya da e-postanla hiçbir bağlantısı yoktur.',
+          'Bu kimlik yalnızca kuralları uygulamak için kullanılır: kimse kendi bildirimini doğrulayamaz ve aynı bildirimi iki kez doğrulayamaz.',
           'Tarayıcı verilerini silersen bu kimlik de silinir; bir sonraki katkında yenisi oluşur ve eski katkılarınla bağı kalmaz.',
         ],
       },
       {
-        baslik: 'Bildirim, teyit ve hatalı bilgi',
+        baslik: 'Bildirim, doğrulama ve hatalı bilgi',
         paragraflar: [
-          'Eklediğin bilgi önce “Teyit edilmedi” olarak görünür. Başka iki kişi aynı bilgiyi teyit edince “Doğrulandı” olur.',
+          'Eklediğin bilgi önce “Doğrulanmadı” olarak görünür. Başka iki kişi aynı bilgiyi doğrulayınca “Doğrulandı” olur.',
           'Doğrulanmış bir bilgiyle çelişen bildirim, mevcut bilgiyi silmez; kartta “Bu bilgiye itiraz var” notu çıkar.',
           'Hatalı bilgi bildirimlerini yalnızca proje ekibi görür. Açıklamaya kişisel bilgi yazma.',
         ],
@@ -697,7 +721,7 @@ export const METIN = {
       {
         baslik: 'Ne kadar süre saklanır',
         paragraflar: [
-          'Bildirimler, teyitler ve hatalı bilgi bildirimleri yalnızca GLB 300 ders projesi kapsamında kullanılır ve proje bitince, en geç 31 Ocak 2027’de silinir.',
+          'Bildirimler, doğrulamalar ve hatalı bilgi bildirimleri yalnızca GLB 300 ders projesi kapsamında kullanılır ve proje bitince, en geç 31 Ocak 2027’de silinir.',
         ],
       },
       {

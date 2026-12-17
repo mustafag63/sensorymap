@@ -19,7 +19,7 @@ export function SonucRozeti({ sonuc, buyuk = false }) {
 }
 
 /**
- * Seçili ihtiyaçların özeti: "2 / 3 ihtiyaç karşılandı" ve her ihtiyaç için ✓ / ? / ✗.
+ * Seçili ihtiyaçların özeti: "2 / 3 ihtiyaç karşılandı" ve her ihtiyaç için uygunluk (✓ yalnızca Uygun).
  * ozet: ihtiyacOzeti() çıktısı. Oran yalnızca gösterimdir; durum rozeti `sonuc`tan gelir.
  * kart: kartta büyük rozet ve "2 / 3 ihtiyacın karşılandı".
  */
@@ -39,7 +39,7 @@ export default function IhtiyacOzeti({ sonuc, ozet, kart = false }) {
         {ozet.satirlar.map(({ filtre, isaret }) => {
           const i = METIN.ihtiyacIsaretleri[isaret]
           return (
-            <li key={filtre.anahtar} className={`ihtiyac-durumu ihtiyac-durumu-${isaret}`}>
+            <li key={filtre.anahtar} className={`ihtiyac-durumu ihtiyac-durumu-${isaret}`} data-uygunluk={i.uygunluk}>
               <span className="ihtiyac-durumu-ikon" aria-hidden="true">
                 {i.ikon}
               </span>
