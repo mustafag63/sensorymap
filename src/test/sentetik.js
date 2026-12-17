@@ -38,6 +38,8 @@ export const SENTETIK = {
     ['mekan', 2, 'gurultu_yogun_db', DB.m2, D],
     ['mekan', 2, 'asansor_var', 'var', T],
     ['mekan', 2, 'asansor_calisiyor', 'evet', D],
+    ['mekan', 2, 'asansor_tekerlekli', 'uygun_degil', D],
+    ['mekan', 2, 'asansor_kapi_cm', '80', T],
     ['mekan', 3, 'gurultu_yogun', 'sessiz', T],
     ['mekan', 3, 'gurultu_yogun_db', DB.m3, T],
     ['mekan', 3, 'oturma', 'seyrek', D],

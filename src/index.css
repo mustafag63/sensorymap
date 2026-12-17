@@ -965,6 +965,19 @@ textarea:disabled {
   gap: var(--b1);
 }
 
+.olgu-alt {
+  flex: 1 1 100%;
+  margin: 0 0 0 calc(20px + var(--b2));
+  color: var(--ikincil);
+  font-size: var(--y-kucuk);
+}
+
+.plaka-aciklama {
+  margin: var(--b2) 0 0;
+  color: var(--ikincil);
+  font-size: var(--y-kucuk);
+}
+
 .grup-aciklama {
   max-width: 60ch;
   margin: 0 0 var(--b3);

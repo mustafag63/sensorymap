@@ -150,6 +150,11 @@ export const METIN = {
     uygun_degil: { ikon: '✗', metin: 'Uygun değil', uygunluk: 'uygun_degil' },
   },
 
+  // Tanımdaki seçenek etiketi "Uygun" içeren değerlerin kartta görünen olgu metni (K-1).
+  degerYerine: {
+    asansor_tekerlekli: { uygun: 'Sığıyor', uygun_degil: 'Sığmıyor' },
+  },
+
   // İhtiyaç seçilmemişken olgu + güvenilirlik satırları (K-1): "Uygun" sözcüğü yok.
   olgu: {
     giris: {
@@ -173,6 +178,16 @@ export const METIN = {
     acik_floresan: 'Açıkta floresan',
     oturma: 'Oturma',
     bilinmiyor: 'bilinmiyor',
+    dogrulanmadi: 'doğrulanmadı',
+    asansor: { tekerlekli: 'Tekerlekli sandalyeye', kabin: 'Kabin', kapi: 'Kapı' },
+    // Güvenilirlik etiketinin eki: kim, ne zaman (kısa).
+    kaynak: {
+      ekip_yerinde: (t) => `ekip yerinde${t ? `, ${t}` : ''}`,
+      kullanici_teyit: (t) => `2 kişi${t ? `, ${t}` : ''}`,
+      ekip_girdi: () => 'ekip girdi, yerinde bakılmadı',
+      kullanici_bildirdi: () => '1 kişi bildirdi',
+    },
+    olcumTarihi: (t) => `ölçüm ${t}`,
   },
 
   kart: {

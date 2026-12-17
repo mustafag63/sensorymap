@@ -172,3 +172,39 @@ describe('sonuç listesi (K-1)', () => {
     expect(kap.querySelector('.sonuc-listesi').textContent).not.toMatch(/teyit/i)
   })
 })
+
+describe('mekân kartı (K-1)', () => {
+  it.each([1, 2, 3])('ihtiyaç seçilmemişken kartta "Uygun" sözcüğü ve ✓ yok; olgu satırları var (mekân %i)', async (id) => {
+    const kap = await ciz(`/mekan/${id}`)
+    const kart = kap.querySelector('.mekan-karti')
+    for (const d of kart.querySelectorAll('[hidden]')) d.removeAttribute('hidden')
+    expect(kart.textContent).not.toMatch(/\bUygun\b/)
+    expect(kart.textContent).not.toContain('✓')
+    expect(kart.querySelectorAll('.kart-ozet .olgu-satiri [data-guven]').length).toBeGreaterThan(2)
+  })
+
+  it.each(FILTRE_KUMELERI)('kartta ✓ yalnızca uygunluğu "uygun" olan öğede (f=%s)', async (...f) => {
+    for (const id of [1, 2, 3]) tikKontrolu(await ciz(adres(`/mekan/${id}`, f.flat())))
+  })
+
+  it('plakanın altında Bilgi eksik ↔ Uygun değil farkını anlatan cümle', async () => {
+    const kap = await ciz('/mekan/3?f=sessiz')
+    const sonuc = kap.querySelector('.kart-ozet [data-uygunluk]').dataset.uygunluk
+    expect(kap.querySelector('.plaka-aciklama').textContent).toBe(SONUC_GRUPLARI[sonuc].aciklama)
+  })
+
+  it.each([1, 2, 3])('kartın görünen metninde "teyit" kökü yok (mekân %i)', async (id) => {
+    const kap = await ciz(`/mekan/${id}?f=sessiz,basamaksiz,asansor`)
+    for (const d of kap.querySelectorAll('[hidden]')) d.removeAttribute('hidden')
+    expect(kap.querySelector('.mekan-karti').textContent).not.toMatch(/teyit/i)
+  })
+})
+
+describe('asansör ölçüleri özette (B-07)', () => {
+  it('kat satırının altında sandalye, kabin ve kapı; doğrulanmamış ölçü işaretli', async () => {
+    const kap = await ciz('/mekan/2')
+    const alt = kap.querySelector('.olgu-alt').textContent
+    expect(alt).toContain('Sığmıyor')
+    expect(alt).toMatch(/Kapı 80 cm \(doğrulanmadı\)/)
+  })
+})

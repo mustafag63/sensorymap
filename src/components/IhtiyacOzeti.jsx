@@ -35,6 +35,8 @@ export default function IhtiyacOzeti({ sonuc, ozet, kart = false }) {
           <span className="visually-hidden">{oranSesli(ozet.dogrulanan, ozet.toplam)}</span>
         </span>
       </div>
+      {/* Bilgi eksik ↔ Uygun değil farkı plakanın göründüğü yerde tek cümle (K-1; listede grup başlığında). */}
+      {kart && SONUC_GRUPLARI[sonuc] && <p className="plaka-aciklama">{SONUC_GRUPLARI[sonuc].aciklama}</p>}
       <ul className="ihtiyac-durumlari" aria-label={METIN.liste.ihtiyaclar}>
         {ozet.satirlar.map(({ filtre, isaret }) => {
           const i = METIN.ihtiyacIsaretleri[isaret]
