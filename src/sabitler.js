@@ -2,16 +2,29 @@
 // cevabına göre değişebilir; yalnızca bu dosya güncellenir.
 // Kriter, seçenek ve filtre etiketleri src/data/kriterler.js içindedir.
 
+// Bilginin güvenilirliği (K-1). ✓ kullanılmaz; her durumun kendi ikonu var (Ikon.jsx).
+// Görünen her metinde tek kök: "doğrula" ("teyit" yalnızca kod ve veritabanı adlarında kalır).
 export const DURUMLAR = {
-  veri_yok: { anahtar: 'veri_yok', baslik: 'Veri Bulunmuyor', etiket: 'Veri yok', ikon: '–' },
-  teyitsiz: { anahtar: 'teyitsiz', baslik: 'Teyit Edilmemiş', etiket: 'Teyit edilmedi', ikon: '?' },
-  dogrulanmis: { anahtar: 'dogrulanmis', baslik: 'Doğrulanmış', etiket: 'Doğrulandı', ikon: '✓' },
+  veri_yok: { anahtar: 'veri_yok', baslik: 'Bilgi yok', etiket: 'Bilgi yok', ikon: 'cizgi' },
+  teyitsiz: { anahtar: 'teyitsiz', baslik: 'Doğrulanmadı', etiket: 'Doğrulanmadı', ikon: 'kumsaati' },
+  dogrulanmis: { anahtar: 'dogrulanmis', baslik: 'Doğrulandı', etiket: 'Doğrulandı', ikon: 'muhur' },
 }
 
+// İhtiyaca uygunluk (K-1). ✓ yalnızca burada ve yalnızca "Uygun" için. Şekil gri tonlamada da ayırır.
+// aciklama: durumun göründüğü her yerde tek cümle (Bilgi eksik ↔ Uygun değil farkı).
 export const SONUC_GRUPLARI = {
-  uygun: { anahtar: 'uygun', baslik: 'Uygun Eşleşme', kisa: 'Uygun eşleşme', ikon: '✓' },
-  eksik: { anahtar: 'eksik', baslik: 'Bilgi eksik', kisa: 'Bilgi eksik', ikon: '?' },
-  uygun_degil: { anahtar: 'uygun_degil', baslik: 'Uygun değil', kisa: 'Uygun değil', ikon: '✗' },
+  uygun: {
+    anahtar: 'uygun', baslik: 'Uygun', kisa: 'Uygun', ikon: '✓', sekil: 'daire',
+    aciklama: 'Seçtiğin ihtiyaçların hepsi doğrulanmış bilgiyle karşılanıyor.',
+  },
+  eksik: {
+    anahtar: 'eksik', baslik: 'Bilgi eksik', kisa: 'Bilgi eksik', ikon: '?', sekil: 'kesikli',
+    aciklama: 'En az bir ihtiyaç için doğrulanmış bilgi yok; uygun da olabilir, olmayabilir de.',
+  },
+  uygun_degil: {
+    anahtar: 'uygun_degil', baslik: 'Uygun değil', kisa: 'Uygun değil', ikon: '✗', sekil: 'kare',
+    aciklama: 'Doğrulanmış bilgiye göre seçtiğin ihtiyaçlardan en az biri karşılanmıyor.',
+  },
 }
 
 // Haritada bina işaretçisinden mekân/giriş işaretçilerine geçilen zoom (SPEC §5.1).

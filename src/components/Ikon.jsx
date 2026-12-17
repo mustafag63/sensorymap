@@ -67,6 +67,17 @@ const YOLLAR = {
     </>
   ),
   harita: <path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14" />,
+  // Güvenilirlik ikonları (K-1: ✓ kullanılmaz): mühür, kum saati, kısa çizgi.
+  muhur: (
+    <>
+      <path d="M12 2.5 14.3 4l2.8-.2.9 2.6 2.3 1.6-.8 2.7.8 2.7-2.3 1.6-.9 2.6-2.8-.2L12 18.5 9.7 17l-2.8.2-.9-2.6-2.3-1.6.8-2.7-.8-2.7L6 6.4l.9-2.6 2.8.2z" />
+      <circle cx="12" cy="10.5" r="2.5" />
+    </>
+  ),
+  kumsaati: <path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9" />,
+  cizgi: <path d="M6 12h12" />,
+  kapat: <path d="M6 6l12 12M18 6 6 18" />,
+  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
 }
 
 export default function Ikon({ ad, boyut = 24 }) {

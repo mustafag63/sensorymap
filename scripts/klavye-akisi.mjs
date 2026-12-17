@@ -201,7 +201,7 @@ if (!(await p.getByText('Örnek veri modu: giriş gerekmiyor').isVisible())) {
   const kapiTipi = await p.locator('.kriter-duzenleyici', { hasText: 'Kapı tipi' }).locator('.rozet').textContent()
   console.log(`   Kayıt mesajı: "${mesaj}", Kapı tipi rozeti: "${kapiTipi}"`)
   if (mesaj !== 'Kaydedildi.') hatalar.push('Kaydet sonrası "Kaydedildi." yok')
-  if (!/Veri yok/.test(kapiTipi)) hatalar.push('Temizlenen alan kaydedilince "Veri yok" olmadı')
+  if (!/Bilgi yok/.test(kapiTipi)) hatalar.push('Temizlenen alan kaydedilince "Bilgi yok" olmadı')
   await kaydet('Kayıttan sonra odak kayıt başlığında', /Düzenlenen giriş: ÖRNEK – Kuzey kapısı/)
 
   // ---------- Kriterler ve Filtreler sekmeleri ----------

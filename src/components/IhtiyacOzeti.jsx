@@ -1,12 +1,19 @@
 import { METIN, SONUC_GRUPLARI } from '../sabitler.js'
 
-/** Eşleşme sonucu rozeti: renk + ikon + metin (renk tek başına anlam taşımaz). */
+/**
+ * Uygunluk plakası (Uygun / Bilgi eksik / Uygun değil): renk + şekil + işaret + metin (K-1).
+ * Uygun = koyu dolu, daire içinde ✓; Bilgi eksik = açık, kesikli çerçeve, kesikli daire içinde ?;
+ * Uygun değil = beyaz, düz çerçeve, kare içinde ✗. Gri tonlamada da ayrışır.
+ */
 export function SonucRozeti({ sonuc, buyuk = false }) {
   const g = SONUC_GRUPLARI[sonuc]
   if (!g) return null
   return (
-    <span className={`sonuc-rozeti sonuc-rozeti-${sonuc}${buyuk ? ' sonuc-rozeti-buyuk' : ''}`}>
-      <span aria-hidden="true">{g.ikon}</span> {g.kisa}
+    <span className={`sonuc-rozeti sonuc-rozeti-${sonuc}${buyuk ? ' sonuc-rozeti-buyuk' : ''}`} data-uygunluk={sonuc}>
+      <span className={`plaka-sekil plaka-sekil-${g.sekil}`} aria-hidden="true">
+        {g.ikon}
+      </span>
+      {g.kisa}
     </span>
   )
 }

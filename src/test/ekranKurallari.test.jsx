@@ -135,3 +135,32 @@ describe('önerilen giriş kuralı', () => {
     expect(kart.textContent).not.toContain(METIN.kart.dogrulanmisGirisYok)
   })
 })
+
+describe('güvenilirlik etiketi (K-1)', () => {
+  it('hiçbir güvenilirlik etiketinde ✓ yok; metinler Doğrulandı / Doğrulanmadı / Bilgi yok', async () => {
+    const kap = await ciz('/mekan/1')
+    const etiketler = [...kap.querySelectorAll('[data-guven]')]
+    expect(etiketler.length).toBeGreaterThan(0)
+    const gorulen = new Set()
+    for (const e of etiketler) {
+      expect(e.textContent).not.toContain('✓')
+      gorulen.add(e.dataset.guven)
+      expect(e.textContent).toMatch({ dogrulanmis: /^Doğrulandı/, teyitsiz: /^Doğrulanmadı/, veri_yok: /^Bilgi yok/ }[e.dataset.guven])
+    }
+    expect([...gorulen].sort()).toEqual(['dogrulanmis', 'teyitsiz', 'veri_yok'])
+  })
+
+  it('uygunluk plakasında ✓ yalnızca "Uygun" için', async () => {
+    for (const f of FILTRE_KUMELERI.filter((x) => x.length)) {
+      for (const id of [1, 2, 3]) {
+        const kap = await ciz(adres(`/mekan/${id}`, f))
+        for (const p of kap.querySelectorAll('[data-uygunluk]')) {
+          if (p.dataset.uygunluk === 'uygun') expect(p.textContent).toContain('✓')
+          else expect(p.textContent).not.toContain('✓')
+        }
+        acik.kapat()
+        acik = null
+      }
+    }
+  })
+})
