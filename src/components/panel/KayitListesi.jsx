@@ -64,36 +64,35 @@ export default function KayitListesi({ secim, sec }) {
           {liste.map((x) => {
             const anahtar = `${x.tablo}:${x.kayit.id}`
             const secili = anahtar === secim
-            // Ekran okuyucu için parçalar virgülle ayrılır (görünen metin aynı sırayla adın içinde).
-            const ad = [
-              `${P.turEtiketi[x.tablo]}: ${x.kayit.ad}`,
-              secili && P.acikKayit,
-              x.tablo !== 'binalar' && x.binaAd,
-              x.doluluk ? P.doluluk(x.doluluk) : P.binaOzeti(x.girisSayisi, x.mekanSayisi),
-              x.eksik.bos && P.eksikIsareti.bos,
-              x.eksik.dogrulanmamis && P.eksikIsareti.dogrulanmamis,
-            ]
-              .filter(Boolean)
-              .join(', ')
             return (
               <li key={anahtar}>
-                <button type="button" className="kayit-satiri" aria-label={ad} aria-current={secili ? 'true' : undefined} onClick={() => sec(anahtar)}>
+                <button type="button" className="kayit-satiri" aria-current={secili ? 'true' : undefined} onClick={() => sec(anahtar)}>
                   <span className="kayit-satiri-ust">
+                    {/* Erişilebilir ad görünen metnin kendisidir; parçalar gizli virgüllerle ayrılır (WCAG 2.5.3). */}
                     <span className={`kayit-turu kayit-turu-${x.tablo}`}>{P.turEtiketi[x.tablo]}</span>
+                    <span className="visually-hidden">: </span>
                     <span className="kayit-adi">{x.kayit.ad}</span>
-                    {secili && <span className="ikincil"> {P.acikKayit}</span>}
+                    {secili && <span className="ikincil"><span className="visually-hidden">,</span> {P.acikKayit}</span>}
                   </span>
                   <span className="kayit-satiri-alt">
-                    {x.tablo !== 'binalar' && <span>{x.binaAd}</span>}
+                    <span className="visually-hidden">, </span>
+                    {x.tablo !== 'binalar' && (
+                      <span>
+                        {x.binaAd}
+                        <span className="visually-hidden">, </span>
+                      </span>
+                    )}
                     <span>{x.doluluk ? P.doluluk(x.doluluk) : P.binaOzeti(x.girisSayisi, x.mekanSayisi)}</span>
                     {x.eksik.bos && (
                       <span className="eksik-isareti">
+                        <span className="visually-hidden">, </span>
                         <span aria-hidden="true">○ </span>
                         {P.eksikIsareti.bos}
                       </span>
                     )}
                     {x.eksik.dogrulanmamis && (
                       <span className="eksik-isareti">
+                        <span className="visually-hidden">, </span>
                         <span aria-hidden="true">? </span>
                         {P.eksikIsareti.dogrulanmamis}
                       </span>

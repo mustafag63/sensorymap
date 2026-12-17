@@ -11,6 +11,7 @@ import { METIN, tarihMetni } from '../../sabitler.js'
 import KriterSatiri from './KriterSatiri.jsx'
 import TeyitAlani from './TeyitAlani.jsx'
 import KartEylemleri from './KartEylemleri.jsx'
+import Ikon from '../Ikon.jsx'
 import { useSayfaBasligi } from '../../lib/useSayfaBasligi.js'
 
 function sonGuncelleme(mekan, dizin) {
@@ -224,15 +225,22 @@ export default function MekanKarti() {
 
   return (
     <aside className="mekan-karti" aria-labelledby="kart-baslik">
+      {/* "Kapat" kendi satırında ve panelin içinde yapışkan: başlık ne kadar uzun, yazı ne kadar
+          büyük olursa olsun erişilebilir (K-2). */}
       <div className="kart-ust">
-        <h2 id="kart-baslik" ref={baslikRef} tabIndex={-1}>
-          {mekan ? mekan.ad : METIN.kart.bulunamadi}
-          {bina && <span className="kart-bina"> · {bina.ad}</span>}
-        </h2>
         <button type="button" className="dugme dugme-ikincil kapat-dugmesi" onClick={kapat}>
-          <span aria-hidden="true">✕</span> {METIN.kart.kapat}
+          <Ikon ad="kapat" boyut={20} /> {METIN.kart.kapat}
         </button>
       </div>
+      <h2 id="kart-baslik" className="kart-baslik" ref={baslikRef} tabIndex={-1}>
+        {mekan ? mekan.ad : METIN.kart.bulunamadi}
+        {bina && (
+          <span className="kart-bina">
+            <span className="visually-hidden">, </span>
+            {bina.ad}
+          </span>
+        )}
+      </h2>
       {mekan && <KartGovdesi key={mekan.id} mekan={mekan} dizin={dizin} eslesme={eslesme} />}
     </aside>
   )

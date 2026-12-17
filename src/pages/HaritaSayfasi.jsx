@@ -148,11 +148,11 @@ export default function HaritaSayfasi() {
               ) : (
                 <Harita dizin={dizin} sonuclar={sonuclar} gorunur={gorunur} secili={secili} />
               )}
-              {/* Kart, filtre çubuğunu örtmesin diye yalnızca harita/liste alanında açılır. */}
-              <Outlet />
             </div>
           )}
         </div>
+        {/* Kart / bina paneli: masaüstünde sonuçların yanında üçüncü sütun, mobilde tam ekran panel. */}
+        {dizin && <Outlet />}
       </div>
     </div>
   )

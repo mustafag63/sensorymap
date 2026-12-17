@@ -127,7 +127,7 @@ n = await tabIle(/ÖRNEK – Çalışma Salonu/)
 await kaydet(`Sonuç listesindeki mekân linki (${n} Tab)`, /ÖRNEK – Çalışma Salonu/)
 await p.keyboard.press('Enter')
 await p.waitForTimeout(200)
-await kaydet('Enter ile kart açıldı, odak kart başlığında', /^ÖRNEK – Çalışma Salonu · ÖRNEK – Ana Bina$/)
+await kaydet('Enter ile kart açıldı, odak kart başlığında', /^ÖRNEK – Çalışma Salonu, ÖRNEK – Ana Bina$/)
 
 n = await tabIle(/Tüm bilgiler \(\d+\)/)
 await p.keyboard.press('Enter')
