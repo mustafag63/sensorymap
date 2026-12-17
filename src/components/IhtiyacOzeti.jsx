@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { METIN, SONUC_GRUPLARI } from '../sabitler.js'
 
 /**
@@ -18,12 +19,38 @@ export function SonucRozeti({ sonuc, buyuk = false }) {
   )
 }
 
+// Erişilebilir ad görünen metinle başlar; hangi ihtiyaç olduğu gizli ekle ayrılır (WCAG 2.5.3).
+function Biliyorum({ filtre, biliyorum, adres }) {
+  const icerik = (
+    <>
+      {METIN.katki.biliyorum}
+      <span className="visually-hidden">: {filtre.etiket}</span>
+    </>
+  )
+  if (biliyorum) {
+    return (
+      <button type="button" className="dugme dugme-ikincil dugme-kucuk biliyorum" onClick={() => biliyorum(filtre)}>
+        {icerik}
+      </button>
+    )
+  }
+  if (!adres) return null
+  const g = adres(filtre)
+  return (
+    <Link className="biliyorum-baglantisi" to={g.to} replace={g.replace} state={g.state}>
+      {icerik}
+    </Link>
+  )
+}
+
 /**
  * Seçili ihtiyaçların özeti: "2 / 3 ihtiyaç karşılandı" ve her ihtiyaç için uygunluk (✓ yalnızca Uygun).
  * ozet: ihtiyacOzeti() çıktısı. Oran yalnızca gösterimdir; durum rozeti `sonuc`tan gelir.
  * kart: kartta büyük rozet ve "2 / 3 ihtiyacın karşılandı".
+ * Bilgisi eksik ihtiyacın yanında "Bu bilgiyi biliyorum" (K-3): kartta düğme (biliyorum(filtre)),
+ * listede kartı form açık olarak açan bağlantı (biliyorumAdresi(filtre) → kartGecisi biçimi).
  */
-export default function IhtiyacOzeti({ sonuc, ozet, kart = false }) {
+export default function IhtiyacOzeti({ sonuc, ozet, kart = false, biliyorum = null, biliyorumAdresi = null }) {
   const oran = kart ? METIN.kart.ozet.ihtiyacOrani : METIN.liste.oran
   const oranSesli = kart ? METIN.kart.ozet.ihtiyacOraniSesli : METIN.liste.oranSesli
   return (
@@ -45,9 +72,14 @@ export default function IhtiyacOzeti({ sonuc, ozet, kart = false }) {
               <span className="ihtiyac-durumu-ikon" aria-hidden="true">
                 {i.ikon}
               </span>
-              <span>
+              <div>
                 {filtre.etiket}: <span className="ihtiyac-durumu-metin">{i.metin}</span>
-              </span>
+                {i.uygunluk === 'eksik' && (
+                  <div>
+                    <Biliyorum filtre={filtre} biliyorum={biliyorum} adres={biliyorumAdresi} />
+                  </div>
+                )}
+              </div>
             </li>
           )
         })}

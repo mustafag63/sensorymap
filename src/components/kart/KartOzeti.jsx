@@ -9,16 +9,17 @@ const O = METIN.kart.ozet
 /**
  * Kartın üst özeti.
  *  - İhtiyaç seçiliyse: uygunluk plakası (durum eslesme.js'ten), farkı anlatan cümle, ihtiyaç satırları;
+ *    eksik olanların yanında "Bu bilgiyi biliyorum" (biliyorum(filtre)).
  *
  *  - Seçili değilse: olgu + güvenilirlik satırları (K-1: "Uygun" sözcüğü yok); hiç doğrulanmış bilgi
  *    yoksa üstte kısa not ve "Bilgi ekle".
  * eslesme: seçili ihtiyaç varsa mekanEslesmesi() sonucu, yoksa null.
  */
-export default function KartOzeti({ mekan, dizin, eslesme, bilgiEkle }) {
+export default function KartOzeti({ mekan, dizin, eslesme, bilgiEkle, biliyorum }) {
   if (eslesme) {
     return (
       <section className="kart-ozet" aria-label={O.satirlar}>
-        <IhtiyacOzeti sonuc={eslesme.sonuc} ozet={ihtiyacOzeti(eslesme.detay)} kart />
+        <IhtiyacOzeti sonuc={eslesme.sonuc} ozet={ihtiyacOzeti(eslesme.detay)} kart biliyorum={biliyorum} />
       </section>
     )
   }

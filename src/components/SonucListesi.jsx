@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router'
-import { kartGecisi } from '../lib/kartGecisi.js'
+import { biliyorumGecisi, kartGecisi } from '../lib/kartGecisi.js'
 import { adaGore, listeDurumu } from '../lib/ihtiyac.js'
 import { METIN, SONUC_GRUPLARI } from '../sabitler.js'
 import IhtiyacOzeti from './IhtiyacOzeti.jsx'
@@ -20,7 +20,9 @@ function MekanOgesi({ oge, dizin }) {
         {bina?.ad} · {METIN.harita.kat(mekan.kat)}
       </p>
       {/* İhtiyaç seçiliyse uygunluk (ihtiyaç satırları); değilse olgu + güvenilirlik (K-1). */}
-      {ozet ? <IhtiyacOzeti sonuc={sonuc} ozet={ozet} /> : <OlguSatirlari mekan={mekan} dizin={dizin} kisa />}
+      {ozet ? (
+        <IhtiyacOzeti sonuc={sonuc} ozet={ozet} biliyorumAdresi={(f) => biliyorumGecisi(mekan.id, f.anahtar, location)} />
+      ) : <OlguSatirlari mekan={mekan} dizin={dizin} kisa />}
     </li>
   )
 }

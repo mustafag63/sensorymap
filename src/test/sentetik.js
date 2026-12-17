@@ -44,6 +44,10 @@ export const SENTETIK = {
     ['mekan', 3, 'gurultu_yogun_db', DB.m3, T],
     ['mekan', 3, 'oturma', 'seyrek', D],
   ].map(alan),
+  // Bir kişinin bildirdiği, doğrulanmayı bekleyen değer (mekân 1, açıkta floresan: yok).
+  bekleyenBildirimler: [
+    { id: 501, nesne_turu: 'mekan', nesne_id: 1, alan_adi: 'acik_floresan', deger: 'yok', teyit_sayisi: 1, kendi: false, teyit_ettim: false },
+  ],
 }
 
 export const dizin = () => dizinOlustur(structuredClone(SENTETIK))

@@ -11,6 +11,8 @@ import { METIN, tarihMetni } from '../../sabitler.js'
 import KriterSatiri from './KriterSatiri.jsx'
 import TeyitAlani from './TeyitAlani.jsx'
 import KartEylemleri from './KartEylemleri.jsx'
+import BekleyenDogrulamalar from './BekleyenDogrulamalar.jsx'
+import { eksikBilgiHedefi } from '../../lib/bildirimHedefi.js'
 import Ikon from '../Ikon.jsx'
 import { useSayfaBasligi } from '../../lib/useSayfaBasligi.js'
 
@@ -83,10 +85,21 @@ function Girisler({ girisler, blok }) {
  * Kart gövdesi (mekân değişince sıfırlanır): özet → "Tüm bilgiler (N)" (katlı; giriş, fiziksel,
  * duyusal listesi olduğu gibi) → eylemler. Boş kriterler yalnızca katlı bölümde görünür (2026-12-11).
  */
-function KartGovdesi({ mekan, dizin, eslesme }) {
+function KartGovdesi({ mekan, dizin, eslesme, bildir }) {
   const kimlik = useId()
   const [tumu, setTumu] = useState(false)
-  const [eylem, setEylem] = useState(null) // 'bildirim' | 'hata' | 'ses' | null
+  // ?bildir=<filtre> (listedeki "Bu bilgiyi biliyorum"): form o ihtiyacın eksik bilgisiyle açık gelir.
+  const [formHedefi, setFormHedefi] = useState(() => {
+    const f = bildir && dizin.tanim.filtreBul(bildir)
+    return f ? eksikBilgiHedefi(f, mekan, dizin) : null
+  })
+  const [eylem, setEylem] = useState(() => (bildir && dizin.tanim.filtreBul(bildir) ? 'bildirim' : null)) // 'bildirim' | 'hata' | 'ses' | null
+  // Formu belirli bir kriterle açar; kapanınca odak açan düğmeye (donus) döner.
+  const formuAc = (hedef) => {
+    setFormHedefi(hedef)
+    setEylem('bildirim')
+  }
+  const biliyorum = (filtre) => formuAc({ ...eksikBilgiHedefi(filtre, mekan, dizin), donus: document.activeElement })
   const tum = tumBilgiler(mekan, dizin)
   const girisler = tum.girisler
   const okuMekan = (ad) => dizin.alan('mekan', mekan.id, ad)
@@ -122,7 +135,14 @@ function KartGovdesi({ mekan, dizin, eslesme }) {
 
   return (
     <div className="kart-govde">
-      <KartOzeti mekan={mekan} dizin={dizin} eslesme={eslesme} bilgiEkle={() => setEylem('bildirim')} />
+      <KartOzeti
+        mekan={mekan}
+        dizin={dizin}
+        eslesme={eslesme}
+        bilgiEkle={() => formuAc(null)}
+        biliyorum={biliyorum}
+      />
+      <BekleyenDogrulamalar mekan={mekan} girisler={girisler.map((x) => x.giris)} dizin={dizin} duzelt={formuAc} />
       <KartPratik mekan={mekan} dizin={dizin} />
 
       <button
@@ -161,7 +181,14 @@ function KartGovdesi({ mekan, dizin, eslesme }) {
         </section>
       </div>
 
-      <KartEylemleri mekan={mekan} girisler={girisler.map((x) => x.giris)} acik={eylem} setAcik={setEylem} />
+      <KartEylemleri
+        mekan={mekan}
+        girisler={girisler.map((x) => x.giris)}
+        acik={eylem}
+        setAcik={setEylem}
+        formHedefi={formHedefi}
+        setFormHedefi={setFormHedefi}
+      />
     </div>
   )
 }
@@ -241,7 +268,7 @@ export default function MekanKarti() {
           </span>
         )}
       </h2>
-      {mekan && <KartGovdesi key={mekan.id} mekan={mekan} dizin={dizin} eslesme={eslesme} />}
+      {mekan && <KartGovdesi key={mekan.id} mekan={mekan} dizin={dizin} eslesme={eslesme} bildir={params.get('bildir')} />}
     </aside>
   )
 }

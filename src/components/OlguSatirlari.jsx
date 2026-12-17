@@ -99,11 +99,13 @@ export default function OlguSatirlari({ mekan, dizin, kisa = false }) {
       {olgular(mekan, dizin, kisa).map((s) => (
         <li key={s.anahtar} className="olgu-satiri">
           {!kisa && <Ikon ad={s.ikon} boyut={20} />}
-          <span className="olgu-metni">
-            <span className="olgu-etiket">{s.etiket}:</span> {s.deger ?? <span className="visually-hidden">{G.bilinmiyor}</span>}
-          </span>
-          <DurumRozeti durum={s.guven} ek={kisa ? null : guvenEki(s)} />
-          {!kisa && s.alt && <p className="olgu-alt">{s.alt}</p>}
+          <div className="olgu-govde">
+            <span className="olgu-metni">
+              <span className="olgu-etiket">{s.etiket}:</span> {s.deger ?? <span className="visually-hidden">{G.bilinmiyor}</span>}
+            </span>{' '}
+            <DurumRozeti durum={s.guven} ek={kisa ? null : guvenEki(s)} />
+            {!kisa && s.alt && <p className="olgu-alt">{s.alt}</p>}
+          </div>
         </li>
       ))}
     </ul>

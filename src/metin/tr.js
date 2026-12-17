@@ -150,6 +150,14 @@ export const METIN = {
     uygun_degil: { ikon: '✗', metin: 'Uygun değil', uygunluk: 'uygun_degil' },
   },
 
+  // Katkı eylemleri kartta görünür (K-3).
+  katki: {
+    biliyorum: 'Bu bilgiyi biliyorum',
+    bekleyenBaslik: (n) => `Doğrulanmayı bekleyen bilgiler (${n})`,
+    bekleyenGiris: 'Yerinde gördüysen doğrula; farklıysa düzelt.',
+    duzelt: 'Farklı, düzelt',
+  },
+
   // Tanımdaki seçenek etiketi "Uygun" içeren değerlerin kartta görünen olgu metni (K-1).
   degerYerine: {
     asansor_tekerlekli: { uygun: 'Sığıyor', uygun_degil: 'Sığmıyor' },

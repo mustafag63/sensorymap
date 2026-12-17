@@ -4,6 +4,7 @@
 //  2. Teyitsiz ya da eksik veri hiçbir ihtiyaç satırında ve sonuç rozetinde ✓ olmaz.
 //  3. Önerilen giriş yalnızca doğrulanmış basamaksız / rampalı giriş varsa; yoksa sabit uyarı metni.
 //  4. Teyitsiz veriye dayanan mekân "Uygun" grubunda görünmez.
+import { act } from 'react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { mekanEslesmesi } from '../lib/eslesme.js'
 import { METIN, SONUC_GRUPLARI } from '../sabitler.js'
@@ -206,5 +207,50 @@ describe('asansör ölçüleri özette (B-07)', () => {
     const alt = kap.querySelector('.olgu-alt').textContent
     expect(alt).toContain('Sığmıyor')
     expect(alt).toMatch(/Kapı 80 cm \(doğrulanmadı\)/)
+  })
+})
+
+describe('katkı eylemleri kartta görünür (K-3)', () => {
+  const biliyorumDugmeleri = (kap) => [...kap.querySelectorAll('.kart-ozet button.biliyorum')]
+
+  it('her "Bilgi eksik" ihtiyacın yanında "Bu bilgiyi biliyorum" var, diğerlerinde yok', async () => {
+    const kap = await ciz('/mekan/1?f=basamaksiz,sessiz,floresan_yok')
+    for (const li of kap.querySelectorAll('.kart-ozet .ihtiyac-durumu')) {
+      const var_ = !!li.querySelector('button.biliyorum')
+      expect(var_, li.textContent).toBe(li.dataset.uygunluk === 'eksik')
+    }
+    expect(biliyorumDugmeleri(kap).length).toBeGreaterThan(0)
+  })
+
+  it('"Bu bilgiyi biliyorum" formu eksik kriter seçili açar; odak değer alanında', async () => {
+    const kap = await ciz('/mekan/1?f=basamaksiz')
+    const dugme = biliyorumDugmeleri(kap)[0]
+    expect(dugme.textContent).toMatch(new RegExp(`^${METIN.katki.biliyorum}`))
+    await act(async () => dugme.click())
+    const form = kap.querySelector('.katki-formu')
+    const [hedef, kriter] = form.querySelectorAll('select')
+    expect(hedef.value).toBe('giris:11')
+    expect(kriter.value).toBe('basamaksiz')
+    expect(document.activeElement.id).toMatch(/-deger$/)
+  })
+
+  it('listedeki bağlantı ve doğrudan adres (?bildir=) formu aynı seçimle açar', async () => {
+    let kap = await ciz('/?f=basamaksiz')
+    const a = kap.querySelector('.sonuc-listesi a.biliyorum-baglantisi')
+    expect(a.getAttribute('href')).toMatch(/^\/mekan\/\d+\?f=basamaksiz&bildir=basamaksiz$/)
+    kap = await ciz('/mekan/1?f=basamaksiz&bildir=basamaksiz')
+    const [hedef, kriter] = kap.querySelectorAll('.katki-formu select')
+    expect([hedef.value, kriter.value]).toEqual(['giris:11', 'basamaksiz'])
+  })
+
+  it('doğrulanmayı bekleyen bilgi katlı bölüme inmeden görünür: "Bu bilgiyi doğrula" ve "Farklı, düzelt"', async () => {
+    const kap = await ciz('/mekan/1')
+    const bolum = kap.querySelector('.bekleyenler')
+    expect(bolum.closest('[hidden]')).toBeNull()
+    expect(bolum.textContent).toContain(METIN.kart.teyitEt)
+    const duzelt = [...bolum.querySelectorAll('button')].find((b) => b.textContent.startsWith(METIN.katki.duzelt))
+    await act(async () => duzelt.click())
+    const [hedef, kriter] = kap.querySelectorAll('.katki-formu select')
+    expect([hedef.value, kriter.value]).toEqual(['mekan:1', 'acik_floresan'])
   })
 })

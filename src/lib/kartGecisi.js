@@ -18,3 +18,15 @@ export function kartGecisi(id, location) {
 export function geriGidilebilir(location) {
   return !!location.state?.listeden && location.state.search === location.search
 }
+
+/**
+ * Listedeki "Bu bilgiyi biliyorum": kartı, bildirim formu o ihtiyacın eksik bilgisiyle açık olarak açar
+ * (?bildir=<filtre>). Geri tuşu davranışı kartGecisi ile aynıdır.
+ */
+export function biliyorumGecisi(id, filtreAnahtari, location) {
+  const g = kartGecisi(id, location)
+  const p = new URLSearchParams(location.search)
+  p.set('bildir', filtreAnahtari)
+  const search = `?${p.toString().replaceAll('%2C', ',')}`
+  return { ...g, to: `/mekan/${id}${search}`, state: { ...g.state, search } }
+}
