@@ -1,9 +1,9 @@
-import { useEffect, useId, useRef, useState } from 'react'
-import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
+import { useId, useState } from 'react'
+import { Link, useLocation, useParams, useSearchParams } from 'react-router'
 import { useVeri } from '../../lib/veriBaglami.js'
 import { mekanEslesmesi } from '../../lib/eslesme.js'
 import { gurultuZamanlari, tumBilgiler } from '../../lib/kartOzeti.js'
-import { geriGidilebilir } from '../../lib/kartGecisi.js'
+import { binaGecisi } from '../../lib/kartGecisi.js'
 import KartOzeti from './KartOzeti.jsx'
 import KartPratik from './KartPratik.jsx'
 import { gurultuNotlari, mekanTuruEtiketi } from '../../data/kriterler.js'
@@ -13,8 +13,7 @@ import TeyitAlani from './TeyitAlani.jsx'
 import KartEylemleri from './KartEylemleri.jsx'
 import BekleyenDogrulamalar from './BekleyenDogrulamalar.jsx'
 import { eksikBilgiHedefi } from '../../lib/bildirimHedefi.js'
-import Ikon from '../Ikon.jsx'
-import { useSayfaBasligi } from '../../lib/useSayfaBasligi.js'
+import PanelKabugu from '../PanelKabugu.jsx'
 
 function sonGuncelleme(mekan, dizin) {
   const tarihler = dizin.tanim
@@ -194,82 +193,42 @@ function KartGovdesi({ mekan, dizin, eslesme, bildir }) {
   )
 }
 
-// Mobilde alttan açılan panel, masaüstünde sağ yan panel (SPEC §5.3).
-// Açılınca odak başlığa taşınır; Esc ya da Kapat ile kapanır ve odak açan öğeye döner.
+// Mekân kartı (SPEC §5.3): adresli panel (/mekan/:id); kabuk, odak ve kapatma PanelKabugu'nda.
+// Bina adı bina paneline (/bina/:id) bağlantıdır (K-4).
 export default function MekanKarti() {
   const { id } = useParams()
-  const navigate = useNavigate()
   const { dizin } = useVeri()
   const [params] = useSearchParams()
-  const baslikRef = useRef(null)
-  const [acan] = useState(() => document.activeElement)
-
   const location = useLocation()
-  const { search } = location
-  // Listeden açıldıysa geri git (geri tuşu kartı yeniden açmasın); değilse liste kartın yerine geçer.
-  const kapat = () => (geriGidilebilir(location) ? navigate(-1) : navigate({ pathname: '/', search }, { replace: true }))
-  const kapatRef = useRef(kapat)
-  useEffect(() => {
-    kapatRef.current = kapat
-  })
-  const hazir = dizin != null
-
-  // Doğrudan linkle açılışta başlık ancak veri gelince çizilir.
-  useEffect(() => {
-    baslikRef.current?.focus()
-  }, [id, hazir])
-
-  useEffect(() => {
-    const tus = (e) => {
-      if (e.key === 'Escape') kapatRef.current()
-    }
-    document.addEventListener('keydown', tus)
-    return () => document.removeEventListener('keydown', tus)
-  }, [])
-
-  // Kart açıkken açan öğe yeniden çizilmiş olabilir (ör. teyitten sonra mekân başka
-  // sonuç grubuna geçti); o zaman aynı mekânın linkine, o da yoksa içeriğe dönülür.
-  const sonId = useRef(id)
-  useEffect(() => {
-    sonId.current = id
-  }, [id])
-  useEffect(
-    () => () => {
-      const yedek = document.querySelector(`a[href="/mekan/${sonId.current}"], a[href^="/mekan/${sonId.current}?"]`)
-      const hedef = acan?.isConnected && acan !== document.body ? acan : yedek
-      ;(hedef ?? document.getElementById('icerik'))?.focus()
-    },
-    [acan],
-  )
 
   const mekan = dizin?.mekan(Number(id))
-  useSayfaBasligi(mekan?.ad ?? (dizin ? METIN.kart.bulunamadi : null))
-
-  if (!dizin) return null
   const bina = mekan && dizin.bina(mekan.bina_id)
   // Seçili ihtiyaçlara göre durum ve oran eslesme.js'ten.
-  const filtreler = dizin.tanim.filtreleriCoz(params.get('f'))
+  const filtreler = dizin ? dizin.tanim.filtreleriCoz(params.get('f')) : []
   const eslesme = mekan && filtreler.length > 0 ? mekanEslesmesi(mekan, filtreler, dizin, dizin.tanim) : null
+  const binaBag = bina ? binaGecisi(bina.id, location) : null
 
   return (
-    <aside className="mekan-karti" aria-labelledby="kart-baslik">
-      {/* "Kapat" kendi satırında ve panelin içinde yapışkan: başlık ne kadar uzun, yazı ne kadar
-          büyük olursa olsun erişilebilir (K-2). */}
-      <div className="kart-ust">
-        <button type="button" className="dugme dugme-ikincil kapat-dugmesi" onClick={kapat}>
-          <Ikon ad="kapat" boyut={20} /> {METIN.kart.kapat}
-        </button>
-      </div>
-      <h2 id="kart-baslik" className="kart-baslik" ref={baslikRef} tabIndex={-1}>
-        {mekan ? mekan.ad : METIN.kart.bulunamadi}
-        {bina && (
-          <span className="kart-bina">
-            <span className="visually-hidden">, </span>
-            {bina.ad}
-          </span>
-        )}
-      </h2>
+    <PanelKabugu
+      anahtar={id}
+      hazir={dizin != null}
+      baslikMetni={mekan?.ad ?? (dizin ? METIN.kart.bulunamadi : null)}
+      yedekSecici={`a[href="/mekan/${id}"], a[href^="/mekan/${id}?"]`}
+      baslik={
+        <>
+          {mekan ? mekan.ad : dizin ? METIN.kart.bulunamadi : ''}
+          {bina && (
+            <span className="kart-bina">
+              <span className="visually-hidden">, </span>
+              <Link to={binaBag.to} replace={binaBag.replace} state={binaBag.state}>
+                {bina.ad}
+              </Link>
+            </span>
+          )}
+        </>
+      }
+    >
       {mekan && <KartGovdesi key={mekan.id} mekan={mekan} dizin={dizin} eslesme={eslesme} bildir={params.get('bildir')} />}
-    </aside>
+    </PanelKabugu>
   )
 }

@@ -6,6 +6,7 @@ import { MemoryRouter, Route, Routes } from 'react-router'
 import { VeriBaglami } from '../lib/veriBaglami.js'
 import HaritaSayfasi from '../pages/HaritaSayfasi.jsx'
 import MekanKarti from '../components/kart/MekanKarti.jsx'
+import BinaPaneli from '../components/BinaPaneli.jsx'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
@@ -21,6 +22,7 @@ export async function sayfaCiz(dizin, yol) {
           <Routes>
             <Route path="/" element={<HaritaSayfasi />}>
               <Route path="mekan/:id" element={<MekanKarti />} />
+              <Route path="bina/:id" element={<BinaPaneli />} />
             </Route>
           </Routes>
         </MemoryRouter>

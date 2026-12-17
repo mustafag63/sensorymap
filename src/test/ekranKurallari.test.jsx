@@ -268,3 +268,48 @@ describe('ses ölçümü kayıtlı kategoriyle yan yana (dB yok)', () => {
     expect(kap.querySelector('.ses-olcumu').textContent).toContain('Telefon bir desibelmetre değildir')
   })
 })
+
+describe('bina paneli /bina/:id (K-4)', () => {
+  it('doğrudan bağlantıyla açılır; başlık bina adı, odak başlıkta, sayfa başlığı bina adı', async () => {
+    const kap = await ciz('/bina/2')
+    const h2 = kap.querySelector('.bina-paneli h2')
+    expect(h2.textContent).toBe('Doğrulanmış Bina')
+    expect(document.activeElement).toBe(h2)
+    expect(document.title).toMatch(/^Doğrulanmış Bina – /)
+  })
+
+  it('doğrulanmış basamaksız giriş varsa "Önerilen giriş" o; diğer girişler ayrı başlıkta', async () => {
+    const kap = await ciz('/bina/2')
+    const [onerilen, diger] = kap.querySelectorAll('.bina-paneli section[aria-labelledby^="bina-"]')
+    expect(onerilen.querySelector('h3').textContent).toBe(METIN.bina.onerilenGiris)
+    expect(onerilen.querySelector('h4').textContent).toBe('Basamaksız kapı')
+    expect(diger.querySelector('h3').textContent).toBe(METIN.bina.digerGirisler(1))
+    expect(diger.textContent).toContain('Basamaklı kapı')
+  })
+
+  it('doğrulanmış erişilebilir giriş yoksa "Önerilen giriş" yok, sabit metin var', async () => {
+    const kap = await ciz('/bina/1')
+    const panel = kap.querySelector('.bina-paneli')
+    expect(panel.textContent).not.toContain(METIN.bina.onerilenGiris)
+    expect(panel.textContent).toContain('Bu bina için doğrulanmış erişilebilir giriş bilgisi yok')
+  })
+
+  it('bina panelinde ✓, dB ve "teyit" yok; mekânlar karta bağlanır', async () => {
+    const kap = await ciz('/bina/2')
+    const panel = kap.querySelector('.bina-paneli')
+    expect(panel.textContent).not.toContain('✓')
+    expect(panel.textContent).not.toMatch(/dB|teyit/i)
+    expect([...panel.querySelectorAll('a[href^="/mekan/"]')].map((a) => a.textContent).sort()).toEqual(['Sınır oda', 'Doğrulanmamış oda'].sort())
+  })
+
+  it('kartta bina adı bina paneline bağlantı', async () => {
+    const kap = await ciz('/mekan/2')
+    expect(kap.querySelector('.kart-bina a').getAttribute('href')).toBe('/bina/2')
+  })
+
+  it('Esc paneli kapatır', async () => {
+    const kap = await ciz('/bina/2')
+    await act(async () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })))
+    expect(kap.querySelector('.bina-paneli')).toBeNull()
+  })
+})

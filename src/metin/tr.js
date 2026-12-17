@@ -150,6 +150,17 @@ export const METIN = {
     uygun_degil: { ikon: '✗', metin: 'Uygun değil', uygunluk: 'uygun_degil' },
   },
 
+  // Bina paneli (K-4, /bina/:id)
+  bina: {
+    onerilenGiris: 'Önerilen giriş',
+    giris: 'Giriş',
+    digerGirisler: (n) => `Diğer girişler (${n})`,
+    girisler: (n) => `Girişler (${n})`,
+    mekanlar: (n) => `Bu binadaki mekânlar (${n})`,
+    bulunamadi: 'Bina bulunamadı.',
+    bag: 'Girişler ve bina bilgisi',
+  },
+
   // Katkı eylemleri kartta görünür (K-3).
   katki: {
     biliyorum: 'Bu bilgiyi biliyorum',

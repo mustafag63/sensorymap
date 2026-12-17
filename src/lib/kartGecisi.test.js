@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { biliyorumGecisi, geriGidilebilir, kartGecisi } from './kartGecisi.js'
+import { binaGecisi, biliyorumGecisi, geriGidilebilir, kartGecisi } from './kartGecisi.js'
 
 const yer = (pathname, search = '', state = null) => ({ pathname, search, state })
 
@@ -25,5 +25,14 @@ describe('biliyorumGecisi', () => {
     const g = biliyorumGecisi(4, 'sessiz', { pathname: '/', search: '?f=sessiz,basamaksiz' })
     expect(g.to).toBe('/mekan/4?f=sessiz,basamaksiz&bildir=sessiz')
     expect(geriGidilebilir({ state: g.state, search: '?f=sessiz,basamaksiz&bildir=sessiz' })).toBe(true)
+  })
+})
+
+describe('binaGecisi', () => {
+  it('listeden yeni kayıt; kart açıkken yer değiştirir', () => {
+    expect(binaGecisi(2, yer('/', '?f=sessiz'))).toEqual({ to: '/bina/2?f=sessiz', replace: false, state: { listeden: true, search: '?f=sessiz' } })
+    const g = binaGecisi(2, yer('/mekan/1', '', { listeden: true, search: '' }))
+    expect(g.replace).toBe(true)
+    expect(g.state.listeden).toBe(true)
   })
 })

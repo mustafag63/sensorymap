@@ -4,7 +4,7 @@ import { useVeri } from '../lib/veriBaglami.js'
 import { sonuclariGrupla } from '../lib/eslesme.js'
 import { sonuclariSirala } from '../lib/ihtiyac.js'
 import { mekanAra } from '../lib/arama.js'
-import { kartGecisi } from '../lib/kartGecisi.js'
+import { binaGecisi, kartGecisi } from '../lib/kartGecisi.js'
 import { useDuyusalMod } from '../lib/duyusalMod.js'
 import { METIN } from '../sabitler.js'
 import Harita from '../components/harita/Harita.jsx'
@@ -70,6 +70,8 @@ export default function HaritaSayfasi() {
   // Açık kartın mekânı: haritada o mekâna yakınlaşılır.
   const kartEslesmesi = useMatch('/mekan/:id')
   const secili = kartEslesmesi ? Number(kartEslesmesi.params.id) : null
+  const binaEslesmesi = useMatch('/bina/:id')
+  const panelAcik = secili != null || binaEslesmesi != null
 
   const gruplar = useMemo(() => (dizin ? sonuclariGrupla(bulunan, filtreler, dizin, dizin.tanim) : null), [dizin, bulunan, filtreler])
   const sirali = useMemo(() => (gruplar && filtreler.length > 0 ? sonuclariSirala(gruplar) : null), [gruplar, filtreler])
@@ -97,12 +99,15 @@ export default function HaritaSayfasi() {
               const { to, ...secenek } = kartGecisi(id, { ...location, search: window.location.search })
               navigate(to, secenek)
             }}
-            // Bina önerisi: ?q= binanın adı → liste ve harita o binanın mekânlarına daralır.
-            binaSec={(ad) => aramaDegistir(ad)}
+            // Bina önerisi: bina paneli açılır (önerilen giriş, diğer girişler, mekânlar; K-4).
+            binaSec={(id) => {
+              const { to, ...secenek } = binaGecisi(id, { ...location, search: window.location.search })
+              navigate(to, secenek)
+            }}
           />
         }
       />
-      <div className={`harita-govde${secili != null ? ' kart-acik' : ''}`}>
+      <div className={`harita-govde${panelAcik ? ' kart-acik' : ''}`}>
         <div className="ihtiyac-sutunu">
           <IhtiyacSecici
             secili={filtreler}

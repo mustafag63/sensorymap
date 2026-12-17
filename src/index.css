@@ -948,8 +948,43 @@ textarea:disabled {
   align-items: start;
 }
 
-.olgu-satirlari-kisa .olgu-satiri {
+.olgu-satirlari-kisa .olgu-satiri,
+.olgu-satiri-ikonsuz {
   grid-template-columns: minmax(0, 1fr);
+}
+
+/* Bina paneli: giriş blokları ve kat kat mekânlar */
+.bina-paneli .giris-blogu {
+  margin: var(--b3) 0;
+  padding: var(--b3);
+  border: var(--cizgi-ince) solid var(--kenar);
+  border-radius: var(--r-yuzey);
+}
+
+.bina-paneli .giris-onerilen {
+  border-width: var(--cizgi-kalin);
+  border-color: var(--vurgu);
+}
+
+.bina-paneli .giris-blogu h4 {
+  margin: 0;
+  font-size: var(--y-govde);
+}
+
+.bina-paneli .kat-grubu h4 {
+  margin: var(--b3) 0 var(--b1);
+  font-size: var(--y-govde);
+}
+
+.bina-paneli .kat-grubu ul {
+  margin: 0;
+  padding-left: var(--b5);
+}
+
+.bina-paneli .kat-grubu li {
+  min-height: var(--hedef);
+  display: list-item;
+  padding: var(--b2) 0;
 }
 
 .olgu-satiri > .ikon {

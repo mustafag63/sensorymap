@@ -12,7 +12,7 @@ const secenekId = (o) => `oneri-${o.tur}-${o.id}`
  * ↑/↓ öneriler arasında gezer, Enter seçer, Esc listeyi kapatır; odak kutuda kalır, etkin öneri
  * aria-activedescendant ile bildirilir. Fare ve dokunma: öneriye tıklamak seçer.
  *  - Mekân seçilince mekanSec(id) (kart açılır; haritada o mekâna yakınlaşılır).
- *  - Bina seçilince binaSec(ad) (?q= binanın adı → liste o binanın mekânlarına daralır).
+ *  - Bina seçilince binaSec(id): bina paneli açılır (K-4).
  * sayi: aramayla bulunan mekân sayısı (sorgu boşsa null); sonuç ve öneri sayısı canlı bölgede.
  */
 export default function AramaKutusu({ deger, degistir, temizle, sayi, dizin, mekanSec, binaSec }) {
@@ -36,7 +36,7 @@ export default function AramaKutusu({ deger, degistir, temizle, sayi, dizin, mek
   const sec = (oge) => {
     kapat()
     if (oge.tur === 'mekan') mekanSec(oge.id)
-    else binaSec(oge.ad)
+    else binaSec(oge.id)
   }
 
   const tus = (e) => {

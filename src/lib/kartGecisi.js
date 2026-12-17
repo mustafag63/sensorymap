@@ -4,15 +4,23 @@
 // Kart kapanırken (MekanKarti) listeden açıldıysa ve ihtiyaç/arama değişmediyse bir adım geri gidilir;
 // değilse liste geçmişte kartın yerine konur. Böylece "Kapat"tan sonra geri tuşu kartı yeniden açmaz.
 
+// Aynı kural bina paneli (/bina/:id) için de geçerlidir: bir panel açıkken diğerine geçiş yer değiştirir.
+const panelde = (pathname) => pathname.startsWith('/mekan/') || pathname.startsWith('/bina/')
+
 /** @returns {{ to: string, replace: boolean, state: { listeden: boolean, search: string } }} */
-export function kartGecisi(id, location) {
-  const kartta = location.pathname.startsWith('/mekan/')
+function panelGecisi(yol, location) {
+  const acik = panelde(location.pathname)
   return {
-    to: `/mekan/${id}${location.search}`,
-    replace: kartta,
-    state: { listeden: kartta ? !!location.state?.listeden : true, search: location.search },
+    to: `${yol}${location.search}`,
+    replace: acik,
+    state: { listeden: acik ? !!location.state?.listeden : true, search: location.search },
   }
 }
+
+export const kartGecisi = (id, location) => panelGecisi(`/mekan/${id}`, location)
+
+/** Bina paneli (K-4): önerilen giriş ve diğer girişler bina düzeyinde. */
+export const binaGecisi = (id, location) => panelGecisi(`/bina/${id}`, location)
 
 /** Kart kapanınca bir adım geri gidilebilir mi? */
 export function geriGidilebilir(location) {

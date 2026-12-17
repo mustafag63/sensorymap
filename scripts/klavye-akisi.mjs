@@ -103,6 +103,33 @@ await p.waitForLoadState('networkidle')
   await p.keyboard.press('Escape')
   await p.waitForTimeout(200)
   await kaydet('Esc ile kart kapandı, odak arama kutusuna döndü', /^Nereye gideceksin\?$/)
+
+  // Bina önerisi → bina paneli (K-4): odak başlıkta, sayfa başlığı bina adı; Esc → odak aramaya döner.
+  await p.locator('#arama-kutusu').fill('')
+  await p.keyboard.type('Ana Bina')
+  await p.waitForTimeout(300)
+  const binaOnerisi = await p.evaluate(() => [...document.querySelectorAll('[role="option"]')].findIndex((o) => /Ana Bina$/.test(o.textContent.trim()) && !o.textContent.includes('·')))
+  for (let i = 0; i <= binaOnerisi; i++) await p.keyboard.press('ArrowDown')
+  await p.keyboard.press('Enter')
+  await p.waitForTimeout(300)
+  const binaYol = new URL(p.url())
+  await kaydet(`Bina önerisi Enter → bina paneli (${binaYol.pathname})`, /^ÖRNEK – Ana Bina$/)
+  if (!/^\/bina\/\d+$/.test(binaYol.pathname)) hatalar.push(`Bina önerisi bina panelini açmadı: ${binaYol.pathname}`)
+  const baslik = await p.title()
+  if (!baslik.startsWith('ÖRNEK – Ana Bina')) hatalar.push(`Bina panelinde sayfa başlığı bina adı değil: ${baslik}`)
+  await p.keyboard.press('Escape')
+  await p.waitForTimeout(200)
+  await kaydet('Esc ile bina paneli kapandı, odak arama kutusuna döndü', /^Nereye gideceksin\?$/)
+
+  // Tarayıcının geri tuşu paneli kapatır.
+  await p.keyboard.press('ArrowDown')
+  await p.keyboard.press('Enter')
+  await p.waitForTimeout(300)
+  await p.goBack()
+  await p.waitForTimeout(300)
+  if (await p.locator('.mekan-karti').count()) hatalar.push('Geri tuşu paneli kapatmadı')
+  else console.log('✓ Geri tuşu paneli kapattı')
+
   await p.goto(`${URL_KOK}/`)
   await p.waitForLoadState('networkidle')
 }
