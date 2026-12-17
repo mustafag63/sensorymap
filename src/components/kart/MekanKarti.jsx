@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
 import { useVeri } from '../../lib/veriBaglami.js'
 import { mekanEslesmesi } from '../../lib/eslesme.js'
-import { tumBilgiler } from '../../lib/kartOzeti.js'
+import { gurultuZamanlari, tumBilgiler } from '../../lib/kartOzeti.js'
 import { geriGidilebilir } from '../../lib/kartGecisi.js'
 import KartOzeti from './KartOzeti.jsx'
 import KartPratik from './KartPratik.jsx'
@@ -188,6 +188,7 @@ function KartGovdesi({ mekan, dizin, eslesme, bildir }) {
         setAcik={setEylem}
         formHedefi={formHedefi}
         setFormHedefi={setFormHedefi}
+        kayitliGurultu={gurultuZamanlari(mekan, dizin).yogun}
       />
     </div>
   )

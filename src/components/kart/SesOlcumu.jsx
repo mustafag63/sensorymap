@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { METIN } from '../../sabitler.js'
-import { KALIBRASYON_FARKI_DB, OLCUM_SURESI_MS, frekansAgirligi, olcumKategorisi, yaklasikDb } from '../../lib/sesOlcumu.js'
+import { KALIBRASYON_FARKI_DB, OLCUM_SURESI_MS, frekansAgirligi, kayitliIleKarsilastir, olcumKategorisi, yaklasikDb } from '../../lib/sesOlcumu.js'
+import DurumRozeti from '../DurumRozeti.jsx'
 
 // "Ortam sesini ölç" bölümü: Ali Buğrahan'ın ses modülünden (repo kökü, ali-buton.jsx) uyarlandı.
 // Bölüm, karttaki "Ortam sesini ölç" düğmesine basılınca açılır; açıklama izin istenmeden önce
@@ -82,7 +83,9 @@ function analyserBagla(baglam, cikis, k, parca) {
   }, 32)
 }
 
-export default function SesOlcumu() {
+// kayitli: karttaki yoğun saat gürültüsü ({ deger, durum } | null). Ölçüm sonucu bununla yan yana
+// gösterilir; ikisi de yalnızca kategoridir (dB yok).
+export default function SesOlcumu({ kayitli = null }) {
   const [durum, setDurum] = useState('bos') // bos | olcuyor | bitti | hata
   const [saniye, setSaniye] = useState(0)
   const [sonuc, setSonuc] = useState(null)
@@ -203,6 +206,16 @@ export default function SesOlcumu() {
         {S.gizlilik}
       </p>
       <p className="ipucu">{S.yaklasik}</p>
+      <p className="ses-kayitli">
+        <span className="olgu-etiket">{S.kayitli}:</span>{' '}
+        {kayitli ? (
+          <>
+            {S.kategoriler[kayitli.deger] ?? kayitli.deger} <DurumRozeti durum={kayitli.durum} />
+          </>
+        ) : (
+          S.kayitYok
+        )}
+      </p>
       <div className="dugme-grubu">
         <button
           type="button"
@@ -234,6 +247,7 @@ export default function SesOlcumu() {
               </strong>
             </p>
             {sonuc.sinirYakin && <p>{S.sinirYakin}</p>}
+            {kayitli && <p>{S.karsilastirma[kayitliIleKarsilastir(sonuc.kategori, kayitli)]}</p>}
             <p className="ipucu">{S.kaydedilmedi}</p>
           </>
         )}

@@ -254,3 +254,17 @@ describe('katkı eylemleri kartta görünür (K-3)', () => {
     expect([hedef.value, kriter.value]).toEqual(['mekan:1', 'acik_floresan'])
   })
 })
+
+describe('ses ölçümü kayıtlı kategoriyle yan yana (dB yok)', () => {
+  it('ölçüm bölümünde kartta kayıtlı kategori ve güvenilirliği görünür; sayı yok', async () => {
+    const kap = await ciz('/mekan/1')
+    const dugme = [...kap.querySelectorAll('button')].find((b) => b.textContent === METIN.kart.ses.olc)
+    await act(async () => dugme.click())
+    const satir = kap.querySelector('.ses-kayitli')
+    expect(satir.textContent).toContain(METIN.kart.ses.kayitli)
+    expect(satir.textContent).toContain('Sessiz')
+    expect(satir.querySelector('[data-guven="dogrulanmis"]')).not.toBeNull()
+    expect(satir.textContent).not.toMatch(/\d/)
+    expect(kap.querySelector('.ses-olcumu').textContent).toContain('Telefon bir desibelmetre değildir')
+  })
+})

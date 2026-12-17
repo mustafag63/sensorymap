@@ -315,6 +315,13 @@ export const METIN = {
       sonuc: 'Yaklaşık ortam sesi',
       kategoriler: { sessiz: 'Sessiz', orta: 'Orta', gurultulu: 'Gürültülü' },
       sinirYakin: 'Sınıra yakın: ortam Sessiz ile Orta arasında.',
+      kayitli: 'Kartta kayıtlı (yoğun saatte)',
+      kayitYok: 'kayıtlı bilgi yok',
+      // Ölçüm ile kayıtlı kategori karşılaştırması (yalnızca kategori; sayı yok).
+      karsilastirma: {
+        ayni: 'Ölçümün kartta kayıtlı kategoriyle aynı.',
+        farkli: 'Ölçümün kartta kayıtlı kategoriden farklı. Ölçüm yalnızca şu anı, kayıtlı bilgi yoğun saati anlatır.',
+      },
       kaydedilmedi: 'Bu sonuç yalnızca sana gösterilir; kaydedilmez ve mekânın bilgisini değiştirmez.',
       https: 'Mikrofon için sitenin güvenli bağlantıyla (https) açılması gerekir.',
       desteklenmiyor: 'Bu tarayıcı mikrofonla ses ölçümünü desteklemiyor.',

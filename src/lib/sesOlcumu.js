@@ -18,6 +18,16 @@ export function olcumKategorisi(db) {
   return o ? { kategori: o.kategori, sinirYakin: o.yakin === 'sessiz_orta' } : null
 }
 
+/**
+ * Ölçümün karttaki kayıtlı yoğun saat kategorisiyle karşılaştırması (yalnızca kategori; sayı yok).
+ * kayitli: { deger: 'sessiz'|'orta'|'gurultulu', durum } ya da null.
+ * @returns {'ayni'|'farkli'|'kayit_yok'}
+ */
+export function kayitliIleKarsilastir(olcumKategori, kayitli) {
+  if (!kayitli?.deger) return 'kayit_yok'
+  return kayitli.deger === olcumKategori ? 'ayni' : 'farkli'
+}
+
 /** Toplam enerji ve örnek sayısından yaklaşık dB (ortalama kare → dBFS + kalibrasyon farkı). */
 export function yaklasikDb(enerji, ornek, fark = KALIBRASYON_FARKI_DB) {
   const ortalama = enerji / Math.max(1, ornek)

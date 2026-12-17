@@ -11,7 +11,7 @@ import SesOlcumu from './SesOlcumu.jsx'
  * kapanınca odak o düğmeye (formHedefi.donus) döner.
  * Ses bölümü kapanınca bileşen kaldırılır ve mikrofon akışı kapanır.
  */
-export default function KartEylemleri({ mekan, girisler, acik, setAcik, formHedefi = null, setFormHedefi = () => {} }) {
+export default function KartEylemleri({ mekan, girisler, acik, setAcik, formHedefi = null, setFormHedefi = () => {}, kayitliGurultu = null }) {
   const [mesaj, setMesaj] = useState('')
   const [kopyaAdres, setKopyaAdres] = useState(null) // pano kullanılamazsa elle kopyalamak için
 
@@ -85,7 +85,7 @@ export default function KartEylemleri({ mekan, girisler, acik, setAcik, formHede
           />
         )}</div>
       <div id="hata-bolumu">{acik === 'hata' && <HataFormu mekan={mekan} kapat={kapat} />}</div>
-      <div id="ses-bolumu">{acik === 'ses' && <SesOlcumu />}</div>
+      <div id="ses-bolumu">{acik === 'ses' && <SesOlcumu kayitli={kayitliGurultu} />}</div>
     </section>
   )
 }
