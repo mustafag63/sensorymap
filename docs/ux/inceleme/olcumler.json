@@ -1,0 +1,570 @@
+{
+  "canlı ilk sonuç ms 375": 2369,
+  "konum ana 375": {
+    "bant": 113,
+    "ihtiyac": 397,
+    "sonuclar": 500,
+    "ilkSonuc": 704,
+    "harita": null,
+    "sayfaYuk": 812,
+    "mainYuk": 2658,
+    "uyari": 74,
+    "vh": 812
+  },
+  "hedef<44 ana 375": [
+    {
+      "m": "İçeriğe geç",
+      "w": 118,
+      "h": 40
+    },
+    {
+      "m": "SensoryMap",
+      "w": 119,
+      "h": 30
+    },
+    {
+      "m": "Nasıl çalışır?",
+      "w": 75,
+      "h": 15
+    },
+    {
+      "m": "Gizlilik",
+      "w": 39,
+      "h": 16
+    }
+  ],
+  "axe ana 375": [],
+  "g1 liste metni 375": "Liste\nHarita\n\n2 uygun eşleşme, 0 bilgi eksik, 13 uygun değil\n\nUygun Eşleşme (2)\nKütüphane – okuma salonu (A blok)\n\nÇelik · Giriş katı\n\n✓\nUygun eşleşme\n2 / 2 ihtiyaç karşılandı\n2 ihtiyaçtan 2 tanesi karşılandı\n✓\nBasamaksız giriş: Doğrulandı\n✓\nSessiz: Doğrulandı\nOkuma kütüphanesi\n\nCumhurbaşkanlığı Müzesi ve Kütüphanesi · Giriş katı\n\n✓\nUygun eşleşme\n2 / 2 ihtiyaç karşılandı\n2 ihtiyaçtan 2 tanesi karşılandı\n✓\nBasamaksız giriş: Doğrulandı\n✓\nSessiz: Doğrulandı\nBilgi eksik (0)\n\nBu grupta mekân yok.\n\nUygun olmayanları göster (13)",
+  "axe g1 375": [],
+  "filtre etiketleri 375": [
+    "Basamaksız giriş",
+    "Rampa var",
+    "Asansörle ulaşılabilir",
+    "Sessiz",
+    "Orta gürültü",
+    "Doğal ışık",
+    "Açıkta floresan yok",
+    "Seyrek oturma"
+  ],
+  "g2 kart 375": "Kütüphane – grup çalışma odaları (A blok) · Çelik\n✕\nKapat\nFiziksel erişim\n✓\nUygun\n2/2 bilgi doğrulandı\n\n1. kat, çalışan asansörle\n\nDuyusal ortam\n✓\nUygun\n3/3 bilgi doğrulandı\n\nLED ışık · Açıkta floresan yok · Orta oturma\n\nGitmeden önce\nÖnerilen giriş\nAna giriş (basamaksız)\nKapı 120 cm · Eşik 0,8 cm\nGirişe yol tarifi\nGoogle Haritalar’da, yeni sekmede açılır. Giriş konumu yaklaşık olabilir; yerinde tabelaları takip edin.\nGürültü\nYoğun saatte: Sessiz (sınıra yakın)\nBilgiyi kim doğruladı?\nEkip yerinde kontrol etti · son: 11 Ara\n▸\nTüm bilgiler (16)\nEylemler\nBilgi ekle / düzelt\nHatalı bilgi bildir\nOrtam sesini ölç\nBağlantıyı kopyala",
+  "axe kart 375": [],
+  "hedef<44 kart 375": [
+    {
+      "m": "İçeriğe geç",
+      "w": 118,
+      "h": 40
+    },
+    {
+      "m": "SensoryMap",
+      "w": 119,
+      "h": 30
+    },
+    {
+      "m": "Nasıl çalışır?",
+      "w": 75,
+      "h": 15
+    },
+    {
+      "m": "Gizlilik",
+      "w": 39,
+      "h": 16
+    }
+  ],
+  "g3 kart 375": "Koridorlar A–F · Ana Fabrika\n✕\nKapat\nFiziksel erişim\n✓\nUygun\n2/2 bilgi doğrulandı\n\nGiriş katında\n\nDuyusal ortam\n✗\nUygun değil\n2/3 bilgi doğrulandı\n\nFloresan ışık · Açıkta floresan var\n\nGitmeden önce\nÖnerilen giriş\nMobil Cafe girişi (rampalı)\nGirişe yol tarifi\nGoogle Haritalar’da, yeni sekmede açılır. Giriş konumu yaklaşık olabilir; yerinde tabelaları takip edin.\nGürültü\nYoğun saatte: Orta gürültü · Sakin saatte: Orta gürültü (teyit edilmedi)\nBilgiyi kim doğruladı?\nEkip yerinde kontrol etti · son: 11 Ara\n▸\nTüm bilgiler (24)\nEylemler\nBilgi ekle / düzelt\nHatalı bilgi bildir\nOrtam sesini ölç\nBağlantıyı kopyala",
+  "konum harita 375": {
+    "bant": 113,
+    "ihtiyac": 397,
+    "sonuclar": 500,
+    "ilkSonuc": null,
+    "harita": 560,
+    "sayfaYuk": 812,
+    "mainYuk": 1015,
+    "uyari": 74,
+    "vh": 812
+  },
+  "axe harita 375": [],
+  "hedef<44 harita 375": [
+    {
+      "m": "İçeriğe geç",
+      "w": 118,
+      "h": 40
+    },
+    {
+      "m": "SensoryMap",
+      "w": 119,
+      "h": 30
+    },
+    {
+      "m": "Nasıl çalışır?",
+      "w": 75,
+      "h": 15
+    },
+    {
+      "m": "Kampüs dış alanı0 mekân",
+      "w": 197,
+      "h": 32
+    },
+    {
+      "m": "Laboratuvar Binası1 mekân, Bilgi eksik",
+      "w": 210,
+      "h": 32
+    },
+    {
+      "m": "Fitness Center1 mekân, Bilgi eksik",
+      "w": 183,
+      "h": 32
+    },
+    {
+      "m": "Cumhurbaşkanlığı Müzesi ve Kütüphanesi1 ",
+      "w": 351,
+      "h": 32
+    },
+    {
+      "m": "The House Cafe2 mekân, Bilgi eksik",
+      "w": 192,
+      "h": 32
+    },
+    {
+      "m": "Çelik3 mekân, Uygun eşleşme",
+      "w": 122,
+      "h": 32
+    },
+    {
+      "m": "Starbucks1 mekân, Uygun eşleşme",
+      "w": 154,
+      "h": 32
+    },
+    {
+      "m": "Ana Fabrika3 mekân, Bilgi eksik",
+      "w": 167,
+      "h": 32
+    },
+    {
+      "m": "Büyük Ambar3 mekân, Uygun değil",
+      "w": 165,
+      "h": 32
+    },
+    {
+      "m": "Yakınlaştır",
+      "w": 30,
+      "h": 30
+    },
+    {
+      "m": "Uzaklaştır",
+      "w": 30,
+      "h": 30
+    },
+    {
+      "m": "Gizlilik",
+      "w": 39,
+      "h": 16
+    }
+  ],
+  "harita işaretçileri 375": [
+    {
+      "rol": "button",
+      "ad": "Kampüs dış alanı0 mekân",
+      "tab": 0
+    },
+    {
+      "rol": "button",
+      "ad": "Laboratuvar Binası1 mekân, Bilgi eksik",
+      "tab": 0
+    },
+    {
+      "rol": "button",
+      "ad": "Fitness Center1 mekân, Bilgi eksik",
+      "tab": 0
+    },
+    {
+      "rol": "button",
+      "ad": "Cumhurbaşkanlığı Müzesi ve Kütüphanesi1 ",
+      "tab": 0
+    },
+    {
+      "rol": "button",
+      "ad": "The House Cafe2 mekân, Bilgi eksik",
+      "tab": 0
+    },
+    {
+      "rol": "button",
+      "ad": "Çelik3 mekân, Uygun eşleşme",
+      "tab": 0
+    }
+  ],
+  "axe /hakkinda 375": [],
+  "axe /gizlilik 375": [],
+  "axe /panel 375": [],
+  "konsol hataları canlı 375": [],
+  "canlı ilk sonuç ms 1280": 1260,
+  "konum ana 1280": {
+    "bant": 95,
+    "ihtiyac": 425,
+    "sonuclar": 425,
+    "ilkSonuc": 602,
+    "harita": null,
+    "sayfaYuk": 800,
+    "mainYuk": 987,
+    "uyari": 56,
+    "vh": 800
+  },
+  "hedef<44 ana 1280": [
+    {
+      "m": "İçeriğe geç",
+      "w": 118,
+      "h": 40
+    },
+    {
+      "m": "SensoryMap",
+      "w": 119,
+      "h": 30
+    },
+    {
+      "m": "Nasıl çalışır?",
+      "w": 86,
+      "h": 18
+    },
+    {
+      "m": "Gizlilik",
+      "w": 42,
+      "h": 17
+    }
+  ],
+  "axe ana 1280": [],
+  "g1 liste metni 1280": "Liste\nHarita\n\n2 uygun eşleşme, 0 bilgi eksik, 13 uygun değil\n\nUygun Eşleşme (2)\nKütüphane – okuma salonu (A blok)\n\nÇelik · Giriş katı\n\n✓\nUygun eşleşme\n2 / 2 ihtiyaç karşılandı\n2 ihtiyaçtan 2 tanesi karşılandı\n✓\nBasamaksız giriş: Doğrulandı\n✓\nSessiz: Doğrulandı\nOkuma kütüphanesi\n\nCumhurbaşkanlığı Müzesi ve Kütüphanesi · Giriş katı\n\n✓\nUygun eşleşme\n2 / 2 ihtiyaç karşılandı\n2 ihtiyaçtan 2 tanesi karşılandı\n✓\nBasamaksız giriş: Doğrulandı\n✓\nSessiz: Doğrulandı\nBilgi eksik (0)\n\nBu grupta mekân yok.\n\nUygun olmayanları göster (13)",
+  "axe g1 1280": [],
+  "filtre etiketleri 1280": [
+    "Basamaksız giriş",
+    "Rampa var",
+    "Asansörle ulaşılabilir",
+    "Sessiz",
+    "Orta gürültü",
+    "Doğal ışık",
+    "Açıkta floresan yok",
+    "Seyrek oturma"
+  ],
+  "g2 kart 1280": "Kütüphane – grup çalışma odaları (A blok) · Çelik\n✕\nKapat\nFiziksel erişim\n✓\nUygun\n2/2 bilgi doğrulandı\n\n1. kat, çalışan asansörle\n\nDuyusal ortam\n✓\nUygun\n3/3 bilgi doğrulandı\n\nLED ışık · Açıkta floresan yok · Orta oturma\n\nGitmeden önce\nÖnerilen giriş\nAna giriş (basamaksız)\nKapı 120 cm · Eşik 0,8 cm\nGirişe yol tarifi\nGoogle Haritalar’da, yeni sekmede açılır. Giriş konumu yaklaşık olabilir; yerinde tabelaları takip edin.\nGürültü\nYoğun saatte: Sessiz (sınıra yakın)\nBilgiyi kim doğruladı?\nEkip yerinde kontrol etti · son: 11 Ara\n▸\nTüm bilgiler (16)\nEylemler\nBilgi ekle / düzelt\nHatalı bilgi bildir\nOrtam sesini ölç\nBağlantıyı kopyala",
+  "axe kart 1280": [],
+  "hedef<44 kart 1280": [
+    {
+      "m": "İçeriğe geç",
+      "w": 118,
+      "h": 40
+    },
+    {
+      "m": "SensoryMap",
+      "w": 119,
+      "h": 30
+    },
+    {
+      "m": "Nasıl çalışır?",
+      "w": 86,
+      "h": 18
+    },
+    {
+      "m": "Gizlilik",
+      "w": 42,
+      "h": 17
+    }
+  ],
+  "g3 kart 1280": "Koridorlar A–F · Ana Fabrika\n✕\nKapat\nFiziksel erişim\n✓\nUygun\n2/2 bilgi doğrulandı\n\nGiriş katında\n\nDuyusal ortam\n✗\nUygun değil\n2/3 bilgi doğrulandı\n\nFloresan ışık · Açıkta floresan var\n\nGitmeden önce\nÖnerilen giriş\nMobil Cafe girişi (rampalı)\nGirişe yol tarifi\nGoogle Haritalar’da, yeni sekmede açılır. Giriş konumu yaklaşık olabilir; yerinde tabelaları takip edin.\nGürültü\nYoğun saatte: Orta gürültü · Sakin saatte: Orta gürültü (teyit edilmedi)\nBilgiyi kim doğruladı?\nEkip yerinde kontrol etti · son: 11 Ara\n▸\nTüm bilgiler (24)\nEylemler\nBilgi ekle / düzelt\nHatalı bilgi bildir\nOrtam sesini ölç\nBağlantıyı kopyala",
+  "konum harita 1280": {
+    "bant": 95,
+    "ihtiyac": 425,
+    "sonuclar": 425,
+    "ilkSonuc": null,
+    "harita": 485,
+    "sayfaYuk": 800,
+    "mainYuk": 987,
+    "uyari": 56,
+    "vh": 800
+  },
+  "axe harita 1280": [],
+  "hedef<44 harita 1280": [
+    {
+      "m": "İçeriğe geç",
+      "w": 118,
+      "h": 40
+    },
+    {
+      "m": "SensoryMap",
+      "w": 119,
+      "h": 30
+    },
+    {
+      "m": "Nasıl çalışır?",
+      "w": 86,
+      "h": 18
+    },
+    {
+      "m": "Kampüs dış alanı0 mekân",
+      "w": 197,
+      "h": 32
+    },
+    {
+      "m": "Laboratuvar Binası1 mekân, Bilgi eksik",
+      "w": 210,
+      "h": 32
+    },
+    {
+      "m": "Fitness Center1 mekân, Bilgi eksik",
+      "w": 183,
+      "h": 32
+    },
+    {
+      "m": "Cumhurbaşkanlığı Müzesi ve Kütüphanesi1 ",
+      "w": 351,
+      "h": 32
+    },
+    {
+      "m": "The House Cafe2 mekân, Bilgi eksik",
+      "w": 192,
+      "h": 32
+    },
+    {
+      "m": "Çelik3 mekân, Uygun eşleşme",
+      "w": 122,
+      "h": 32
+    },
+    {
+      "m": "Starbucks1 mekân, Uygun eşleşme",
+      "w": 154,
+      "h": 32
+    },
+    {
+      "m": "Ana Fabrika3 mekân, Bilgi eksik",
+      "w": 167,
+      "h": 32
+    },
+    {
+      "m": "Büyük Ambar3 mekân, Uygun değil",
+      "w": 165,
+      "h": 32
+    },
+    {
+      "m": "Yakınlaştır",
+      "w": 30,
+      "h": 30
+    },
+    {
+      "m": "Uzaklaştır",
+      "w": 30,
+      "h": 30
+    },
+    {
+      "m": "Gizlilik",
+      "w": 42,
+      "h": 17
+    }
+  ],
+  "harita işaretçileri 1280": [
+    {
+      "rol": "button",
+      "ad": "Kampüs dış alanı0 mekân",
+      "tab": 0
+    },
+    {
+      "rol": "button",
+      "ad": "Laboratuvar Binası1 mekân, Bilgi eksik",
+      "tab": 0
+    },
+    {
+      "rol": "button",
+      "ad": "Fitness Center1 mekân, Bilgi eksik",
+      "tab": 0
+    },
+    {
+      "rol": "button",
+      "ad": "Cumhurbaşkanlığı Müzesi ve Kütüphanesi1 ",
+      "tab": 0
+    },
+    {
+      "rol": "button",
+      "ad": "The House Cafe2 mekân, Bilgi eksik",
+      "tab": 0
+    },
+    {
+      "rol": "button",
+      "ad": "Çelik3 mekân, Uygun eşleşme",
+      "tab": 0
+    }
+  ],
+  "axe /hakkinda 1280": [],
+  "axe /gizlilik 1280": [],
+  "axe /panel 1280": [],
+  "konsol hataları canlı 1280": [],
+  "perf yavaş4G": {
+    "h1ms": 1472,
+    "listeMs": 2768,
+    "js": [
+      [
+        "/assets/index-CD_mcb0J.js",
+        578845
+      ],
+      [
+        "/assets/supabase-BKtM3DWt.js",
+        222597
+      ]
+    ],
+    "karoSayisi": 9
+  },
+  "taşma 320": {
+    "belge": 320,
+    "main": 320
+  },
+  "taşma 640": {
+    "belge": 640,
+    "main": 640
+  },
+  "supabase yok metni": "Liste\nHarita\n\nVeriler yüklenemedi. Sayfayı yenileyip tekrar deneyin.",
+  "y g4 liste": "Liste\nHarita\n\n3 uygun eşleşme, 2 bilgi eksik, 0 uygun değil\n\nUygun Eşleşme (3)\nÖRNEK – Çalışma Salonu\n\nÖRNEK – Ana Bina · 2. kat\n\n✓\nUygun eşleşme\n1 / 1 ihtiyaç karşılandı\n1 ihtiyaçtan 1 tanesi karşılandı\n✓\nBasamaksız giriş: Doğrulandı\nÖRNEK – Kütüphane\n\nÖRNEK – Ana Bina · 1. kat\n\n✓\nUygun eşleşme\n1 / 1 ihtiyaç karşılandı\n1 ihtiyaçtan 1 tanesi karşılandı\n✓\nBasamaksız giriş: Doğrulandı\nÖRNEK – Yemekhane\n\nÖRNEK – Ana Bina · Giriş katı\n\n✓\nUygun eşleşme\n1 / 1 ihtiyaç karşılandı\n1 ihtiyaçtan 1 tanesi karşılandı\n✓\nBasamaksız giriş: Doğrulandı\nBilgi eksik (2)\nÖRNEK – Kafe\n\nÖRNEK – Kafe Binası · Giriş katı\n\n?\nBilgi eksik\n0 / 1 ihtiyaç karşılandı\n1 ihtiyaçtan 0 tanesi karşılandı\n?\nBasamaksız giriş: Teyit edilmedi\nÖRNEK – Toplantı Odası\n\nÖRNEK – Kafe Binası · 1. kat\n\n?\nBilgi eksik\n0 / 1 ihtiyaç karşıl",
+  "y g4 kart": "ÖRNEK – Kafe · ÖRNEK – Kafe Binası\n✕\nKapat\n?\nBilgi eksik\n0 / 1 ihtiyacın karşılandı\n1 ihtiyacından 0 tanesi karşılandı\n?\nBasamaksız giriş: Teyit edilmedi\nGitmeden önce\nÖnerilen giriş\nBasamaksız ya da rampalı giriş teyit edilmedi\nGürültü\nYoğun saatte: Orta gürültü (teyit edilmedi)\nBilgiyi kim doğruladı?\nEkip yerinde kontrol etti · son: 2 Kas\n▸\nTüm bilgiler (20)\nEylemler\nBilgi ekle / düzelt\nHatalı bilgi bildir\nOrtam sesini ölç\nBağlantıyı kopyala",
+  "y g4 form": "Bilgi ekle / düzelt\nBilgi neyle ilgili?\nÖRNEK – Kafe\nÖRNEK – Ön kapı\nÖRNEK – Yan kapı\nKriter\nAsansör\nAsansör çalışıyor mu\nAsansör tekerlekli sandalyeye\nAsansör kabin ölçüsü (cm)\nAsansör kapı genişliği\nMekân kapısı net genişliği\nErişilebilir tuvalet (aynı katta)\nGürültü (yoğun saat)\nGürültü (sakin saat)\nArka plan müziği\nBaskın ışık\nAçıkta floresan tüp\nOturma yoğunluğu\nMobilya düzeni\nAyrı sessiz köşe/oda\nAlternatif oturma alanı\nDeğer\nSeçin\nVar\nYok\nGerek yok (giriş katı)\n\nAd, e-posta veya sağlık bilgisi istenmez. Bildirim, bu tarayıcıya özel anonim bir kimlikle kaydedilir.\n\nGönder\nVazgeç",
+  "hedef<44 bildirim formu 375": [
+    {
+      "m": "İçeriğe geç",
+      "w": 118,
+      "h": 40
+    },
+    {
+      "m": "SensoryMap",
+      "w": 119,
+      "h": 30
+    },
+    {
+      "m": "Nasıl çalışır?",
+      "w": 75,
+      "h": 15
+    },
+    {
+      "m": "Gizlilik",
+      "w": 39,
+      "h": 16
+    }
+  ],
+  "axe bildirim formu 375": [],
+  "y g5 ses": "Ortam sesi\n\nSes kaydedilmez ve hiçbir yere gönderilmez; yalnızca anlık ses seviyesi hesaplanır. Mikrofon 10 saniye açık kalır; tarayıcın izin isteyecek.\n\nSonuç yaklaşıktır. Telefon bir desibelmetre değildir.\n\nÖlçümü başlat",
+  "y g5 ses izin yok": "Ortam sesi\n\nSes kaydedilmez ve hiçbir yere gönderilmez; yalnızca anlık ses seviyesi hesaplanır. Mikrofon 10 saniye açık kalır; tarayıcın izin isteyecek.\n\nSonuç yaklaşıktır. Telefon bir desibelmetre değildir.\n\nÖlçümü başlat\n\nMikrofon izni verilmedi; ölçüm yapılmadı.",
+  "y g5 ölçüyor": "Ortam sesi\n\nSes kaydedilmez ve hiçbir yere gönderilmez; yalnızca anlık ses seviyesi hesaplanır. Mikrofon 10 saniye açık kalır; tarayıcın izin isteyecek.\n\nSonuç yaklaşıktır. Telefon bir desibelmetre değildir.\n\nÖlçülüyor…\nİptal\n\n1 / 10 sn\n\nÖlçüm başladı. 10 saniye bekle.",
+  "y g5 iptal": "Ortam sesi\n\nSes kaydedilmez ve hiçbir yere gönderilmez; yalnızca anlık ses seviyesi hesaplanır. Mikrofon 10 saniye açık kalır; tarayıcın izin isteyecek.\n\nSonuç yaklaşıktır. Telefon bir desibelmetre değildir.\n\nÖlçümü başlat\n\nÖlçüm iptal edildi; mikrofon kapatıldı.",
+  "y g6 panel": "Ekip paneli\n\nÖrnek veri modu: giriş gerekmiyor ve değişiklikler yalnızca bu sekmede, bellekte tutulur. Sayfa yenilenince kaybolur.\n\nBina, giriş ve mekânlar\nKriterler\nFiltreler\nHata bildirimleri\nBekleyen bildirimler\nBina, giriş ve mekânlar\nKayıtları haritada seç\n\nBir bina, giriş ya da mekân işaretçisine tıklayın; kayıt aşağıda düzenlenmek üzere açılır. Aynı kayıtları “Kayıtları bul” listesinden de arayıp açabilirsiniz.\n\nGirişleri ve mekânları da göster\nMekân\nÖRNEK – Kütüphane\nMekân\nÖRNEK – Çalışma Salonu\nMekân\nÖRNEK – Yemekhane\nMekân\nÖRNEK – Kafe\nMekân\nÖRNEK – Toplantı Odası\nGiriş\nÖRNEK – Kuzey",
+  "y g6 panel sonrası": "Ekip paneli\n\nÖrnek veri modu: giriş gerekmiyor ve değişiklikler yalnızca bu sekmede, bellekte tutulur. Sayfa yenilenince kaybolur.\n\nBina, giriş ve mekânlar\nKriterler\nFiltreler\nHata bildirimleri\nBekleyen bildirimler\nBina, giriş ve mekânlar\nKayıtları haritada seç\n\nBir bina, giriş ya da mekân işaretçisine tıklayın; kayıt aşağıda düzenlenmek üzere açılır. Aynı kayıtları “Kayıtları bul” listesinden de arayıp açabilirsiniz.\n\nGirişleri ve mekânları da göster\nMekân\nÖRNEK – Kütüphane\nMekân\nÖRNEK – Çalışma Salonu\nMekân\nÖRNEK – Yemekhane\nMekân\nÖRNEK – Kafe\nMekân\nÖRNEK – Toplantı Odası\nGiriş\nÖRNEK – Kuzey kapısı\nGiriş\nÖRNEK – Güney kapısı\nGiriş\nÖRNEK – Ön kapı\nGiriş\nÖRNEK – Yan kapı\nBina\nÖRNEK – Ana Bina\nBina\nÖRNEK – Kafe Binası\n+\n−\n Leaflet | © OpenStreetMap katkıcıları\nKayıtları bul\nAda göre ara\n\nKaydın ya da binasının adı; Türkçe harf gerekmez (ör. “celik”).\n\nTümü\nBinalar\nGirişler\nMekânlar\nBoş alanı olanlar\nDoğrulanmamış değeri olanlar\n\n11 kayıt\n\nBina\nÖRNEK – Ana Bina\n2 giriş, 3 mekân\n○ Boş alan var\n? Doğrulanmamış değer var\nGiriş\nÖRNEK – Güney kapısı\nÖRNEK – Ana Bina\n9/10 dolu, 7 doğrulanmış\n○ Boş alan var\n? Doğrulanmamış değer var\nGiriş\nÖRNEK – Kuzey kapısı\nÖRNEK – Ana Bina\n8/8 dolu, 7 do",
+  "hedef<44 panel 375": [
+    {
+      "m": "İçeriğe geç",
+      "w": 118,
+      "h": 40
+    },
+    {
+      "m": "SensoryMap",
+      "w": 119,
+      "h": 30
+    },
+    {
+      "m": "on",
+      "w": 20,
+      "h": 20
+    },
+    {
+      "m": "Mekân ÖRNEK – Kütüphane",
+      "w": 179,
+      "h": 28
+    },
+    {
+      "m": "Mekân ÖRNEK – Çalışma Salonu",
+      "w": 205,
+      "h": 28
+    },
+    {
+      "m": "Mekân ÖRNEK – Yemekhane",
+      "w": 182,
+      "h": 28
+    },
+    {
+      "m": "Mekân ÖRNEK – Kafe",
+      "w": 143,
+      "h": 28
+    },
+    {
+      "m": "Mekân ÖRNEK – Toplantı Odası",
+      "w": 198,
+      "h": 28
+    },
+    {
+      "m": "Giriş ÖRNEK – Kuzey kapısı",
+      "w": 177,
+      "h": 28
+    },
+    {
+      "m": "Giriş ÖRNEK – Güney kapısı",
+      "w": 178,
+      "h": 28
+    },
+    {
+      "m": "Giriş ÖRNEK – Ön kapı",
+      "w": 148,
+      "h": 28
+    },
+    {
+      "m": "Giriş ÖRNEK – Yan kapı",
+      "w": 153,
+      "h": 28
+    },
+    {
+      "m": "Bina ÖRNEK – Ana Bina",
+      "w": 155,
+      "h": 28
+    },
+    {
+      "m": "Bina ÖRNEK – Kafe Binası",
+      "w": 169,
+      "h": 28
+    },
+    {
+      "m": "Zoom in",
+      "w": 30,
+      "h": 30
+    },
+    {
+      "m": "Zoom out",
+      "w": 30,
+      "h": 30
+    },
+    {
+      "m": "on",
+      "w": 20,
+      "h": 20
+    },
+    {
+      "m": "on",
+      "w": 20,
+      "h": 20
+    },
+    {
+      "m": "Zoom in",
+      "w": 30,
+      "h": 30
+    },
+    {
+      "m": "Zoom out",
+      "w": 30,
+      "h": 30
+    },
+    {
+      "m": "Gizlilik",
+      "w": 39,
+      "h": 16
+    }
+  ],
+  "axe panel 375": [
+    {
+      "id": "label-content-name-mismatch",
+      "etki": "serious",
+      "n": 11,
+      "ornek": [
+        "li:nth-child(1) > .kayit-satiri[type=\"button\"]",
+        "li:nth-child(2) > .kayit-satiri[type=\"button\"]"
+      ]
+    }
+  ]
+}

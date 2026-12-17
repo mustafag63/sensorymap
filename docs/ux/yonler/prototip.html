@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SensoryMap tasarım yönleri: kaba prototip (375 px)</title>
+<!--
+  Aşama 2 prototipi: statik, gerçek uygulama değil. Adres sonuna #a ya da #b yazarak yön seçilir.
+  Değerler canlıdaki (örnek veri içeren) içerikten alındı; yalnızca yerleşimi göstermek içindir.
+  Yeni bağımlılık, ücretli font, dış kaynak yok.
+-->
+<style>
+/* ---------------- Ortak iskelet ---------------- */
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; padding: 24px; display: flex; gap: 32px; flex-wrap: wrap; align-items: flex-start; }
+.ekran { width: 375px; min-height: 812px; overflow: hidden; position: relative; }
+.ekran-adi { font: 600 13px/1.3 system-ui, sans-serif; color: #444; margin: 0 0 8px; }
+.cerceve { display: flex; flex-direction: column; }
+svg.i { width: 1.25em; height: 1.25em; flex: none; vertical-align: -0.25em; }
+.gizli { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+button, input, a { font: inherit; color: inherit; }
+button { cursor: pointer; }
+ul { list-style: none; margin: 0; padding: 0; }
+p, h1, h2, h3 { margin: 0; }
+details > summary { list-style: none; cursor: pointer; }
+details > summary::-webkit-details-marker { display: none; }
+
+/* ======================================================================
+   YÖN A: "Sessiz oda". Düşük uyarım: kireç-adaçayı zemin, tek koyu ladin vurgusu,
+   gölge yok, ince çizgi, geniş boşluk. Öne çıkan öğe: durumların ŞEKİL dili
+   (Uygun = dolu daire, Bilgi eksik = kesikli daire, Uygun değil = kare), sol sütunda.
+   ====================================================================== */
+.a {
+  --zemin: #EEF2EF; --yuzey: #FFFFFF; --metin: #17201C; --ikincil: #4C5852;
+  --cizgi: #C9D1CC; --kenar: #7D8983; --vurgu: #1D5C55; --vurgu-acik: #DDEBE8;
+  --uygun: #1E5B33; --uygun-z: #E3F0E6; --uygun-k: #2F7A47;
+  --eksik: #6B4E00; --eksik-z: #FAF0D2; --eksik-k: #9A7400;
+  --degil: #8A1C1C; --degil-z: #F7E4E2; --degil-k: #A63A3A;
+  --b1: 4px; --b2: 8px; --b3: 12px; --b4: 16px; --b5: 24px; --b6: 32px; --b7: 48px;
+  --y-kucuk: 14px; --y-govde: 17px; --y-orta: 20px; --y-buyuk: 24px; --y-dev: 30px;
+  --r-kontrol: 10px; --r-yuzey: 16px;
+  --baslik-font: ui-rounded, "SF Pro Rounded", system-ui, sans-serif;
+  background: #d9dedb; font: 400 var(--y-govde)/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--metin);
+}
+.a .ekran { background: var(--zemin); }
+.a h1, .a h2, .a h3 { font-family: var(--baslik-font); font-weight: 650; letter-spacing: -0.01em; }
+.a .ust { display: flex; justify-content: space-between; align-items: center; padding: var(--b3) var(--b4); }
+.a .logo { font-family: var(--baslik-font); font-weight: 700; font-size: var(--y-orta); text-decoration: none; color: var(--vurgu); min-height: 44px; display: flex; align-items: center; }
+.a .menu-d { min-height: 44px; padding: 0 var(--b4); border: 1px solid var(--kenar); border-radius: var(--r-kontrol); background: var(--yuzey); }
+.a .bant { margin: 0 var(--b4); padding: var(--b2) var(--b3); background: var(--eksik-z); color: #5A4300; border-radius: var(--r-kontrol); font-size: var(--y-kucuk); }
+.a .bant summary { min-height: 28px; display: flex; gap: var(--b2); align-items: center; font-weight: 600; }
+.a .bas { padding: var(--b6) var(--b4) var(--b5); }
+.a .bas h1 { font-size: var(--y-dev); line-height: 1.15; max-width: 14ch; }
+.a .bas p { color: var(--ikincil); margin-top: var(--b2); }
+.a .ara { margin-top: var(--b5); display: flex; align-items: center; gap: var(--b3); min-height: 56px; padding: 0 var(--b4); background: var(--yuzey); border: 1px solid var(--kenar); border-radius: var(--r-kontrol); color: var(--ikincil); }
+.a .grup { padding: 0 var(--b4) var(--b5); }
+.a .grup h2 { font-size: var(--y-orta); margin-bottom: var(--b3); }
+.a .grup h3 { font-size: var(--y-kucuk); color: var(--ikincil); font-family: inherit; font-weight: 600; margin: var(--b4) 0 var(--b2); }
+.a .ihtiyaclar { display: flex; flex-wrap: wrap; gap: var(--b2); }
+.a .ihtiyac { min-height: 48px; padding: 0 var(--b4); display: inline-flex; align-items: center; gap: var(--b2); border: 1px solid var(--kenar); background: var(--yuzey); border-radius: 999px; }
+.a .ihtiyac[aria-pressed="true"] { background: var(--vurgu); border-color: var(--vurgu); color: #fff; }
+.a .sonuc-ozet { margin: 0 var(--b4); padding: var(--b4) 0; border-top: 1px solid var(--cizgi); color: var(--ikincil); font-size: var(--y-kucuk); display: flex; justify-content: space-between; align-items: center; }
+.a .gorunum { display: inline-flex; border: 1px solid var(--kenar); border-radius: var(--r-kontrol); overflow: hidden; }
+.a .gorunum button { min-height: 44px; padding: 0 var(--b3); border: 0; background: var(--yuzey); }
+.a .gorunum [aria-pressed="true"] { background: var(--vurgu-acik); font-weight: 600; color: var(--vurgu); }
+/* Şekil dili: uygunluk işaretçisi */
+.a .sekil { width: 28px; height: 28px; flex: none; display: grid; place-items: center; font-weight: 700; font-size: 15px; }
+.a .sekil-uygun { background: var(--uygun-k); color: #fff; border-radius: 50%; }
+.a .sekil-eksik { border: 2px dashed var(--eksik-k); color: var(--eksik); border-radius: 50%; background: var(--eksik-z); }
+.a .sekil-degil { border: 2px solid var(--degil-k); color: var(--degil); border-radius: 4px; background: var(--degil-z); }
+.a .liste-grup { padding: var(--b3) var(--b4) var(--b4); }
+.a .liste-grup > h2 { font-size: var(--y-orta); display: flex; align-items: center; gap: var(--b3); }
+.a .grup-ac { color: var(--ikincil); font-size: var(--y-kucuk); margin: var(--b1) 0 var(--b3) 40px; }
+.a .satir { display: grid; grid-template-columns: 28px 1fr; gap: var(--b3); padding: var(--b4); background: var(--yuzey); border-radius: var(--r-yuzey); margin-bottom: var(--b2); }
+.a .satir a.ad { font-weight: 600; color: var(--metin); text-underline-offset: 3px; }
+.a .satir .yer { color: var(--ikincil); font-size: var(--y-kucuk); }
+.a .satir .fark { margin-top: var(--b2); font-size: var(--y-kucuk); }
+.a .satir .fark b { font-weight: 600; }
+.a .eylem-k { margin-top: var(--b2); min-height: 44px; padding: 0 var(--b3); border: 1px solid var(--vurgu); color: var(--vurgu); background: transparent; border-radius: var(--r-kontrol); font-weight: 600; font-size: var(--y-kucuk); }
+.a .daha { margin: 0 var(--b4); min-height: 48px; width: calc(100% - 32px); border: 1px solid var(--kenar); background: transparent; border-radius: var(--r-kontrol); }
+/* Kart */
+.a .kart { background: var(--yuzey); margin-top: var(--b2); border-radius: var(--r-yuzey) var(--r-yuzey) 0 0; padding: var(--b4); flex: 1; }
+.a .kart-ust { display: flex; flex-direction: column; gap: var(--b2); }
+.a .kapat { align-self: flex-end; min-height: 44px; padding: 0 var(--b4); border: 1px solid var(--kenar); border-radius: var(--r-kontrol); background: var(--yuzey); display: inline-flex; align-items: center; gap: var(--b2); }
+.a .kart h1 { font-size: var(--y-buyuk); line-height: 1.2; }
+.a .kart .yer { color: var(--ikincil); }
+.a .olgular { margin-top: var(--b5); }
+.a .olgu { display: grid; grid-template-columns: 24px 1fr; gap: var(--b3); padding: var(--b4) 0; border-top: 1px solid var(--cizgi); }
+.a .olgu .ne { font-size: var(--y-kucuk); color: var(--ikincil); }
+.a .olgu .deger { font-weight: 600; }
+.a .guven { display: inline-flex; align-items: center; gap: 6px; font-size: var(--y-kucuk); font-weight: 600; margin-top: var(--b1); }
+.a .guven-d { color: var(--uygun); } .a .guven-m { color: var(--eksik); } .a .guven-y { color: var(--ikincil); }
+.a .olgu .dugmeler { display: flex; gap: var(--b2); flex-wrap: wrap; margin-top: var(--b2); }
+.a .bolum-b { font-size: var(--y-orta); margin: var(--b5) 0 var(--b2); }
+.a .levha { background: var(--vurgu-acik); border-radius: var(--r-yuzey); padding: var(--b4); }
+.a .levha .giris-adi { font-weight: 650; font-family: var(--baslik-font); font-size: var(--y-orta); }
+.a .yol { display: inline-flex; gap: var(--b2); align-items: center; min-height: 44px; color: var(--vurgu); font-weight: 600; }
+.a .diger { border-top: 1px solid var(--cizgi); padding: var(--b3) 0; display: flex; justify-content: space-between; gap: var(--b3); }
+.a .not { font-size: var(--y-kucuk); color: var(--ikincil); }
+.a .bilgi-ac summary { color: var(--vurgu); font-size: var(--y-kucuk); font-weight: 600; min-height: 32px; display: inline-flex; align-items: center; gap: 4px; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ======================================================================
+   YÖN B: "Tabela". Kampüs yön levhalarından: beyaz zemin, saf siyah yazı, 2 px çizgi,
+   büyük ve kalın yazı, 56 px hedefler. Uygunluk "plaka" olarak: Uygun = dolu koyu yeşil,
+   Bilgi eksik = sarı + çapraz tarama, Uygun değil = beyaz + kırmızı çerçeve.
+   Gri tonlamada üçü koyu / orta / açık olarak ayrışır. Öne çıkan öğe: giriş levhası.
+   ====================================================================== */
+.b {
+  --zemin: #FFFFFF; --metin: #000000; --ikincil: #3F4148; --cizgi: #000000; --ince: #D0D3D9;
+  --marka: #12305A; --baglanti: #0B4F9C;
+  --uygun: #0F5A2A; --eksik-z: #FFE08A; --eksik: #3D2E00; --degil: #9B1C1C;
+  --dogrulandi: #0F5A2A; --dogrulanmadi: #6A4F00; --yok: #4B5563;
+  --b1: 4px; --b2: 8px; --b3: 12px; --b4: 16px; --b5: 24px; --b6: 32px;
+  --y-kucuk: 15px; --y-govde: 18px; --y-orta: 22px; --y-buyuk: 28px; --y-dev: 36px;
+  --r: 4px;
+  background: #e4e6ea; font: 400 var(--y-govde)/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--metin);
+}
+.b .ekran { background: var(--zemin); }
+.b h1, .b h2, .b h3 { font-weight: 800; letter-spacing: -0.015em; }
+.b .ust { display: flex; justify-content: space-between; align-items: center; padding: var(--b2) var(--b4); background: var(--marka); color: #fff; }
+.b .logo { color: #fff; font-weight: 800; font-size: var(--y-orta); text-decoration: none; min-height: 48px; display: flex; align-items: center; }
+.b .menu-d { min-height: 48px; padding: 0 var(--b4); border: 2px solid #fff; border-radius: var(--r); background: transparent; color: #fff; font-weight: 700; }
+.b .bant { border-bottom: 2px solid var(--cizgi); background: var(--eksik-z); color: var(--eksik); font-size: var(--y-kucuk); padding: var(--b2) var(--b4); }
+.b .bant summary { font-weight: 700; min-height: 32px; display: flex; gap: var(--b2); align-items: center; }
+.b .bas { padding: var(--b5) var(--b4); }
+.b .bas h1 { font-size: var(--y-dev); line-height: 1.1; }
+.b .bas p { margin-top: var(--b2); color: var(--ikincil); }
+.b .ara { margin-top: var(--b4); display: flex; gap: var(--b3); align-items: center; min-height: 60px; border: 2px solid var(--cizgi); border-radius: var(--r); padding: 0 var(--b4); color: var(--ikincil); }
+.b .grup { padding: 0 var(--b4) var(--b4); }
+.b .grup h2 { font-size: var(--y-orta); border-top: 2px solid var(--cizgi); padding-top: var(--b3); }
+.b .grup h3 { font-size: var(--y-kucuk); font-weight: 700; margin: var(--b3) 0 var(--b2); }
+.b .ihtiyaclar { display: grid; grid-template-columns: 1fr 1fr; gap: var(--b2); }
+.b .ihtiyac { min-height: 56px; padding: var(--b2) var(--b3); display: flex; align-items: center; gap: var(--b2); text-align: left; border: 2px solid var(--cizgi); background: #fff; border-radius: var(--r); font-weight: 700; font-size: var(--y-kucuk); line-height: 1.25; }
+.b .ihtiyac[aria-pressed="true"] { background: #000; color: #fff; }
+.b .sonuc-ozet { padding: var(--b3) var(--b4); border-top: 2px solid var(--cizgi); border-bottom: 2px solid var(--cizgi); display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+.b .gorunum { display: inline-flex; border: 2px solid var(--cizgi); border-radius: var(--r); }
+.b .gorunum button { min-height: 48px; padding: 0 var(--b3); border: 0; background: #fff; font-weight: 700; font-size: var(--y-kucuk); }
+.b .gorunum [aria-pressed="true"] { background: #000; color: #fff; }
+/* Plaka dili */
+.b .plaka { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: var(--r); font-weight: 800; font-size: var(--y-kucuk); border: 2px solid; }
+.b .plaka-uygun { background: var(--uygun); border-color: var(--uygun); color: #fff; }
+.b .plaka-eksik { background: repeating-linear-gradient(135deg, var(--eksik-z) 0 8px, #F5CF5A 8px 11px); border-color: var(--eksik); color: var(--eksik); }
+.b .plaka-degil { background: #fff; border-color: var(--degil); color: var(--degil); }
+.b .liste-grup { padding: var(--b4); }
+.b .liste-grup > h2 { font-size: var(--y-orta); display: flex; gap: var(--b3); align-items: center; }
+.b .grup-ac { font-size: var(--y-kucuk); color: var(--ikincil); margin: var(--b2) 0 var(--b3); }
+.b .satir { border: 2px solid var(--cizgi); border-radius: var(--r); padding: var(--b3) var(--b4); margin-bottom: var(--b3); }
+.b .satir-uygun { border-left: 10px solid var(--uygun); }
+.b .satir-eksik { border-left: 10px solid var(--eksik); border-left-style: dashed; }
+.b .satir a.ad { font-weight: 800; color: var(--metin); font-size: var(--y-govde); text-underline-offset: 4px; text-decoration-thickness: 2px; }
+.b .satir .yer { color: var(--ikincil); font-size: var(--y-kucuk); }
+.b .satir .fark { margin-top: var(--b2); font-size: var(--y-kucuk); }
+.b .eylem-k { margin-top: var(--b2); min-height: 48px; padding: 0 var(--b4); border: 2px solid var(--cizgi); background: #fff; border-radius: var(--r); font-weight: 800; font-size: var(--y-kucuk); }
+.b .daha { margin: 0 var(--b4); min-height: 56px; width: calc(100% - 32px); border: 2px solid var(--cizgi); background: #fff; border-radius: var(--r); font-weight: 800; }
+.b .kart { padding: var(--b4); }
+.b .kart-ust { display: flex; flex-direction: column; gap: var(--b2); border-bottom: 2px solid var(--cizgi); padding-bottom: var(--b3); }
+.b .kapat { align-self: flex-start; min-height: 48px; padding: 0 var(--b4); border: 2px solid var(--cizgi); border-radius: var(--r); background: #fff; font-weight: 800; display: inline-flex; gap: var(--b2); align-items: center; }
+.b .kart h1 { font-size: var(--y-buyuk); line-height: 1.15; }
+.b .kart .yer { color: var(--ikincil); font-weight: 600; }
+.b .olgu { display: grid; grid-template-columns: 28px 1fr; gap: var(--b3); padding: var(--b3) 0; border-bottom: 1px solid var(--ince); }
+.b .olgu .ne { font-size: var(--y-kucuk); font-weight: 700; color: var(--ikincil); }
+.b .olgu .deger { font-weight: 800; }
+.b .guven { display: inline-flex; gap: 6px; align-items: center; font-size: var(--y-kucuk); font-weight: 700; text-decoration: underline dotted; text-underline-offset: 4px; }
+.b .guven-d { color: var(--dogrulandi); } .b .guven-m { color: var(--dogrulanmadi); } .b .guven-y { color: var(--yok); }
+.b .olgu .dugmeler { display: flex; gap: var(--b2); flex-wrap: wrap; }
+.b .bolum-b { font-size: var(--y-orta); margin: var(--b5) 0 var(--b2); }
+.b .levha { background: var(--marka); color: #fff; border-radius: var(--r); padding: var(--b4); display: grid; grid-template-columns: 56px 1fr; gap: var(--b3); }
+.b .levha .ok { width: 56px; height: 56px; background: #fff; color: var(--marka); border-radius: var(--r); display: grid; place-items: center; }
+.b .levha .giris-adi { font-weight: 800; font-size: var(--y-orta); line-height: 1.2; }
+.b .levha .guven-d { color: #A7E3B9; }
+.b .levha .not { color: #DCE4F0; }
+.b .yol { display: inline-flex; gap: var(--b2); align-items: center; min-height: 48px; padding: 0 var(--b4); margin-top: var(--b2); background: #fff; color: var(--marka); border-radius: var(--r); font-weight: 800; text-decoration: none; }
+.b .diger { border-bottom: 1px solid var(--ince); padding: var(--b3) 0; display: flex; justify-content: space-between; gap: var(--b3); }
+.b .not { font-size: var(--y-kucuk); color: var(--ikincil); }
+.b .bilgi-ac summary { color: var(--baglanti); font-size: var(--y-kucuk); font-weight: 700; min-height: 32px; display: inline-flex; align-items: center; text-decoration: underline; text-underline-offset: 4px; }
+</style>
+</head>
+<body class="a">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ara" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <!-- Güvenilirlik ikonları: ✓ kullanılmaz (K-1). Mühür / kum saati / boş çizgi. -->
+  <symbol id="muhur" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2l2.4 1.8 3-.2 1 2.8 2.5 1.7-.8 2.9.8 2.9-2.5 1.7-1 2.8-3-.2L12 20l-2.4-1.8-3 .2-1-2.8L3.1 14l.8-2.9L3.1 8.2l2.5-1.7 1-2.8 3 .2z"/><circle cx="12" cy="11" r="3.2" fill="#fff"/></symbol>
+  <symbol id="kumsaati" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/></symbol>
+  <symbol id="yok" viewBox="0 0 24 24"><path d="M6 12h12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></symbol>
+  <symbol id="kapi" viewBox="0 0 24 24"><path fill="currentColor" d="M6 2h11a1 1 0 0 1 1 1v17h2v2H4v-2h1V3a1 1 0 0 1 1-1Zm1 2v16h9V4H7Zm6 7a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4Z"/></symbol>
+  <symbol id="rampa" viewBox="0 0 24 24"><path fill="currentColor" d="M2 20h20v2H2v-2Zm2-2L20 8v10H4Zm12-4.4L10.6 17H16v-3.4Z"/></symbol>
+  <symbol id="asansor" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path fill="currentColor" d="M9 10l3-3 3 3zM9 14l3 3 3-3z"/></symbol>
+  <symbol id="ses" viewBox="0 0 24 24"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="isik" viewBox="0 0 24 24"><circle cx="12" cy="10" r="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 18h4M10.5 21h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="oturma" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M7 4v9h10M7 13v7M17 13v7M7 9h8"/></symbol>
+  <symbol id="konum" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7Zm0 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z"/></symbol>
+  <symbol id="ok" viewBox="0 0 24 24"><path fill="currentColor" d="M13 4l8 8-8 8-1.4-1.4 5.6-5.6H3v-2h14.2l-5.6-5.6z"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+</svg>
+
+<!-- ========== 1. Ana ekran ========== -->
+<div>
+<p class="ekran-adi">1 · Ana ekran</p>
+<section class="ekran cerceve">
+  <header class="ust"><a class="logo" href="#">SensoryMap</a><button class="menu-d" aria-expanded="false">Menü</button></header>
+  <details class="bant"><summary><span aria-hidden="true">⚠</span> Bazı bilgiler örnek veridir · Ayrıntı</summary><p>Test için girilmiş varsayımsal değerler var. Gerçek ölçümler girilince bu not kalkacak.</p></details>
+  <div class="bas">
+    <h1>Kampüste sana uygun yeri bul</h1>
+    <p>Giriş, asansör, gürültü ve ışık bilgisi. Yalnızca doğrulanmış bilgi “uygun” sayılır.</p>
+    <div class="ara" role="combobox" aria-expanded="false"><svg class="i"><use href="#ara"/></svg> Mekân ya da bina ara</div>
+  </div>
+  <div class="grup">
+    <h2>Neye ihtiyacın var?</h2>
+    <h3>Fiziksel erişim</h3>
+    <div class="ihtiyaclar">
+      <button class="ihtiyac" aria-pressed="false"><svg class="i"><use href="#kapi"/></svg> Basamaksız giriş</button>
+      <button class="ihtiyac" aria-pressed="false"><svg class="i"><use href="#rampa"/></svg> Rampa</button>
+      <button class="ihtiyac" aria-pressed="false"><svg class="i"><use href="#asansor"/></svg> Asansörle ulaşılabilir</button>
+    </div>
+    <h3>Duyusal ortam</h3>
+    <div class="ihtiyaclar">
+      <button class="ihtiyac" aria-pressed="false"><svg class="i"><use href="#ses"/></svg> Sessiz</button>
+      <button class="ihtiyac" aria-pressed="false"><svg class="i"><use href="#ses"/></svg> Orta gürültü</button>
+      <button class="ihtiyac" aria-pressed="false"><svg class="i"><use href="#isik"/></svg> Doğal ışık</button>
+      <button class="ihtiyac" aria-pressed="false"><svg class="i"><use href="#isik"/></svg> Floresan yok</button>
+      <button class="ihtiyac" aria-pressed="false"><svg class="i"><use href="#oturma"/></svg> Seyrek oturma</button>
+    </div>
+  </div>
+  <div class="sonuc-ozet"><span>15 mekân, ada göre</span><span class="gorunum"><button aria-pressed="true">Liste</button><button aria-pressed="false">Harita</button></span></div>
+</section>
+</div>
+
+<!-- ========== 2. Sonuç listesi (Basamaksız giriş + Sessiz seçili) ========== -->
+<div>
+<p class="ekran-adi">2 · Sonuç listesi (Basamaksız + Sessiz; "Bilgi eksik" satırı ve sayılar temsilî)</p>
+<section class="ekran cerceve">
+  <header class="ust"><a class="logo" href="#">SensoryMap</a><button class="menu-d">Menü</button></header>
+  <div class="grup" style="padding-top:16px">
+    <div class="ihtiyaclar">
+      <button class="ihtiyac" aria-pressed="true"><svg class="i"><use href="#kapi"/></svg> Basamaksız giriş</button>
+      <button class="ihtiyac" aria-pressed="true"><svg class="i"><use href="#ses"/></svg> Sessiz</button>
+      <button class="ihtiyac" aria-pressed="false">+ İhtiyaç ekle</button>
+    </div>
+  </div>
+  <div class="sonuc-ozet" role="status"><span>2 uygun · 1 bilgi eksik · 12 uygun değil</span><span class="gorunum"><button aria-pressed="true">Liste</button><button aria-pressed="false">Harita</button></span></div>
+
+  <div class="liste-grup">
+    <h2><span class="sekil sekil-uygun a-only" aria-hidden="true">✓</span><span class="plaka plaka-uygun b-only">✓ Uygun</span><span class="a-only">Uygun</span> (2)</h2>
+    <p class="grup-ac">Seçtiğin ihtiyaçların hepsi doğrulanmış bilgiyle karşılanıyor.</p>
+    <ul>
+      <li class="satir satir-uygun"><span class="sekil sekil-uygun a-only" aria-hidden="true">✓</span>
+        <div><a class="ad" href="#">Kütüphane – okuma salonu (A blok)</a><p class="yer">Çelik, giriş katı</p></div></li>
+      <li class="satir satir-uygun"><span class="sekil sekil-uygun a-only" aria-hidden="true">✓</span>
+        <div><a class="ad" href="#">Okuma kütüphanesi</a><p class="yer">Cumhurbaşkanlığı Müzesi ve Kütüphanesi, giriş katı</p></div></li>
+    </ul>
+  </div>
+  <div class="liste-grup">
+    <h2><span class="sekil sekil-eksik a-only" aria-hidden="true">?</span><span class="plaka plaka-eksik b-only">? Bilgi eksik</span><span class="a-only">Bilgi eksik</span> (1)</h2>
+    <p class="grup-ac">En az bir ihtiyaç için doğrulanmış bilgi yok; uygun da olabilir, olmayabilir de.</p>
+    <ul>
+      <li class="satir satir-eksik"><span class="sekil sekil-eksik a-only" aria-hidden="true">?</span>
+        <div><a class="ad" href="#">Lab koridorları / asansör holü</a><p class="yer">Laboratuvar Binası, giriş katı</p>
+          <p class="fark"><b>Sessiz:</b> bilgi doğrulanmadı. Basamaksız giriş karşılanıyor.</p>
+          <button class="eylem-k">Bu bilgiyi biliyorum</button></div></li>
+    </ul>
+  </div>
+  <button class="daha" aria-expanded="false">Uygun olmayan 12 mekânı göster</button>
+  <p class="not" style="margin:8px 16px 0">Uygun değil: doğrulanmış bilgiye göre en az bir ihtiyaç karşılanmıyor.</p>
+</section>
+</div>
+
+<!-- ========== 3. Mekân kartı (ihtiyaç seçilmemiş: "Uygun" kelimesi yok) ========== -->
+<div>
+<p class="ekran-adi">3 · Mekân kartı (ihtiyaç seçili değil)</p>
+<section class="ekran cerceve">
+  <header class="ust"><a class="logo" href="#">SensoryMap</a><button class="menu-d">Menü</button></header>
+  <article class="kart">
+    <div class="kart-ust">
+      <button class="kapat"><svg class="i"><use href="#x"/></svg> Kapat</button>
+      <h1>Koridorlar A–F</h1>
+      <p class="yer"><a href="#">Ana Fabrika</a>, giriş katı</p>
+    </div>
+    <ul class="olgular">
+      <li class="olgu"><svg class="i"><use href="#rampa"/></svg><div><p class="ne">Giriş</p><p class="deger">Mobil Cafe girişi, rampalı</p>
+        <span class="guven guven-d"><svg class="i"><use href="#muhur"/></svg> Doğrulandı · ekip yerinde, 11 Ara</span></div></li>
+      <li class="olgu"><svg class="i"><use href="#kapi"/></svg><div><p class="ne">Kapı genişliği ve eşik</p><p class="deger guven-y"><svg class="i"><use href="#yok"/></svg> Bilgi yok</p>
+        <div class="dugmeler"><button class="eylem-k">Bu bilgiyi biliyorum</button></div></div></li>
+      <li class="olgu"><svg class="i"><use href="#ses"/></svg><div><p class="ne">Gürültü</p><p class="deger">Yoğun saatte orta · sakin saatte orta</p>
+        <span class="guven guven-d"><svg class="i"><use href="#muhur"/></svg> Yoğun saat doğrulandı</span><br>
+        <span class="guven guven-m"><svg class="i"><use href="#kumsaati"/></svg> Sakin saat doğrulanmadı</span>
+        <details class="bilgi-ac"><summary>Doğrulanmadı ne demek?</summary><p class="not">Bir kişi bildirdi ya da ekip girdi ama yerinde kontrol edilmedi. Bir kişi daha doğrularsa doğrulanmış sayılır.</p></details>
+        <div class="dugmeler"><button class="eylem-k">Doğru, doğrula</button><button class="eylem-k">Farklı, düzelt</button></div></div></li>
+      <li class="olgu"><svg class="i"><use href="#isik"/></svg><div><p class="ne">Işık</p><p class="deger">Floresan, açıkta floresan var</p>
+        <span class="guven guven-d"><svg class="i"><use href="#muhur"/></svg> Doğrulandı</span></div></li>
+    </ul>
+  </article>
+</section>
+</div>
+
+<!-- ========== 4. Bina görünümü ========== -->
+<div>
+<p class="ekran-adi">4 · Bina görünümü (/bina/:id; diğer girişlerin durumu temsilî)</p>
+<section class="ekran cerceve">
+  <header class="ust"><a class="logo" href="#">SensoryMap</a><button class="menu-d">Menü</button></header>
+  <article class="kart">
+    <div class="kart-ust">
+      <button class="kapat"><svg class="i"><use href="#x"/></svg> Kapat</button>
+      <h1>Ana Fabrika</h1>
+      <p class="yer">3 giriş, 3 mekân</p>
+    </div>
+    <h2 class="bolum-b">Hangi kapıdan girmeli?</h2>
+    <div class="levha">
+      <span class="ok b-only" aria-hidden="true"><svg class="i" style="width:32px;height:32px"><use href="#rampa"/></svg></span>
+      <div>
+        <p class="not">Önerilen giriş</p>
+        <p class="giris-adi">Mobil Cafe girişi</p>
+        <p>Rampalı · kapı ve eşik bilgisi yok</p>
+        <span class="guven guven-d"><svg class="i"><use href="#muhur"/></svg> Rampa doğrulandı</span><br>
+        <a class="yol" href="#"><svg class="i"><use href="#konum"/></svg> Yol tarifi</a>
+        <p class="not">Konum yaklaşık; yerinde tabelaları takip et.</p>
+      </div>
+    </div>
+    <h2 class="bolum-b">Diğer girişler</h2>
+    <div class="diger"><div><p class="deger" style="font-weight:600">Orta giriş</p><p class="not">Basamaksız mı: bilgi yok</p></div><button class="eylem-k">Bu bilgiyi biliyorum</button></div>
+    <div class="diger"><div><p class="deger" style="font-weight:600">Yemekhane girişi (QR turnike)</p><p class="not">Basamaksız mı: doğrulanmadı</p></div><button class="eylem-k">Doğrula</button></div>
+    <h2 class="bolum-b">Bu binadaki mekânlar</h2>
+    <div class="diger"><a href="#">Koridorlar A–F</a><span class="not">Giriş katı</span></div>
+    <div class="diger"><a href="#">Öğrenci çalışma alanı</a><span class="not">Giriş katı</span></div>
+    <div class="diger"><a href="#">Yemekhane</a><span class="not">Giriş katı</span></div>
+  </article>
+</section>
+</div>
+
+<style>
+/* Yöne göre gösterilen öğeler */
+.a .b-only { display: none !important; }
+.b .a-only { display: none !important; }
+</style>
+<script>
+  // #b → Yön B; varsayılan Yön A
+  const yon = () => { document.body.className = location.hash === '#b' ? 'b' : 'a' }
+  addEventListener('hashchange', yon); yon()
+</script>
+</body>
+</html>
