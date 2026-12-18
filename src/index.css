@@ -642,8 +642,44 @@ textarea:disabled {
   outline-offset: 0;
 }
 
-/* Harita lejantı (sağ üstte, açılır kapanır) */
-/* Sol üstte, yakınlaştırma düğmelerinin sağında: kart (sağda / altta) örtmesin. */
+/* Mekân işaretçisi: simge; ad yalnızca üzerine gelince, odakta ya da kartı açıkken (B-09).
+   Ad görsel olarak gizlenir ama erişilebilir adın parçası kalır. */
+.isaret-mekan {
+  justify-content: center;
+  min-width: 44px;
+}
+
+.isaret-mekan .isaret-ad {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.isaret-kok:hover .isaret-mekan .isaret-ad,
+.isaret-kok:focus .isaret-mekan .isaret-ad,
+.isaret-mekan.etiket-acik .isaret-ad {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
+}
+
+/* Açılan ad komşu işaretçilerin üstünde kalsın (Leaflet z-index'i satır içi verir). */
+.leaflet-marker-icon.isaret-kok:hover,
+.leaflet-marker-icon.isaret-kok:focus,
+.leaflet-marker-icon.isaret-kok:has(.etiket-acik) {
+  z-index: 10000 !important;
+}
+
+.harita-cerceve {
+  position: relative;
+}
+
+/* Masaüstünde sol üstte, yakınlaştırma düğmelerinin sağında: kart (sağda) örtmesin. */
 .harita-lejant {
   position: absolute;
   top: 10px;
@@ -1654,6 +1690,13 @@ textarea:disabled {
 
   .harita-kapsayici {
     height: 60dvh;
+  }
+
+  /* Mobilde lejant haritayı örtmez: haritanın altında, akışta (B-09). */
+  .harita-lejant {
+    position: static;
+    max-width: none;
+    margin: var(--b3) var(--b4);
   }
 
   .sonuclara-gec {

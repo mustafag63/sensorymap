@@ -1,5 +1,5 @@
 import { METIN } from '../../sabitler.js'
-import { BASAMAKSIZ_SVG, KAPI_SVG } from './ikonlar.js'
+import { BASAMAKSIZ_SVG, KAPI_SVG, MEKAN_SVG } from './ikonlar.js'
 
 const H = METIN.harita
 const L = H.lejantOgeler
@@ -9,12 +9,12 @@ const L = H.lejantOgeler
  * biçimi + metin). Açılır kapanır (details): haritayı örtmesin; klavyeyle açılır.
  */
 export default function HaritaLejanti() {
-  const ornek = (sinif, metin) => (
+  const svg = (s) => <span aria-hidden="true" dangerouslySetInnerHTML={{ __html: s }} />
+  const ornek = (sinif) => (
     <span className={`isaret ${sinif} lejant-ornek`} aria-hidden="true">
-      {metin}
+      {svg(MEKAN_SVG)}
     </span>
   )
-  const svg = (s) => <span aria-hidden="true" dangerouslySetInnerHTML={{ __html: s }} />
   return (
     <details className="harita-lejant">
       <summary>{H.lejant}</summary>
@@ -25,9 +25,10 @@ export default function HaritaLejanti() {
           </span>
           {L.bina}
         </li>
-        <li>{ornek('isaret-mekan sonuc-uygun', 'A')} {L.uygun}</li>
-        <li>{ornek('isaret-mekan sonuc-eksik', 'A')} {L.eksik}</li>
-        <li>{ornek('isaret-mekan sonuc-uygun_degil', 'A')} {L.uygun_degil}</li>
+        <li>{ornek('isaret-mekan')} {L.mekan}</li>
+        <li>{ornek('isaret-mekan sonuc-uygun')} {L.uygun}</li>
+        <li>{ornek('isaret-mekan sonuc-eksik')} {L.eksik}</li>
+        <li>{ornek('isaret-mekan sonuc-uygun_degil')} {L.uygun_degil}</li>
         <li>
           <span className="isaret isaret-giris lejant-ornek" aria-hidden="true">{svg(KAPI_SVG)}</span> {L.giris}
         </li>

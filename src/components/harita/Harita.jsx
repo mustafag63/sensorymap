@@ -73,7 +73,9 @@ export default function Harita({ dizin, sonuclar, gorunur = null, secili = null 
   const binalar = gorunur ? dizin.binalar.filter((b) => binaIdleri.has(b.id)) : dizin.binalar
   const girisler = gorunur ? dizin.girisler.filter((g) => binaIdleri.has(g.bina_id)) : dizin.girisler
 
+  // Lejant haritanın dışında: masaüstünde haritanın köşesinde, mobilde haritanın altında akışta (B-09).
   return (
+    <div className="harita-cerceve">
     <div className="harita-kapsayici" role="region" aria-label={METIN.harita.bolgeEtiketi}>
       <MapContainer
         center={CAMPUS_CENTER}
@@ -92,11 +94,12 @@ export default function Harita({ dizin, sonuclar, gorunur = null, secili = null 
         <HaritaOlaylari onZoom={setZoom} />
         <HaritaOdagi dizin={dizin} gorunur={gorunur} secili={secili} />
         {!detay && binalar.map((b) => <BinaIsaretcisi key={b.id} bina={b} dizin={dizin} sonuclar={sonuclar} gorunur={gorunur} />)}
-        {detay && mekanlar.map((m) => <MekanIsaretcisi key={m.id} mekan={m} sonuc={sonuclar.get(m.id)} />)}
+        {detay && mekanlar.map((m) => <MekanIsaretcisi key={m.id} mekan={m} sonuc={sonuclar.get(m.id)} secili={m.id === secili} />)}
         {detay && girisler.map((g) => <GirisIsaretcisi key={g.id} giris={g} dizin={dizin} />)}
       </MapContainer>
       {!detay && <p className="harita-ipucu">{METIN.harita.yakinlastirIpucu}</p>}
-      <HaritaLejanti />
+    </div>
+    <HaritaLejanti />
     </div>
   )
 }

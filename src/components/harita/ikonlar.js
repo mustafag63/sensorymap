@@ -11,6 +11,9 @@ export const KAPI_SVG =
 export const BASAMAKSIZ_SVG =
   '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 20h20v2H2v-2Zm2-2L20 8v10H4Zm12-4.4L10.6 17H16v-3.4Z"/></svg>'
 
+export const MEKAN_SVG =
+  '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7Zm0 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z"/></svg>'
+
 // Ekran okuyucu için parçalar arasında gizli ayraç: "Ana Bina, 3 mekân" ("Ana Bina3 mekân" değil).
 const AYRAC = '<span class="visually-hidden">, </span>'
 
@@ -31,9 +34,13 @@ export function binaIkonu(bina, mekanSayisi, sonuc) {
   )
 }
 
-export function mekanIkonu(mekan, sonuc) {
+// Yakın zoom'da mekân adları kalıcı yazılmaz (üst üste biniyordu, B-09): işaretçi simgedir; ad üzerine
+// gelince, odakta ve kartı açık mekânda (dokununca) görünür. Erişilebilir ad her zaman tam addır.
+export function mekanIkonu(mekan, sonuc, secili = false) {
   const s = sonucParcalari(sonuc)
-  return ikon(`<span class="isaret isaret-mekan${s.sinif}"><span class="isaret-ad">${kac(mekan.ad)}</span>${s.metin}</span>`)
+  return ikon(
+    `<span class="isaret isaret-mekan${s.sinif}${secili ? ' etiket-acik' : ''}">${MEKAN_SVG}<span class="isaret-ad">${kac(mekan.ad)}</span>${s.metin}</span>`,
+  )
 }
 
 // onerilen: binanın önerilen girişi (girisSirasi.js) → kalın kenar + "Önerilen" yazısı.

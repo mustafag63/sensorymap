@@ -42,6 +42,7 @@ export const METIN = {
     lejantNot: 'İhtiyaç seçince mekân işaretleri sonuca göre değişir.',
     lejantOgeler: {
       bina: 'Bina ve içindeki mekân sayısı (yakınlaşınca mekânlar ve girişler görünür)',
+      mekan: 'Mekân: adı üzerine gelince, odaklanınca ya da dokununca görünür',
       uygun: 'Uygun: dolu',
       eksik: 'Bilgi eksik: kesikli kenar',
       uygun_degil: 'Uygun değil: soluk',
