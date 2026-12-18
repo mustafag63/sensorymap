@@ -4,10 +4,10 @@ import { Marker } from 'react-leaflet'
 import { mekanIkonu } from './ikonlar.js'
 import { kartGecisi } from '../../lib/kartGecisi.js'
 
-export default function MekanIsaretcisi({ mekan, sonuc }) {
+export default function MekanIsaretcisi({ mekan, sonuc, secili = false }) {
   const navigate = useNavigate()
   const location = useLocation()
-  const ikon = useMemo(() => mekanIkonu(mekan, sonuc), [mekan, sonuc])
+  const ikon = useMemo(() => mekanIkonu(mekan, sonuc, secili), [mekan, sonuc, secili])
   const ac = () => {
     const { to, ...secenek } = kartGecisi(mekan.id, location)
     navigate(to, secenek)

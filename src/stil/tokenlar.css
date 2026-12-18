@@ -1,0 +1,169 @@
+/*
+ * SensoryMap tasarım token'ları — tek kaynak (docs/UX-TASARIM-YONLERI.md, karma yön, 2026-12-17).
+ * B'nin iskeleti (plakalar, giriş levhası, 48–56 px hedefler, 18 px yazı) + A'nın sakin yüzeyi
+ * (gölge yok, tek vurgu rengi, yumuşak zemin). Kontrastlar yorumlarda; hepsi WCAG 2.2 AA, metin ≈ 7:1+.
+ *
+ * İki durum katmanı (UX-INCELEME K-1):
+ *  - Güvenilirlik (Doğrulandı / Doğrulanmadı / Bilgi yok): dolgusuz metin etiketi + kendi ikonu, ✓ yok.
+ *  - Uygunluk (Uygun / Bilgi eksik / Uygun değil): plaka. Gri tonlamada koyu dolu / açık kesikli /
+ *    beyaz düz çerçeve olarak ayrışır; şekil (daire / kesikli daire / kare) ve metin de taşır.
+ */
+:root {
+  color-scheme: light;
+
+  /* Yüzeyler */
+  --zemin: #f3f5f4;
+  --yuzey: #ffffff;
+  --metin: #121a17; /* zemin 16,2:1 · yüzey 17,7:1 */
+  --ikincil: #3b4641; /* zemin 9,0:1 · yüzey 9,8:1 */
+  --cizgi: #cdd3d0; /* yalnızca süs çizgisi */
+  --kenar: #5e6a64; /* kontrol kenarı: zemin 5,2:1 (≥ 3:1) */
+
+  /* Tek vurgu: lacivert (marka, bağlantı, seçili, giriş levhası) */
+  --vurgu: #1f3a5f; /* zemin 10,5:1 */
+  --vurgu-ustu: #ffffff; /* vurgu üstünde 11,5:1 */
+  --vurgu-zemin: #e4ebf3; /* üstünde vurgu 9,6:1 */
+  --vurgu-koyu: #162b47;
+
+  /* Odak: iki tonlu halka (açık ve koyu zeminde görünür) */
+  --odak-ic: #121a17;
+  --odak-dis: #ffbf47;
+
+  /* Uygunluk plakaları */
+  --uygun-dolgu: #0f5a2a;
+  --uygun-ustu: #ffffff; /* 8,4:1 */
+  --eksik-dolgu: #fff1c7;
+  --eksik-metin: #4d3800; /* 9,9:1 */
+  --eksik-kenar: #6b4e00;
+  --degil-dolgu: #ffffff;
+  --degil-metin: #8a1c1c; /* 9,3:1 */
+  --degil-kenar: #8a1c1c;
+
+  /* Güvenilirlik etiketleri (dolgusuz) */
+  --dogrulandi: #1e5b33; /* yüzey 8,1:1 · zemin 7,4:1 */
+  --dogrulanmadi: #6b4e00; /* yüzey 7,7:1 · zemin 7,1:1 */
+  --bilgi-yok: #4b5563; /* zemin 6,9:1 */
+
+  /* Uyarı ve hata */
+  --uyari-zemin: #fff1c7;
+  --uyari-metin: #4d3800;
+  --uyari-kenar: #8a6d00;
+  --hata: #8b1a1a;
+  --hata-zemin: #fdf1f1; /* 8,4:1 */
+  --perde: rgb(0 0 0 / 45%);
+
+  /* Yazı: sistem fontu (0 TL). Taban 18 px, oran ≈ 1,25. */
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
+  --y-mini: 0.875rem; /* 14 — yalnızca harita etiketleri */
+  --y-kucuk: 0.9375rem; /* 15 */
+  --y-govde: 1.125rem; /* 18 */
+  --y-orta: 1.375rem; /* 22 */
+  --y-buyuk: 1.75rem; /* 28 */
+  --y-dev: 2.25rem; /* 36 */
+  --satir: 1.5;
+  --agir-normal: 400;
+  --agir-orta: 600;
+  --agir-kalin: 700;
+
+  /* Boşluk: 4 px tabanlı */
+  --b1: 0.25rem;
+  --b2: 0.5rem;
+  --b3: 0.75rem;
+  --b4: 1rem;
+  --b5: 1.5rem;
+  --b6: 2rem;
+  --b7: 3rem;
+
+  /* Köşe ve çizgi; gölge yok */
+  --r-kucuk: 6px; /* kontrol, plaka, levha */
+  --r-yuzey: 12px; /* satır, kart, panel */
+  --cizgi-ince: 1px;
+  --cizgi-kalin: 2px;
+
+  /* Dokunma hedefleri */
+  --hedef: 48px;
+  --hedef-buyuk: 56px;
+
+  --icerik-genislik: 75rem;
+  --panel-genislik: 26rem;
+}
+
+/* Koyu tema */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --zemin: #121614;
+    --yuzey: #1b201e;
+    --metin: #eceeed; /* yüzey 14,3:1 */
+    --ikincil: #b9c2bd; /* 9,1:1 */
+    --cizgi: #34403b;
+    --kenar: #8c9893; /* 5,5:1 */
+    --vurgu: #9dbce6; /* 8,5:1 */
+    --vurgu-ustu: #0e1a2b; /* 9,0:1 */
+    --vurgu-zemin: #1f2d40;
+    --vurgu-koyu: #c3d6f0;
+    --odak-ic: #eceeed;
+    --uygun-dolgu: #8fd3a3;
+    --uygun-ustu: #0b2414; /* 9,4:1 */
+    --eksik-dolgu: #2b2414;
+    --eksik-metin: #f2cc6b; /* 10,0:1 */
+    --eksik-kenar: #f2cc6b;
+    --degil-dolgu: #1b201e;
+    --degil-metin: #f4a3a0; /* 8,3:1 */
+    --degil-kenar: #f4a3a0;
+    --dogrulandi: #8fd3a3;
+    --dogrulanmadi: #f2cc6b;
+    --bilgi-yok: #b9c2bd;
+    --uyari-zemin: #2b2414;
+    --uyari-metin: #f2cc6b;
+    --uyari-kenar: #f2cc6b;
+    --hata: #f4a3a0;
+    --hata-zemin: #2e1a1a;
+  }
+}
+
+/* Yüksek kontrast tercihi: süs çizgileri ve ikincil metin de tam kontrasta çıkar */
+@media (prefers-contrast: more) {
+  :root {
+    --ikincil: var(--metin);
+    --kenar: var(--metin);
+    --cizgi: var(--kenar);
+    --bilgi-yok: var(--metin);
+    --cizgi-kalin: 3px;
+  }
+}
+
+/* Duyusal mod (kullanıcı tercihi, yalnızca bu cihazda): renk azalır, süs tonları kalkar.
+   Durumlar yine renk + şekil + metinle verilir; doygunluk düşer. Harita React'te gizlenir. */
+:root[data-duyusal='acik'] {
+  --vurgu-zemin: var(--zemin);
+  --cizgi: var(--kenar);
+  --uygun-dolgu: #2e4f3b; /* beyazla 9,1:1 */
+  --eksik-dolgu: var(--yuzey);
+  --uyari-zemin: var(--yuzey);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-duyusal='acik'] {
+    --uygun-dolgu: #7fae8f; /* koyu yazıyla */
+  }
+}
+
+/* Animasyon ve geçiş: az hareket tercihi her zaman, duyusal mod ayrıca kapatır */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+:root[data-duyusal='acik'] *,
+:root[data-duyusal='acik'] *::before,
+:root[data-duyusal='acik'] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}

@@ -6,10 +6,10 @@ import { METIN } from '../../sabitler.js'
 // Seçenekler ve doğrulama tanımlardan (dizin.tanim) gelir; arşivlenmiş kriterler listelenmez.
 // Yalnızca ekibin girdiği alanlar (ör. sayısal gürültü ölçümü) bu formda listelenmez.
 const bildirilebilir = (tanim, nesne) => tanim.nesneKriterleri(nesne).filter((k) => !k.yalnizEkip)
-function DegerGirisi({ id, kriter, deger, setDeger }) {
+function DegerGirisi({ id, kriter, deger, setDeger, ref }) {
   if (kriter.tip === 'secim') {
     return (
-      <select id={id} value={deger} onChange={(e) => setDeger(e.target.value)} required>
+      <select id={id} ref={ref} value={deger} onChange={(e) => setDeger(e.target.value)} required>
         <option value="">{METIN.bildirim.secin}</option>
         {kriter.secenekler.map((s) => (
           <option key={s.deger} value={s.deger}>
@@ -21,30 +21,40 @@ function DegerGirisi({ id, kriter, deger, setDeger }) {
   }
   if (kriter.tip === 'sayi') {
     return (
-      <input id={id} type="number" inputMode="decimal" min="0" max="999" step="0.01" value={deger} onChange={(e) => setDeger(e.target.value)} required />
+      <input id={id} ref={ref} type="number" inputMode="decimal" min="0" max="999" step="0.01" value={deger} onChange={(e) => setDeger(e.target.value)} required />
     )
   }
-  return <input id={id} type="text" maxLength={200} value={deger} onChange={(e) => setDeger(e.target.value)} required />
+  return <input id={id} ref={ref} type="text" maxLength={200} value={deger} onChange={(e) => setDeger(e.target.value)} required />
 }
 
-export default function BildirimFormu({ mekan, girisler, kapat }) {
+/**
+ * Bilgi ekle / düzelt formu. onSecim ({ nesne_turu, nesne_id, alan }) verilirse hedef ve kriter seçili
+ * açılır ve odak doğrudan değer alanına gelir (K-3: "Bu bilgiyi biliyorum", "Farklı, düzelt").
+ */
+export default function BildirimFormu({ mekan, girisler, kapat, onSecim = null }) {
   const { dizin, yenile } = useVeri()
   const { tanim } = dizin
   const kimlik = useId()
   const ilkAlan = useRef(null)
+  const degerAlani = useRef(null)
 
-  // Form açılınca ilk alana odaklanılır (görünür alana da kaydırır).
+  // Form açılınca ilk alana (önceden seçiliyse değer alanına) odaklanılır; görünür alana da kaydırır.
   useEffect(() => {
-    ilkAlan.current?.focus()
-  }, [])
+    ;(onSecim ? degerAlani : ilkAlan).current?.focus()
+  }, [onSecim])
   const hedefler = [
     { anahtar: `mekan:${mekan.id}`, nesne_turu: 'mekan', nesne_id: mekan.id, ad: mekan.ad },
     ...girisler.map((g) => ({ anahtar: `giris:${g.id}`, nesne_turu: 'giris', nesne_id: g.id, ad: g.ad })),
   ]
-  const [hedefAnahtari, setHedefAnahtari] = useState(hedefler[0].anahtar)
+  const secimAnahtari = onSecim && `${onSecim.nesne_turu}:${onSecim.nesne_id}`
+  const [hedefAnahtari, setHedefAnahtari] = useState(
+    hedefler.some((h) => h.anahtar === secimAnahtari) ? secimAnahtari : hedefler[0].anahtar,
+  )
   const hedef = hedefler.find((h) => h.anahtar === hedefAnahtari)
   const kriterler = bildirilebilir(tanim, hedef.nesne_turu)
-  const [kriterAnahtari, setKriterAnahtari] = useState(kriterler[0].anahtar)
+  const [kriterAnahtari, setKriterAnahtari] = useState(
+    kriterler.some((k) => k.anahtar === onSecim?.alan) ? onSecim.alan : kriterler[0].anahtar,
+  )
   const kriter = tanim.kriterBul(kriterAnahtari)
   const [deger, setDeger] = useState('')
   const [hata, setHata] = useState(null)
@@ -117,7 +127,7 @@ export default function BildirimFormu({ mekan, girisler, kapat }) {
           {METIN.bildirim.deger}
           {kriter.birim ? ` (${kriter.birim})` : ''}
         </label>
-        <DegerGirisi id={`${kimlik}-deger`} kriter={kriter} deger={deger} setDeger={setDeger} />
+        <DegerGirisi id={`${kimlik}-deger`} ref={degerAlani} kriter={kriter} deger={deger} setDeger={setDeger} />
       </div>
       {hata && (
         <p className="hata-mesaji" role="alert">

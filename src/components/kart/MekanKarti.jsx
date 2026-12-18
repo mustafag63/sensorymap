@@ -1,9 +1,9 @@
-import { useEffect, useId, useRef, useState } from 'react'
-import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router'
+import { useId, useState } from 'react'
+import { Link, useLocation, useParams, useSearchParams } from 'react-router'
 import { useVeri } from '../../lib/veriBaglami.js'
 import { mekanEslesmesi } from '../../lib/eslesme.js'
-import { tumBilgiler } from '../../lib/kartOzeti.js'
-import { geriGidilebilir } from '../../lib/kartGecisi.js'
+import { gurultuZamanlari, tumBilgiler } from '../../lib/kartOzeti.js'
+import { binaGecisi } from '../../lib/kartGecisi.js'
 import KartOzeti from './KartOzeti.jsx'
 import KartPratik from './KartPratik.jsx'
 import { gurultuNotlari, mekanTuruEtiketi } from '../../data/kriterler.js'
@@ -11,7 +11,9 @@ import { METIN, tarihMetni } from '../../sabitler.js'
 import KriterSatiri from './KriterSatiri.jsx'
 import TeyitAlani from './TeyitAlani.jsx'
 import KartEylemleri from './KartEylemleri.jsx'
-import { useSayfaBasligi } from '../../lib/useSayfaBasligi.js'
+import BekleyenDogrulamalar from './BekleyenDogrulamalar.jsx'
+import { eksikBilgiHedefi } from '../../lib/bildirimHedefi.js'
+import PanelKabugu from '../PanelKabugu.jsx'
 
 function sonGuncelleme(mekan, dizin) {
   const tarihler = dizin.tanim
@@ -82,10 +84,21 @@ function Girisler({ girisler, blok }) {
  * Kart gövdesi (mekân değişince sıfırlanır): özet → "Tüm bilgiler (N)" (katlı; giriş, fiziksel,
  * duyusal listesi olduğu gibi) → eylemler. Boş kriterler yalnızca katlı bölümde görünür (2026-12-11).
  */
-function KartGovdesi({ mekan, dizin, eslesme }) {
+function KartGovdesi({ mekan, dizin, eslesme, bildir }) {
   const kimlik = useId()
   const [tumu, setTumu] = useState(false)
-  const [eylem, setEylem] = useState(null) // 'bildirim' | 'hata' | 'ses' | null
+  // ?bildir=<filtre> (listedeki "Bu bilgiyi biliyorum"): form o ihtiyacın eksik bilgisiyle açık gelir.
+  const [formHedefi, setFormHedefi] = useState(() => {
+    const f = bildir && dizin.tanim.filtreBul(bildir)
+    return f ? eksikBilgiHedefi(f, mekan, dizin) : null
+  })
+  const [eylem, setEylem] = useState(() => (bildir && dizin.tanim.filtreBul(bildir) ? 'bildirim' : null)) // 'bildirim' | 'hata' | 'ses' | null
+  // Formu belirli bir kriterle açar; kapanınca odak açan düğmeye (donus) döner.
+  const formuAc = (hedef) => {
+    setFormHedefi(hedef)
+    setEylem('bildirim')
+  }
+  const biliyorum = (filtre) => formuAc({ ...eksikBilgiHedefi(filtre, mekan, dizin), donus: document.activeElement })
   const tum = tumBilgiler(mekan, dizin)
   const girisler = tum.girisler
   const okuMekan = (ad) => dizin.alan('mekan', mekan.id, ad)
@@ -121,7 +134,14 @@ function KartGovdesi({ mekan, dizin, eslesme }) {
 
   return (
     <div className="kart-govde">
-      <KartOzeti mekan={mekan} dizin={dizin} eslesme={eslesme} bilgiEkle={() => setEylem('bildirim')} />
+      <KartOzeti
+        mekan={mekan}
+        dizin={dizin}
+        eslesme={eslesme}
+        bilgiEkle={() => formuAc(null)}
+        biliyorum={biliyorum}
+      />
+      <BekleyenDogrulamalar mekan={mekan} girisler={girisler.map((x) => x.giris)} dizin={dizin} duzelt={formuAc} />
       <KartPratik mekan={mekan} dizin={dizin} />
 
       <button
@@ -160,80 +180,55 @@ function KartGovdesi({ mekan, dizin, eslesme }) {
         </section>
       </div>
 
-      <KartEylemleri mekan={mekan} girisler={girisler.map((x) => x.giris)} acik={eylem} setAcik={setEylem} />
+      <KartEylemleri
+        mekan={mekan}
+        girisler={girisler.map((x) => x.giris)}
+        acik={eylem}
+        setAcik={setEylem}
+        formHedefi={formHedefi}
+        setFormHedefi={setFormHedefi}
+        kayitliGurultu={gurultuZamanlari(mekan, dizin).yogun}
+      />
     </div>
   )
 }
 
-// Mobilde alttan açılan panel, masaüstünde sağ yan panel (SPEC §5.3).
-// Açılınca odak başlığa taşınır; Esc ya da Kapat ile kapanır ve odak açan öğeye döner.
+// Mekân kartı (SPEC §5.3): adresli panel (/mekan/:id); kabuk, odak ve kapatma PanelKabugu'nda.
+// Bina adı bina paneline (/bina/:id) bağlantıdır (K-4).
 export default function MekanKarti() {
   const { id } = useParams()
-  const navigate = useNavigate()
   const { dizin } = useVeri()
   const [params] = useSearchParams()
-  const baslikRef = useRef(null)
-  const [acan] = useState(() => document.activeElement)
-
   const location = useLocation()
-  const { search } = location
-  // Listeden açıldıysa geri git (geri tuşu kartı yeniden açmasın); değilse liste kartın yerine geçer.
-  const kapat = () => (geriGidilebilir(location) ? navigate(-1) : navigate({ pathname: '/', search }, { replace: true }))
-  const kapatRef = useRef(kapat)
-  useEffect(() => {
-    kapatRef.current = kapat
-  })
-  const hazir = dizin != null
-
-  // Doğrudan linkle açılışta başlık ancak veri gelince çizilir.
-  useEffect(() => {
-    baslikRef.current?.focus()
-  }, [id, hazir])
-
-  useEffect(() => {
-    const tus = (e) => {
-      if (e.key === 'Escape') kapatRef.current()
-    }
-    document.addEventListener('keydown', tus)
-    return () => document.removeEventListener('keydown', tus)
-  }, [])
-
-  // Kart açıkken açan öğe yeniden çizilmiş olabilir (ör. teyitten sonra mekân başka
-  // sonuç grubuna geçti); o zaman aynı mekânın linkine, o da yoksa içeriğe dönülür.
-  const sonId = useRef(id)
-  useEffect(() => {
-    sonId.current = id
-  }, [id])
-  useEffect(
-    () => () => {
-      const yedek = document.querySelector(`a[href="/mekan/${sonId.current}"], a[href^="/mekan/${sonId.current}?"]`)
-      const hedef = acan?.isConnected && acan !== document.body ? acan : yedek
-      ;(hedef ?? document.getElementById('icerik'))?.focus()
-    },
-    [acan],
-  )
 
   const mekan = dizin?.mekan(Number(id))
-  useSayfaBasligi(mekan?.ad ?? (dizin ? METIN.kart.bulunamadi : null))
-
-  if (!dizin) return null
   const bina = mekan && dizin.bina(mekan.bina_id)
   // Seçili ihtiyaçlara göre durum ve oran eslesme.js'ten.
-  const filtreler = dizin.tanim.filtreleriCoz(params.get('f'))
+  const filtreler = dizin ? dizin.tanim.filtreleriCoz(params.get('f')) : []
   const eslesme = mekan && filtreler.length > 0 ? mekanEslesmesi(mekan, filtreler, dizin, dizin.tanim) : null
+  const binaBag = bina ? binaGecisi(bina.id, location) : null
 
   return (
-    <aside className="mekan-karti" aria-labelledby="kart-baslik">
-      <div className="kart-ust">
-        <h2 id="kart-baslik" ref={baslikRef} tabIndex={-1}>
-          {mekan ? mekan.ad : METIN.kart.bulunamadi}
-          {bina && <span className="kart-bina"> · {bina.ad}</span>}
-        </h2>
-        <button type="button" className="dugme dugme-ikincil kapat-dugmesi" onClick={kapat}>
-          <span aria-hidden="true">✕</span> {METIN.kart.kapat}
-        </button>
-      </div>
-      {mekan && <KartGovdesi key={mekan.id} mekan={mekan} dizin={dizin} eslesme={eslesme} />}
-    </aside>
+    <PanelKabugu
+      anahtar={id}
+      hazir={dizin != null}
+      baslikMetni={mekan?.ad ?? (dizin ? METIN.kart.bulunamadi : null)}
+      yedekSecici={`a[href="/mekan/${id}"], a[href^="/mekan/${id}?"]`}
+      baslik={
+        <>
+          {mekan ? mekan.ad : dizin ? METIN.kart.bulunamadi : ''}
+          {bina && (
+            <span className="kart-bina">
+              <span className="visually-hidden">, </span>
+              <Link to={binaBag.to} replace={binaBag.replace} state={binaBag.state}>
+                {bina.ad}
+              </Link>
+            </span>
+          )}
+        </>
+      }
+    >
+      {mekan && <KartGovdesi key={mekan.id} mekan={mekan} dizin={dizin} eslesme={eslesme} bildir={params.get('bildir')} />}
+    </PanelKabugu>
   )
 }

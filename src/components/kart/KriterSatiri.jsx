@@ -2,6 +2,7 @@ import { olcumCihaziEtiketi, sinirDisi } from '../../data/kriterler.js'
 import { useVeri } from '../../lib/veriBaglami.js'
 import { durumu } from '../../lib/dizin.js'
 import { degerKaynagi } from '../../lib/kartOzeti.js'
+import { gorunenDeger } from '../../lib/gorunenDeger.js'
 import { METIN, kisaTarih, tarihMetni } from '../../sabitler.js'
 import DurumRozeti from '../DurumRozeti.jsx'
 
@@ -10,8 +11,9 @@ import DurumRozeti from '../DurumRozeti.jsx'
  * notlar: METIN.kart.gurultuNot anahtarları (yoğun saat gürültüsü için ±3 dB notları).
  */
 export default function KriterSatiri({ kriter, alan, notlar = [], children }) {
-  const { degerMetni } = useVeri().dizin.tanim
-  const metin = degerMetni(kriter.anahtar, alan?.deger)
+  const { tanim } = useVeri().dizin
+  const { degerMetni } = tanim
+  const metin = alan?.deger != null ? gorunenDeger(tanim, kriter.anahtar, alan.deger) : degerMetni(kriter.anahtar, alan?.deger)
   const sinir = sinirDisi(kriter, alan?.deger)
   const cihaz = olcumCihaziEtiketi(alan?.olcum_cihazi)
 

@@ -7,9 +7,11 @@ import SesOlcumu from './SesOlcumu.jsx'
 /**
  * Kartın altındaki eylemler: Bilgi ekle / düzelt, Hatalı bilgi bildir, Ortam sesini ölç, Bağlantıyı kopyala.
  * acik ('bildirim' | 'hata' | 'ses' | null) kartta tutulur: "Bilgi ekle" notu da formu açabilsin.
+ * formHedefi: formu belirli bir kriterle açan eylem ("Bu bilgiyi biliyorum", "Farklı, düzelt"); form
+ * kapanınca odak o düğmeye (formHedefi.donus) döner.
  * Ses bölümü kapanınca bileşen kaldırılır ve mikrofon akışı kapanır.
  */
-export default function KartEylemleri({ mekan, girisler, acik, setAcik }) {
+export default function KartEylemleri({ mekan, girisler, acik, setAcik, formHedefi = null, setFormHedefi = () => {}, kayitliGurultu = null }) {
   const [mesaj, setMesaj] = useState('')
   const [kopyaAdres, setKopyaAdres] = useState(null) // pano kullanılamazsa elle kopyalamak için
 
@@ -30,14 +32,17 @@ export default function KartEylemleri({ mekan, girisler, acik, setAcik }) {
 
   const ac = (hangisi) => {
     setMesaj('')
+    setFormHedefi(null)
     setAcik(acik === hangisi ? null : hangisi)
   }
   // Form kapanınca odak onu açan düğmeye döner; sonuç canlı bölgede duyurulur.
   const kapat = (sonuc) => {
     const onceki = acik
+    const donus = formHedefi?.donus
     setAcik(null)
+    setFormHedefi(null)
     setMesaj(sonuc ?? '')
-    requestAnimationFrame(() => dugmeler[onceki]?.current?.focus())
+    requestAnimationFrame(() => (donus?.isConnected ? donus : dugmeler[onceki]?.current)?.focus())
   }
 
   const dugme = (hangisi, metin, sinif = 'dugme dugme-ikincil') => (
@@ -70,9 +75,17 @@ export default function KartEylemleri({ mekan, girisler, acik, setAcik }) {
       {kopyaAdres && (
         <input className="kopya-adres" type="text" readOnly value={kopyaAdres} aria-label={METIN.kart.baglantiKopyala} onFocus={(e) => e.target.select()} />
       )}
-      <div id="bildirim-bolumu">{acik === 'bildirim' && <BildirimFormu mekan={mekan} girisler={girisler} kapat={kapat} />}</div>
+      <div id="bildirim-bolumu">{acik === 'bildirim' && (
+          <BildirimFormu
+            key={formHedefi ? `${formHedefi.nesne_turu}:${formHedefi.nesne_id}:${formHedefi.alan}` : 'serbest'}
+            mekan={mekan}
+            girisler={girisler}
+            kapat={kapat}
+            onSecim={formHedefi}
+          />
+        )}</div>
       <div id="hata-bolumu">{acik === 'hata' && <HataFormu mekan={mekan} kapat={kapat} />}</div>
-      <div id="ses-bolumu">{acik === 'ses' && <SesOlcumu />}</div>
+      <div id="ses-bolumu">{acik === 'ses' && <SesOlcumu kayitli={kayitliGurultu} />}</div>
     </section>
   )
 }

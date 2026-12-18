@@ -113,6 +113,16 @@ export function girisOlculeri(giris, dizin) {
   return { kapi: oku('kapi_genisligi_cm'), esik: oku('esik_cm') }
 }
 
+/** Asansörün sandalyeye uygunluğu için ölçüler (B-07). Yalnızca gösterim; eşleşme kuralı değişmez. */
+export function asansorOlculeri(mekan, dizin) {
+  const oku = (a) => {
+    const x = dizin.alan('mekan', mekan.id, a)
+    return durumu(x) !== 'veri_yok' ? x : null
+  }
+  const o = { tekerlekli: oku('asansor_tekerlekli'), kabin: oku('asansor_kabin'), kapi: oku('asansor_kapi_cm') }
+  return o.tekerlekli || o.kabin || o.kapi ? o : null
+}
+
 /** Yürüyerek yol tarifi: Google Haritalar'ın evrensel bağlantısı (telefonda uygulamayı açar). */
 export function yolTarifiAdresi(giris) {
   if (giris?.enlem == null || giris?.boylam == null) return null

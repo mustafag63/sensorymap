@@ -68,8 +68,11 @@ export default function IhtiyacSecici({ secili, degistir, temizle, sonu }) {
                           </span>
                         )}
                       </span>
+                      {/* Seçili olduğu kutu + sözcükle gösterilir; ✓ yalnızca "Uygun" içindir (K-1).
+                          Durumu ekran okuyucuya aria-pressed bildirir. */}
                       <span className="ihtiyac-isaret" aria-hidden="true">
-                        {acik ? '✓' : '+'}
+                        <span className="ihtiyac-kutu" />
+                        {acik ? M.seciliIsaret : M.secIsaret}
                       </span>
                     </button>
                   </li>

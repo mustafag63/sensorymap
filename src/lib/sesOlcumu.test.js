@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { frekansAgirligi, olcumKategorisi, yaklasikDb } from './sesOlcumu.js'
+import { frekansAgirligi, kayitliIleKarsilastir, olcumKategorisi, yaklasikDb } from './sesOlcumu.js'
 
 describe('ses ölçümü kategorisi (yalnızca kategori; 47–53 sınıra yakın)', () => {
   it.each([
@@ -34,5 +34,13 @@ describe('yaklaşık düzey', () => {
     const { filtreler, kazanc } = frekansAgirligi(48000)
     expect(filtreler).toHaveLength(6)
     expect(kazanc).toBeGreaterThan(0)
+  })
+})
+
+describe('kayıtlı kategoriyle karşılaştırma', () => {
+  it('aynı / farklı / kayıt yok', () => {
+    expect(kayitliIleKarsilastir('orta', { deger: 'orta', durum: 'dogrulanmis' })).toBe('ayni')
+    expect(kayitliIleKarsilastir('sessiz', { deger: 'orta', durum: 'teyitsiz' })).toBe('farkli')
+    expect(kayitliIleKarsilastir('sessiz', null)).toBe('kayit_yok')
   })
 })

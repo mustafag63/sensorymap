@@ -39,14 +39,15 @@ export default function KartPratik({ mekan, dizin }) {
         <li>
           <Ikon ad={giris.tur === 'rampa' ? 'rampa' : 'kapi'} />
           <div>
-            <span className="pratik-baslik">{P.girisBaslik}</span>
-            <span>
-              {giris.giris
-                ? `${giris.giris.ad} (${P.girisTur[giris.tur]})`
-                : giris.durum === 'bilgi_yok'
-                  ? O.girisBilgiYok
-                  : O.girisMetni[giris.durum]}
-            </span>
+            <span className="pratik-baslik">{giris.giris ? P.girisBaslik : P.girisBaslikYok}</span>
+            {giris.giris ? (
+              <span>{`${giris.giris.ad} (${P.girisTur[giris.tur]})`}</span>
+            ) : (
+              <>
+                <span>{METIN.kart.dogrulanmisGirisYok}</span>
+                {giris.durum !== 'bilgi_yok' && <span>{O.girisMetni[giris.durum]}</span>}
+              </>
+            )}
             {olcuMetni && <span>{olcuMetni}</span>}
             {adres && (
               <>

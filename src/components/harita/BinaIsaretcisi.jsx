@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router'
 import { Marker, Popup, useMap } from 'react-leaflet'
 import { DETAY_ZOOM, METIN } from '../../sabitler.js'
 import { mekanTuruEtiketi } from '../../data/kriterler.js'
-import { kartGecisi } from '../../lib/kartGecisi.js'
+import { binaGecisi, kartGecisi } from '../../lib/kartGecisi.js'
 import { binaIkonu } from './ikonlar.js'
 import OdakBaslik from './OdakBaslik.jsx'
 
@@ -40,6 +40,10 @@ export default function BinaIsaretcisi({ bina, dizin, sonuclar, gorunur = null }
         <div className="bina-popup">
           <OdakBaslik>{bina.ad}</OdakBaslik>
           <p className="bina-popup-sayi">{METIN.harita.mekanSayisi(mekanlar.length)}</p>
+          {/* K-4: girişler bina düzeyinde (önerilen giriş ve diğerleri) bina panelinde. */}
+          <p>
+            <Link {...binaGecisi(bina.id, location)}>{METIN.bina.bag}</Link>
+          </p>
           <h4 className="visually-hidden">{METIN.harita.katListesi}</h4>
           {katlar.map((kat) => (
             <section key={kat} className="kat-grubu">

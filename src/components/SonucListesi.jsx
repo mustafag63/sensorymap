@@ -1,28 +1,9 @@
 import { Link, useLocation } from 'react-router'
-import { kartGecisi } from '../lib/kartGecisi.js'
+import { biliyorumGecisi, kartGecisi } from '../lib/kartGecisi.js'
 import { adaGore, listeDurumu } from '../lib/ihtiyac.js'
-import { puanlar } from '../lib/puan.js'
-import { METIN, PUAN_DURUMLARI, PUAN_GRUPLARI, SONUC_GRUPLARI } from '../sabitler.js'
+import { METIN, SONUC_GRUPLARI } from '../sabitler.js'
 import IhtiyacOzeti from './IhtiyacOzeti.jsx'
-
-/** Kısa puan: "Fiziksel ✓ · Duyusal ?" (renk + ikon + metin; ekran okuyucu tam cümleyi okur). */
-function PuanKisa({ mekan, dizin }) {
-  const p = puanlar(mekan, dizin)
-  const d = (ad) => PUAN_DURUMLARI[p[ad].sonuc]
-  return (
-    <p className="puan-kisa">
-      <span aria-hidden="true">
-        {['fiziksel', 'duyusal'].map((ad, i) => (
-          <span key={ad}>
-            {i > 0 && ' · '}
-            {PUAN_GRUPLARI[ad].kisa} <span className={`puan-kisa-ikon puan-kisa-${p[ad].sonuc}`}>{d(ad).ikon}</span>
-          </span>
-        ))}
-      </span>
-      <span className="visually-hidden">{METIN.liste.puanKisaSesli(d('fiziksel').metin, d('duyusal').metin)}</span>
-    </p>
-  )
-}
+import OlguSatirlari from './OlguSatirlari.jsx'
 
 function MekanOgesi({ oge, dizin }) {
   const location = useLocation()
@@ -38,18 +19,22 @@ function MekanOgesi({ oge, dizin }) {
       <p className="sonuc-alt">
         {bina?.ad} · {METIN.harita.kat(mekan.kat)}
       </p>
-      {/* İhtiyaç seçiliyse yalnızca ihtiyaç satırları; değilse yalnızca kısa puan. */}
-      {ozet ? <IhtiyacOzeti sonuc={sonuc} ozet={ozet} /> : <PuanKisa mekan={mekan} dizin={dizin} />}
+      {/* İhtiyaç seçiliyse uygunluk (ihtiyaç satırları); değilse olgu + güvenilirlik (K-1). */}
+      {ozet ? (
+        <IhtiyacOzeti sonuc={sonuc} ozet={ozet} biliyorumAdresi={(f) => biliyorumGecisi(mekan.id, f.anahtar, location)} />
+      ) : <OlguSatirlari mekan={mekan} dizin={dizin} kisa />}
     </li>
   )
 }
 
-function Grup({ anahtar, ogeler, dizin, baslik }) {
+function Grup({ anahtar, ogeler, dizin, baslik, aciklama }) {
   return (
     <section className={`sonuc-grubu grup-${anahtar}`} aria-labelledby={`grup-${anahtar}`}>
       <h2 id={`grup-${anahtar}`}>
         {baslik} <span className="grup-sayi">({ogeler.length})</span>
       </h2>
+      {/* Bilgi eksik ↔ Uygun değil farkı her grubun altında tek cümle (K-1). */}
+      {aciklama && <p className="grup-aciklama">{aciklama}</p>}
       {ogeler.length === 0 ? (
         <p className="ikincil">{METIN.liste.bos}</p>
       ) : (
@@ -63,7 +48,7 @@ function Grup({ anahtar, ogeler, dizin, baslik }) {
   )
 }
 
-// Sıralı sonuç listesi: Uygun Eşleşme → Bilgi eksik → Uygun değil (varsayılan katlı).
+// Sıralı sonuç listesi: Uygun → Bilgi eksik → Uygun değil (varsayılan katlı).
 // gruplar: sonuclariSirala() çıktısı (ihtiyaç seçilmemişse null). Harita ekran okuyucuyla
 // kullanılamadığı için bu liste her zaman erişilebilir alternatiftir (SPEC §5.1).
 // mekanlar: aramayla daraltılmış mekânlar (arama yoksa hepsi). Arama sonuç vermezse liste boş kalır;
@@ -87,7 +72,15 @@ export default function SonucListesi({ dizin, mekanlar, aramaVar, seciliSayisi, 
     )
   }
 
-  const g = (anahtar) => <Grup anahtar={anahtar} baslik={SONUC_GRUPLARI[anahtar].baslik} ogeler={gruplar[anahtar]} dizin={dizin} />
+  const g = (anahtar) => (
+    <Grup
+      anahtar={anahtar}
+      baslik={SONUC_GRUPLARI[anahtar].baslik}
+      aciklama={SONUC_GRUPLARI[anahtar].aciklama}
+      ogeler={gruplar[anahtar]}
+      dizin={dizin}
+    />
+  )
   return (
     <div className="sonuc-listesi">
       {durum === 'sonuc_yok' && (

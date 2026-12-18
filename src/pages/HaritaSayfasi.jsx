@@ -1,17 +1,21 @@
-import { useMemo, useState } from 'react'
+import { Suspense, lazy, useMemo, useState } from 'react'
 import { Outlet, useLocation, useMatch, useNavigate, useSearchParams } from 'react-router'
 import { useVeri } from '../lib/veriBaglami.js'
 import { sonuclariGrupla } from '../lib/eslesme.js'
 import { sonuclariSirala } from '../lib/ihtiyac.js'
 import { mekanAra } from '../lib/arama.js'
-import { kartGecisi } from '../lib/kartGecisi.js'
+import { binaGecisi, kartGecisi } from '../lib/kartGecisi.js'
+import { useDuyusalMod } from '../lib/duyusalMod.js'
 import { METIN } from '../sabitler.js'
-import Harita from '../components/harita/Harita.jsx'
 import IhtiyacSecici from '../components/IhtiyacSecici.jsx'
 import SonucListesi from '../components/SonucListesi.jsx'
 import Ikon from '../components/Ikon.jsx'
 import GirisBandi from '../components/GirisBandi.jsx'
+import DurumEkrani from '../components/DurumEkrani.jsx'
 import AramaKutusu from '../components/AramaKutusu.jsx'
+
+// Leaflet yalnızca harita görünümü açılınca yüklenir (B-13); liste haritasız tam çalışır.
+const Harita = lazy(() => import('../components/harita/Harita.jsx'))
 
 // Mobilde ihtiyaç listesi uzun: sonuçlara atlayıp odağı oraya taşır.
 function sonuclaraGec(e) {
@@ -23,7 +27,7 @@ function sonuclaraGec(e) {
 
 // URL: ?f=basamaksiz,sessiz (filtreler) &q=kutuphane (arama) &g=harita (görünüm; varsayılan liste) &hepsi=1 (uygun olmayanlar)
 export default function HaritaSayfasi() {
-  const { dizin, yukleniyor, hata } = useVeri()
+  const { dizin, yukleniyor, hata, yenile } = useVeri()
   const [params] = useSearchParams()
   const location = useLocation()
   const { pathname } = location
@@ -33,7 +37,9 @@ export default function HaritaSayfasi() {
   // Veri gelmeden filtre bilinmez; arşivlenmiş ya da bilinmeyen filtre URL'de olsa da yok sayılır.
   const filtreler = useMemo(() => (tanim ? tanim.filtreleriCoz(fParam) : []), [tanim, fParam])
   // Ana akış liste: her ekranda varsayılan Liste, harita ikinci planda (?g=harita).
-  const liste = params.get('g') !== 'harita'
+  // Duyusal modda harita hiç çizilmez; ?g=harita olsa da liste gösterilir.
+  const [duyusal, duyusalAyarla] = useDuyusalMod()
+  const liste = duyusal || params.get('g') !== 'harita'
   const hepsi = params.get('hepsi') === '1'
 
   // Açık kart kapanmasın diye yol korunur; virgüller okunaklı kalsın diye kodlanmaz.
@@ -67,6 +73,8 @@ export default function HaritaSayfasi() {
   // Açık kartın mekânı: haritada o mekâna yakınlaşılır.
   const kartEslesmesi = useMatch('/mekan/:id')
   const secili = kartEslesmesi ? Number(kartEslesmesi.params.id) : null
+  const binaEslesmesi = useMatch('/bina/:id')
+  const panelAcik = secili != null || binaEslesmesi != null
 
   const gruplar = useMemo(() => (dizin ? sonuclariGrupla(bulunan, filtreler, dizin, dizin.tanim) : null), [dizin, bulunan, filtreler])
   const sirali = useMemo(() => (gruplar && filtreler.length > 0 ? sonuclariSirala(gruplar) : null), [gruplar, filtreler])
@@ -94,12 +102,15 @@ export default function HaritaSayfasi() {
               const { to, ...secenek } = kartGecisi(id, { ...location, search: window.location.search })
               navigate(to, secenek)
             }}
-            // Bina önerisi: ?q= binanın adı → liste ve harita o binanın mekânlarına daralır.
-            binaSec={(ad) => aramaDegistir(ad)}
+            // Bina önerisi: bina paneli açılır (önerilen giriş, diğer girişler, mekânlar; K-4).
+            binaSec={(id) => {
+              const { to, ...secenek } = binaGecisi(id, { ...location, search: window.location.search })
+              navigate(to, secenek)
+            }}
           />
         }
       />
-      <div className={`harita-govde${secili != null ? ' kart-acik' : ''}`}>
+      <div className={`harita-govde${panelAcik ? ' kart-acik' : ''}`}>
         <div className="ihtiyac-sutunu">
           <IhtiyacSecici
             secili={filtreler}
@@ -113,25 +124,29 @@ export default function HaritaSayfasi() {
           />
         </div>
         <div id="sonuclar" className="sonuc-sutunu" tabIndex={-1} aria-label={METIN.liste.baslik} role="region">
-          <div className="gorunum-secici" role="group" aria-label={METIN.filtre.gorunum}>
-            <button type="button" className="dugme" aria-pressed={liste} onClick={() => guncelle({ g: null })}>
-              <Ikon ad="liste" /> {METIN.filtre.listeGorunumu}
-            </button>
-            <button type="button" className="dugme" aria-pressed={!liste} onClick={() => guncelle({ g: 'harita' })}>
-              <Ikon ad="harita" /> {METIN.filtre.haritaGorunumu}
-            </button>
-          </div>
+          {duyusal ? (
+            <div className="duyusal-notu">
+              <p>{METIN.duyusal.haritaGizli}</p>
+              <button type="button" className="dugme dugme-ikincil" onClick={() => duyusalAyarla(false)}>
+                {METIN.duyusal.kapat}
+              </button>
+            </div>
+          ) : (
+            <div className="gorunum-secici" role="group" aria-label={METIN.filtre.gorunum}>
+              <button type="button" className="dugme" aria-pressed={liste} onClick={() => guncelle({ g: null })}>
+                <Ikon ad="liste" /> {METIN.filtre.listeGorunumu}
+              </button>
+              <button type="button" className="dugme" aria-pressed={!liste} onClick={() => guncelle({ g: 'harita' })}>
+                <Ikon ad="harita" /> {METIN.filtre.haritaGorunumu}
+              </button>
+            </div>
+          )}
           <p className="visually-hidden" aria-live="polite">
             {filtreler.length > 0 && gruplar
               ? METIN.liste.sonucOzeti(gruplar.uygun.length, gruplar.eksik.length, gruplar.uygun_degil.length)
               : ''}
           </p>
-          {yukleniyor && <p className="durum-mesaji">{METIN.yukleniyor}</p>}
-          {hata && (
-            <p className="durum-mesaji hata-mesaji" role="alert">
-              {METIN.veriHatasi}
-            </p>
-          )}
+          {!dizin && <DurumEkrani yukleniyor={yukleniyor} hata={hata} yenile={yenile} />}
           {dizin && (
             <div className="harita-alani">
               {liste ? (
@@ -146,13 +161,15 @@ export default function HaritaSayfasi() {
                   temizle={() => guncelle({ f: null })}
                 />
               ) : (
-                <Harita dizin={dizin} sonuclar={sonuclar} gorunur={gorunur} secili={secili} />
+                <Suspense fallback={<p className="durum-mesaji">{METIN.harita.yukleniyor}</p>}>
+                  <Harita dizin={dizin} sonuclar={sonuclar} gorunur={gorunur} secili={secili} />
+                </Suspense>
               )}
-              {/* Kart, filtre çubuğunu örtmesin diye yalnızca harita/liste alanında açılır. */}
-              <Outlet />
             </div>
           )}
         </div>
+        {/* Kart / bina paneli: masaüstünde sonuçların yanında üçüncü sütun, mobilde tam ekran panel. */}
+        {dizin && <Outlet />}
       </div>
     </div>
   )
