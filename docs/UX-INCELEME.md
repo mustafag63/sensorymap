@@ -282,10 +282,10 @@ Bu kararlarla ilk 10 listesindeki 2. madde (terim sistemi) K-1'e göre uygulanı
 | B-06 Yüksek (bina düzeyinde giriş) | Kapandı | `/bina/:id` bina paneli. |
 | B-07 Orta (asansör ölçüleri) | Kapandı | Kat satırının altında. |
 | B-08 Orta (token yok) | Kapandı | `src/stil/tokenlar.css`. |
-| B-09 Orta (işaretçiler) | Kısmen | Ayraçlı adlar, 44 px, mekânsız binada "yalnızca girişler" yapıldı. Etiket çakışması ve lejantın yeri açık: harita ikinci planda (liste varsayılan, duyusal modda hiç yok); kümeleme bağımlılık gerektirir. |
+| B-09 Orta (işaretçiler) | Kapandı | Ayraçlı adlar, 44 px; mekân adı yalnızca üzerine gelince, odakta, kartı açıkken; mekânsız binada "yalnızca girişler"; mobilde lejant haritanın altında. Bağımlılık yok. |
 | B-10 Orta (panel) | Kapandı | axe ihlali giderildi, sekmeler ızgara, örnek veri notu bir kez. |
 | B-11 Orta (durum ekranları) | Kapandı | İskelet, "Tekrar dene". Bildirim gönderiminde ağ hatası örnek modda denenemez; mesaj `METIN.islemHatasi` ile gösteriliyor. |
-| B-12 Orta (yoğunluk) | Kısmen | Puan rozetleri kalktı; liste satırında olgu satırları iki tane. Uygun satırlar hâlâ tek tek listeleniyor (hangi ihtiyacın karşılandığı açık kalsın diye). |
+| B-12 Orta (yoğunluk) | Kapandı | Puan rozetleri kalktı; listede uygunlar "x / y ihtiyaç uygun" özetinde, tek tek yalnızca Bilgi eksik ve Uygun değil. |
 | B-13 Düşük (paket) | Kapandı | Ana paket 579 → 365 KB. |
 | B-14 Düşük (saat) | Karar | K-5: saat gösterilmez. |
 | B-15 Düşük (mikrofon izni) | Kapandı | İznin nereden açılacağı yazıyor. |
