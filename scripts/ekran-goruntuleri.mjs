@@ -1,11 +1,11 @@
-// Masaüstü (1280 px) ve mobil (375 px) ekran görüntülerini docs/ekran/ altına kaydeder.
+// Masaüstü (1280 px) ve mobil (375 px) ekran görüntülerini docs/ekran/sonra/ altına kaydeder.
 // Önce dev sunucusunu başlatın (npm run dev), sonra: npm run ekran
 // Adres: SM_URL ortam değişkeni (varsayılan http://127.0.0.1:5199). Sistemdeki Chrome kullanılır.
 import { mkdirSync } from 'node:fs'
 import { chromium } from 'playwright-core'
 
 const URL_KOK = process.env.SM_URL ?? 'http://127.0.0.1:5199'
-const KLASOR = new URL('../docs/ekran/', import.meta.url)
+const KLASOR = new URL('../docs/ekran/sonra/', import.meta.url)
 mkdirSync(KLASOR, { recursive: true })
 
 const BOYUTLAR = [
@@ -32,7 +32,7 @@ async function cek(p, boyut, ad) {
   console.log(`  ${ad}-${boyut.ad}.png`)
 }
 
-async function binaPopupunuAc(p) {
+async function binayiAc(p) {
   await p.getByRole('button', { name: /ÖRNEK – Ana Bina/ }).click()
   await p.waitForTimeout(400)
 }
@@ -58,17 +58,16 @@ for (const boyut of BOYUTLAR) {
   await p.goto(`${URL_KOK}/?g=harita`)
   await cek(p, boyut, '01-harita')
 
-  await binaPopupunuAc(p)
-  await cek(p, boyut, '02-bina-popup')
+  await binayiAc(p)
+  await cek(p, boyut, '02-harita-alt-sayfa')
 
-  await p.locator('.leaflet-popup').getByRole('button', { name: 'Yakınlaştır' }).click()
+  await p.locator('.alt-sayfa').getByRole('button', { name: 'Binaya yakınlaş' }).click()
   await p.waitForTimeout(600)
   await cek(p, boyut, '03-harita-detay')
 
   await p.goto(`${URL_KOK}/?f=basamaksiz,sessiz&g=harita`)
-  await binaPopupunuAc(p)
-  await p.locator('.leaflet-popup').getByRole('button', { name: 'Yakınlaştır' }).click()
-  await p.keyboard.press('Escape')
+  await binayiAc(p)
+  await p.locator('.alt-sayfa').getByRole('button', { name: 'Binaya yakınlaş' }).click()
   await p.waitForTimeout(600)
   await cek(p, boyut, '04-filtre-harita')
 
@@ -76,26 +75,30 @@ for (const boyut of BOYUTLAR) {
   await p.locator('#sonuclar').evaluate((el) => el.scrollIntoView({ block: 'start' }))
   await cek(p, boyut, '05-filtre-liste')
 
+  await p.goto(`${URL_KOK}/?q=kafe&f=basamaksiz,sessiz`)
+  await p.locator('#sonuclar').evaluate((el) => el.scrollIntoView({ block: 'start' }))
+  await cek(p, boyut, '05b-uygun-yok')
+
   await p.goto(`${URL_KOK}/mekan/2`)
-  await cek(p, boyut, '06-kart')
+  await cek(p, boyut, '06-mekan')
 
   await p.goto(`${URL_KOK}/mekan/2?f=basamaksiz,asansor,floresan_yok`)
-  await cek(p, boyut, '06b-kart-ihtiyacli')
+  await cek(p, boyut, '06b-mekan-ihtiyacli')
 
   await p.goto(`${URL_KOK}/mekan/4?f=basamaksiz,sessiz`)
-  await cek(p, boyut, '06c-kart-bilgi-eksik')
+  await cek(p, boyut, '06c-mekan-bilgi-eksik')
 
   await p.goto(`${URL_KOK}/bina/1`)
-  await cek(p, boyut, '06d-bina-paneli')
+  await cek(p, boyut, '06d-bina')
 
   await p.goto(`${URL_KOK}/mekan/4`)
-  await p.locator('.tum-bilgiler-dugmesi').click()
+  await p.locator('.tum-bilgiler > .katlanir-dugme').click()
   await p.locator('.itiraz').scrollIntoViewIfNeeded()
-  await cek(p, boyut, '07-kart-itiraz')
+  await cek(p, boyut, '07-mekan-itiraz')
 
-  await p.locator('.mekan-karti').getByRole('button', { name: 'Bilgi ekle / düzelt' }).click()
+  await p.locator('.mekan-sayfasi').getByRole('button', { name: 'Bilgi ekle / düzelt' }).click()
   await p.waitForTimeout(200)
-  await cek(p, boyut, '08-kart-bildirim-formu')
+  await cek(p, boyut, '08-mekan-bildirim-formu')
 
   await p.goto(`${URL_KOK}/panel`)
   await cek(p, boyut, '09-panel')

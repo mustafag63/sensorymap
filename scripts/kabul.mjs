@@ -1,6 +1,6 @@
 // Kabul testi (UX-INCELEME K-2 ve WCAG 2.2 AA): gerçek Chrome'da, örnek veri modunda.
-//  1. Yerleşim: 320 px ve 375 px + yazı %200'de yatay taşma yok; menünün tamamı ve kartın "Kapat"
-//     düğmesi ekranda ve çalışıyor; menü, örnek veri bandı ve alt bilgi sabit/yapışkan değil.
+//  1. Yerleşim: 320 px ve 375 px + yazı %200'de yatay taşma yok; üst çubuktaki bağlantı ve düğme
+//     ekranda; "Geri" çalışıyor; üst çubuk, örnek veri şeridi ve altbilgi sabit/yapışkan değil.
 //  2. axe-core: 375 ve 1280 px'te ana sayfalar; "critical" ya da "serious" ihlal varsa başarısız.
 // Önce dev sunucusunu örnek veri modunda başlatın (VITE_SUPABASE_URL= npm run dev -- --port 5199),
 // sonra: npm run kabul. Adres: SM_URL (varsayılan http://127.0.0.1:5199).
@@ -16,7 +16,7 @@ const tamam = (kosul, mesaj) => {
   if (!kosul) hatalar.push(mesaj)
 }
 
-const SAYFALAR = ['/', '/?f=basamaksiz,sessiz', '/?g=harita', '/mekan/1', '/mekan/2?f=basamaksiz,asansor', '/bina/1', '/hakkinda', '/gizlilik', '/panel']
+const SAYFALAR = ['/', '/?f=basamaksiz,sessiz', '/?g=harita', '/?g=harita&b=1&f=sessiz', '/mekan/1', '/mekan/2?f=basamaksiz,asansor', '/bina/1', '/hakkinda', '/gizlilik', '/panel']
 
 const tarayici = await chromium.launch({ channel: 'chrome' })
 
@@ -52,27 +52,23 @@ for (const [genislik, yazi200, ad] of [[320, false, '320 px'], [375, true, '375 
   )
   tamam(konumlar.every((k) => /:(static|relative|yok)$/.test(k)), `kabuk sabit/yapışkan değil (${konumlar.join(', ')})`)
 
-  // Menü: dar ekranda "Menü" ile açılır; bağlantıların hepsi ekranın içinde.
-  const menuDugmesi = p.locator('.menu-dugmesi')
-  if (await menuDugmesi.isVisible()) await menuDugmesi.click()
-  const menu = await p.$$eval('.ana-menu a', (a) => a.map((x) => { const r = x.getBoundingClientRect(); return { m: x.textContent, sol: r.left, sag: r.right, gorunur: r.width > 0 } }))
-  tamam(menu.length === 3 && menu.every((m) => m.gorunur && m.sol >= 0 && m.sag <= genislik), `menünün tamamı ekranda (${menu.map((m) => m.m).join(', ')})`)
+  const ust = await p.$$eval('.app-header a, .app-header button', (a) => a.map((x) => { const r = x.getBoundingClientRect(); return { m: x.textContent, sol: r.left, sag: r.right, h: r.height } }))
+  tamam(ust.length === 3 && ust.every((m) => m.sol >= 0 && m.sag <= genislik && m.h >= 44), `üst çubuğun tamamı ekranda ve ≥ 44 px (${ust.map((m) => m.m).join(', ')})`)
 
-  // Kart: "Kapat" ekranda ve çalışıyor (kart içinde aşağı kaydırıldıktan sonra da).
-  await git(p, '/mekan/1')
-  const kapat = p.getByRole('button', { name: 'Kapat' })
-  const kutu = await kapat.boundingBox()
-  tamam(kutu && kutu.x >= 0 && kutu.x + kutu.width <= genislik && kutu.height >= 44, `kartta "Kapat" ekranda ve ≥ 44 px (${kutu && Math.round(kutu.x + kutu.width)} ≤ ${genislik})`)
-  await p.evaluate(() => {
-    const k = document.querySelector('.mekan-karti')
-    k.scrollTop = k.scrollHeight
-    window.scrollTo(0, document.documentElement.scrollHeight)
-  })
+  // Kısa ekranda seçim çubuğu yapışmaz (K-2).
+  await git(p, '/?f=sessiz')
+  await p.setViewportSize({ width: genislik, height: 400 })
+  tamam((await p.locator('.secim-cubugu').evaluate((e) => getComputedStyle(e).position)) === 'static', 'kısa ekranda seçim çubuğu sayfa akışında')
+  await p.setViewportSize({ width: genislik, height: 720 })
+
+  // Mekân sayfası: "Geri" ekranda ve aynı ihtiyaçlarla ana ekrana götürüyor.
+  await git(p, '/mekan/1?f=sessiz')
+  const geri = p.getByRole('link', { name: 'Geri' })
+  const kutu = await geri.boundingBox()
+  tamam(kutu && kutu.x >= 0 && kutu.x + kutu.width <= genislik && kutu.height >= 44, 'mekân sayfasında "Geri" ekranda ve ≥ 44 px')
+  await geri.click()
   await p.waitForTimeout(200)
-  tamam(await kapat.isVisible(), '"Kapat" kart kaydırılınca da görünür')
-  await kapat.click()
-  await p.waitForTimeout(200)
-  tamam(!(await p.locator('.mekan-karti').count()), '"Kapat" kartı kapattı')
+  tamam(new URL(p.url()).pathname + new URL(p.url()).search === '/?f=sessiz', '"Geri" ihtiyaçları koruyarak ana ekrana döndü')
   await p.close()
 }
 
@@ -82,6 +78,9 @@ for (const genislik of [375, 1280]) {
   const p = await sayfaAc(genislik, false)
   for (const yol of SAYFALAR) {
     await git(p, yol)
+    // Yapışkan seçim çubuğu sayfanın sonunda kendi yerindedir; ölçüm kaydırma konumuna göre değişmesin.
+    await p.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    await p.waitForTimeout(100)
     await p.addScriptTag({ content: AXE })
     const ihlaller = await p.evaluate(async () => {
       const r = await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] } })

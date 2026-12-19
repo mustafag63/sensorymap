@@ -1,4 +1,5 @@
-// Yalnızca klavyeyle tam akış: ihtiyaç seç → sonuç listesi (varsayılan) → kart → Tüm bilgiler → teyit et → Esc.
+// Yalnızca klavyeyle tam akış: arama → ihtiyaç seç → üç bölüm → mekân sayfası → geri (seçim, konum, odak
+// korunur) → harita → işaretçi → alt sayfa → mekân sayfası; Tüm bilgiler → doğrula.
 // Sonra ekip paneli (örnek veri modu): kayıt ara → aç → değer gir → temizle →
 // kaydetmeden başka kayda geçme uyarısı → Esc → kaydet; yeni kriter ve yeni filtre ekleme.
 // Her adımda odaklanan öğenin görünür bir odak göstergesi olduğu da denetlenir.
@@ -44,6 +45,13 @@ async function tabIle(hedef, sinir = 60, geri = false) {
   throw new Error(`Tab ile bulunamadı: ${hedef}`)
 }
 
+// "Geri" bağlantısına Shift+Tab ile gidip Enter.
+async function geriDon() {
+  await tabIle(/^Geri/, 60, true)
+  await p.keyboard.press('Enter')
+  await p.waitForTimeout(300)
+}
+
 await p.goto(`${URL_KOK}/`)
 await p.waitForLoadState('networkidle')
 
@@ -68,7 +76,7 @@ await p.waitForLoadState('networkidle')
   await p.waitForLoadState('networkidle')
 }
 
-// Arama önerileri (ARIA combobox): yaz → ↓ ↓ → Enter kartı açar → Esc kartı kapatır, odak kutuya döner.
+// Arama önerileri (ARIA combobox): yaz → ↓ ↓ → Enter mekân sayfasını açar → Geri: odak kutuya döner.
 {
   n = await tabIle(/^Nereye gideceksin\?$/, 20)
   await kaydet(`Arama kutusu (${n} Tab)`, /^Nereye gideceksin\?$/)
@@ -98,13 +106,12 @@ await p.waitForLoadState('networkidle')
   await p.keyboard.press('Enter')
   await p.waitForTimeout(300)
   const yol = new URL(p.url())
-  await kaydet(`Enter ile öneri seçildi, kart açıldı (${yol.pathname})`, new RegExp(`^${hedef.split(' · ')[0].replace(/[()]/g, '.')}`))
-  if (!/^\/mekan\/\d+$/.test(yol.pathname) || yol.searchParams.get('q') !== 'kütüp') hatalar.push(`Öneri seçimi kartı açmadı ya da ?q= düştü: ${yol.pathname}${yol.search}`)
-  await p.keyboard.press('Escape')
-  await p.waitForTimeout(200)
-  await kaydet('Esc ile kart kapandı, odak arama kutusuna döndü', /^Nereye gideceksin\?$/)
+  await kaydet(`Enter ile öneri seçildi, mekân sayfası açıldı (${yol.pathname})`, new RegExp(`^${hedef.split(' · ')[0].replace(/[()]/g, '.')}`))
+  if (!/^\/mekan\/\d+$/.test(yol.pathname) || yol.searchParams.get('q') !== 'kütüp') hatalar.push(`Öneri seçimi sayfayı açmadı ya da ?q= düştü: ${yol.pathname}${yol.search}`)
+  await geriDon()
+  await kaydet('"Geri" ile dönüldü, odak arama kutusunda', /^Nereye gideceksin\?$/)
 
-  // Bina önerisi → bina paneli (K-4): odak başlıkta, sayfa başlığı bina adı; Esc → odak aramaya döner.
+  // Bina önerisi → bina sayfası (K-4): odak başlıkta, sayfa başlığı bina adı; Geri → odak aramada.
   await p.locator('#arama-kutusu').fill('')
   await p.keyboard.type('Ana Bina')
   await p.waitForTimeout(300)
@@ -113,22 +120,13 @@ await p.waitForLoadState('networkidle')
   await p.keyboard.press('Enter')
   await p.waitForTimeout(300)
   const binaYol = new URL(p.url())
-  await kaydet(`Bina önerisi Enter → bina paneli (${binaYol.pathname})`, /^ÖRNEK – Ana Bina$/)
-  if (!/^\/bina\/\d+$/.test(binaYol.pathname)) hatalar.push(`Bina önerisi bina panelini açmadı: ${binaYol.pathname}`)
+  await kaydet(`Bina önerisi Enter → bina sayfası (${binaYol.pathname})`, /^ÖRNEK – Ana Bina$/)
+  if (!/^\/bina\/\d+$/.test(binaYol.pathname)) hatalar.push(`Bina önerisi bina sayfasını açmadı: ${binaYol.pathname}`)
   const baslik = await p.title()
-  if (!baslik.startsWith('ÖRNEK – Ana Bina')) hatalar.push(`Bina panelinde sayfa başlığı bina adı değil: ${baslik}`)
-  await p.keyboard.press('Escape')
-  await p.waitForTimeout(200)
-  await kaydet('Esc ile bina paneli kapandı, odak arama kutusuna döndü', /^Nereye gideceksin\?$/)
-
-  // Tarayıcının geri tuşu paneli kapatır.
-  await p.keyboard.press('ArrowDown')
-  await p.keyboard.press('Enter')
-  await p.waitForTimeout(300)
+  if (!baslik.startsWith('ÖRNEK – Ana Bina')) hatalar.push(`Bina sayfasında sayfa başlığı bina adı değil: ${baslik}`)
   await p.goBack()
   await p.waitForTimeout(300)
-  if (await p.locator('.mekan-karti').count()) hatalar.push('Geri tuşu paneli kapatmadı')
-  else console.log('✓ Geri tuşu paneli kapattı')
+  await kaydet('Tarayıcının geri tuşu: odak arama kutusuna döndü', /^Nereye gideceksin\?$/)
 
   await p.goto(`${URL_KOK}/`)
   await p.waitForLoadState('networkidle')
@@ -137,44 +135,95 @@ await p.waitForLoadState('networkidle')
 await p.keyboard.press('Tab')
 await kaydet('İlk Tab: atlama bağlantısı', /İçeriğe geç/)
 
-n = await tabIle(/Açıkta floresan yok/)
-await kaydet(`İhtiyaç düğmesine ulaşıldı (${n} Tab)`, /Açıkta floresan yok/)
-await p.keyboard.press('Space')
-await p.waitForTimeout(100)
-const chip = await kaydet('Space ile ihtiyaç seçildi', /Açıkta floresan yok/)
-if (chip.basili !== 'true') hatalar.push('Filtre aria-pressed=true olmadı')
+for (const ad of ['Basamaksız giriş', 'Sessiz']) {
+  n = await tabIle(new RegExp(`^${ad}$`))
+  await p.keyboard.press('Space')
+  await p.waitForTimeout(100)
+  const d = await kaydet(`Space ile ihtiyaç seçildi (${n} Tab)`, new RegExp(`^${ad}$`))
+  if (d.basili !== 'true') hatalar.push(`${ad}: aria-pressed=true olmadı`)
+}
+const bolumler = await p.$$eval('.sonuc-grubu h2', (h) => h.map((x) => x.textContent.trim()))
+console.log(`   Bölümler: ${bolumler.join(' | ')}`)
+if (bolumler.length !== 3) hatalar.push('Üç sonuç bölümü yok')
 
+n = await tabIle(/^\d+ ihtiyaç seçili/)
+await kaydet(`Seçim çubuğu (${n} Tab)`, /^2 ihtiyaç seçili · 5 mekân/)
 n = await tabIle(/^Liste$/)
-await p.keyboard.press('Enter')
-await p.waitForTimeout(100)
-const liste = await kaydet(`Liste görünümü seçili (${n} Tab + Enter)`, /^Liste$/)
+const liste = await kaydet(`Liste görünümü seçili (${n} Tab)`, /^Liste$/)
 if (liste.basili !== 'true') hatalar.push('Liste varsayılan görünüm değil')
 
+n = await tabIle(/^Uygun değil/)
+const kapali = await p.evaluate(() => document.activeElement.getAttribute('aria-expanded'))
+await p.keyboard.press('Enter')
+await p.waitForTimeout(150)
+await kaydet(`"Uygun değil" bölümü Enter ile açıldı (${n} Tab)`, /^Uygun değil/)
+if (kapali !== 'false' || (await p.locator('.grup-dugmesi').getAttribute('aria-expanded')) !== 'true') hatalar.push('"Uygun değil" varsayılan kapalı değil ya da açılmadı')
+
 n = await tabIle(/ÖRNEK – Çalışma Salonu/)
-await kaydet(`Sonuç listesindeki mekân linki (${n} Tab)`, /ÖRNEK – Çalışma Salonu/)
-await p.keyboard.press('Enter')
-await p.waitForTimeout(200)
-await kaydet('Enter ile kart açıldı, odak kart başlığında', /^ÖRNEK – Çalışma Salonu, ÖRNEK – Ana Bina$/)
-
-n = await tabIle(/Tüm bilgiler \(\d+\)/)
-await p.keyboard.press('Enter')
-const tum = await kaydet(`Katlı "Tüm bilgiler" Enter ile açıldı (${n} Tab)`, /Tüm bilgiler/)
-if ((await p.locator('.tum-bilgiler-dugmesi').getAttribute('aria-expanded')) !== 'true') hatalar.push(`"Tüm bilgiler" açılmadı: ${tum.etiket}`)
-
-n = await tabIle(/Bu bilgiyi doğrula/)
-await kaydet(`"Doğrula" düğmesi (${n} Tab)`, /Bu bilgiyi doğrula/)
-const satirOnce = await p.locator('.kriter-satiri', { hasText: 'Açıkta floresan' }).locator('.rozet').textContent()
+await kaydet(`Sonuç satırı (${n} Tab)`, /ÖRNEK – Çalışma Salonu/)
+const konum = await p.evaluate(() => window.scrollY)
 await p.keyboard.press('Enter')
 await p.waitForTimeout(300)
-await kaydet('Enter ile doğrulandı, odak sonuç mesajında', /Doğrulamanız kaydedildi/)
-const satirSonra = await p.locator('.kriter-satiri', { hasText: 'Açıkta floresan' }).locator('.rozet').textContent()
+await kaydet('Enter ile mekân sayfası açıldı, odak başlıkta', /^ÖRNEK – Çalışma Salonu$/)
+if ((await p.evaluate(() => window.scrollY)) !== 0) hatalar.push('Mekân sayfası en üstten açılmadı')
+await geriDon()
+await kaydet('"Geri": odak aynı sonuç satırında', /ÖRNEK – Çalışma Salonu/)
+const donus = await p.evaluate(() => ({ y: window.scrollY, secili: document.querySelectorAll('.ihtiyac[aria-pressed="true"]').length }))
+adim += 1
+const korundu = konum > 0 && Math.abs(donus.y - konum) <= 2 && donus.secili === 2
+console.log(`${korundu ? '✓' : '✗'} ${adim}. İhtiyaçlar (${donus.secili}) ve kaydırma konumu korundu (${konum} → ${donus.y})`)
+if (!korundu) hatalar.push(`Geri dönünce seçim ya da konum korunmadı: ${konum} → ${donus.y}`)
+
+// Harita → işaretçi → alt sayfa → Esc → yeniden → mekân sayfası → geri (alt sayfa açık kalır)
+n = await tabIle(/^Harita$/, 60, true)
+await p.keyboard.press('Enter')
+await p.waitForSelector('.isaret-bina')
+await p.waitForTimeout(300)
+n = await tabIle(/^.?ÖRNEK – Ana Bina, 3 mekân, Uygun$/, 80)
+await kaydet(`Bina işaretçisi (${n} Tab)`, /Ana Bina/)
+await p.keyboard.press('Enter')
+await p.waitForTimeout(300)
+await kaydet('Enter: alt sayfa açıldı, odak başlığında', /^ÖRNEK – Ana Bina$/)
+await p.keyboard.press('Escape')
+await p.waitForTimeout(300)
+await kaydet('Esc: alt sayfa kapandı, odak işaretçide', /^.?ÖRNEK – Ana Bina, 3 mekân, Uygun$/)
+if (await p.locator('.alt-sayfa').count()) hatalar.push('Esc alt sayfayı kapatmadı')
+await p.keyboard.press('Space')
+await p.waitForTimeout(300)
+n = await tabIle(/Kütüphane/, 10)
+await kaydet(`Alt sayfada mekân satırı (${n} Tab)`, /Kütüphane/)
+await p.keyboard.press('Enter')
+await p.waitForTimeout(300)
+await kaydet('Mekân sayfası açıldı', /^ÖRNEK – Kütüphane$/)
+await geriDon()
+await p.waitForTimeout(300)
+await kaydet('"Geri": harita ve alt sayfa açık, odak aynı satırda', /Kütüphane/)
+if (!(await p.locator('.alt-sayfa').count())) hatalar.push('Geri dönünce alt sayfa kapandı')
+
+// Harita klavye tuzağı değil: Tab ile altbilgiye çıkılır.
+n = await tabIle(/^Ekip girişi$/, 80)
+await kaydet(`Haritadan Tab ile çıkıldı (${n} Tab)`, /^Ekip girişi$/)
+
+// Tüm bilgiler → doğrulama
+await p.goto(`${URL_KOK}/?f=floresan_yok`)
+await p.waitForLoadState('networkidle')
+n = await tabIle(/ÖRNEK – Çalışma Salonu/)
+await p.keyboard.press('Enter')
+await p.waitForTimeout(300)
+n = await tabIle(/Tüm bilgiler \(\d+\)/)
+await p.keyboard.press('Enter')
+await kaydet(`Katlı "Tüm bilgiler" Enter ile açıldı (${n} Tab)`, /Tüm bilgiler/)
+if ((await p.locator('.tum-bilgiler > .katlanir-dugme').getAttribute('aria-expanded')) !== 'true') hatalar.push('"Tüm bilgiler" açılmadı')
+n = await tabIle(/Bu bilgiyi doğrula/)
+await kaydet(`"Doğrula" düğmesi (${n} Tab)`, /Bu bilgiyi doğrula/)
+const rozet = () => p.locator('[aria-labelledby="detay-ortam"] [data-ozellik="acik_floresan"] .rozet').textContent()
+const satirOnce = await rozet()
+await p.keyboard.press('Enter')
+await p.waitForTimeout(300)
+await kaydet('Enter ile doğrulandı, odak sonuç mesajında', /Doğrulaman kaydedildi/)
+const satirSonra = await rozet()
 console.log(`   Açıkta floresan durumu: "${satirOnce}" → "${satirSonra}"`)
 if (!/Doğrulandı/.test(satirSonra)) hatalar.push('Doğrulama sonrası açıkta floresan bilgisi doğrulanmadı')
-
-await p.keyboard.press('Escape')
-await p.waitForTimeout(200)
-await kaydet('Esc ile kart kapandı, odak listedeki linke döndü', /ÖRNEK – Çalışma Salonu/)
-if (!new URL(p.url()).searchParams.get('f')) hatalar.push('Kart kapanınca filtre URL’den düştü')
 
 // ---------- Ekip paneli ----------
 console.log('\nEkip paneli')
