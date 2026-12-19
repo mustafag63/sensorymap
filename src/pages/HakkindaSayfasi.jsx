@@ -14,6 +14,16 @@ export default function HakkindaSayfasi() {
         <p key={p}>{p}</p>
       ))}
 
+      <h2>{h.kiminBaslik}</h2>
+      <p>{h.kimin}</p>
+
+      <h2>{h.nasilBaslik}</h2>
+      <ol>
+        {h.nasil.map((n) => (
+          <li key={n}>{n}</li>
+        ))}
+      </ol>
+
       <h2>{h.sonucBaslik}</h2>
       <p>{h.sonucGiris}</p>
       <ul className="durum-aciklamalari">

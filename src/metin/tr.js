@@ -702,7 +702,15 @@ export const METIN = {
     baslik: 'Hakkında',
     amac: [
       'SensoryMap, AGÜ Sümer Kampüsü ve yakın kafelerde bir mekâna gitmeden önce onun sana uyup uymadığını görmen için yapıldı. Binaya nasıl girildiğini, asansörü, gürültüyü, ışığı ve oturma düzenini gösterir.',
-      'Tekerlekli sandalye kullananlar, hareket kısıtı olanlar ve gürültüye ya da ışığa hassas olanlar için bir öğrenci projesidir (GLB 300, Grup 3).',
+      'Bir öğrenci projesidir (GLB 300, Grup 3).',
+    ],
+    kiminBaslik: 'Kimin için?',
+    kimin: 'Tekerlekli sandalye kullananlar, hareket kısıtı olanlar, az görenler ve gürültüye, ışığa ya da görsel kalabalığa hassas olanlar için.',
+    nasilBaslik: 'Nasıl kullanılır?',
+    nasil: [
+      'Ana sayfada nasıl bir yer aradığını seç ya da kısaca yaz.',
+      'Listeden bir mekân seç; girişini, katını ve ortamını gör.',
+      'Yanlış ya da eksik bir bilgi görürsen üzerine dokunup doğrusunu seç.',
     ],
     sonucBaslik: 'Sonuçlar ne demek?',
     sonucGiris: 'İhtiyaçlarını seçince her mekân şu üçünden birini alır:',

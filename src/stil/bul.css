@@ -317,6 +317,7 @@
   cursor: pointer;
 }
 
+/* Ana renk değil: yanında üç durum rengi varken ekrandaki renk sayısı 3'ü geçmesin. */
 .gorunum-secici button[aria-pressed='true'] {
   background: var(--metin);
   color: var(--yuzey);
