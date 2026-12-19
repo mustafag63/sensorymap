@@ -68,9 +68,9 @@ export const PUAN_DURUMLARI = {
 // kartta yol tarifinin altındaki "konum yaklaşık" notu kalkar.
 export const KONUMLAR_YAKLASIK = true
 
-// Canlıdaki test amaçlı örnek veri uyarısı. Örnek veri, bu sürüm yayına çıkmadan ÖNCE silinir
-// (docs/topluluk-canliya-gecis.md, 2. adım); yeniden eklenirse true yapın.
-export const ORNEK_VERI_UYARISI = false
+// Canlıdaki test amaçlı örnek veri uyarısı. Örnek veri şimdilik kalıyor (20 Aralık kararı); silinince
+// (docs/topluluk-canliya-gecis.md, 2. adım) false yapın.
+export const ORNEK_VERI_UYARISI = true
 
 // Arayüz metinlerinin tamamı tek dosyada: src/metin/tr.js (SPEC §7). Buradan da dışa verilir.
 export { METIN }

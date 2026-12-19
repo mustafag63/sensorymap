@@ -45,7 +45,9 @@ ls -lh ~/sensorymap-yedek/yedek-topluluk-oncesi.sql     # boş olmamalı
 
 `pg_dump` sürümü sunucudan (17) eski olursa çalışmaz; PostgreSQL 17'nin `pg_dump`'ını kullan.
 
-## 2. Örnek veriyi sil
+## 2. Örnek veriyi sil (ertelendi)
+
+20 Aralık kararı: örnek veri şimdilik kalıyor, bu adım atlanabilir; migration'lar örnek veriyle yerelde denendi. Gerçek bilgiler girilince çalıştır.
 
 ```bash
 psql "$DB_URL" -f supabase/kontrol/ornek-veri-sil.sql
@@ -55,7 +57,7 @@ psql "$DB_URL" -f supabase/kontrol/ornek-veri-sil.sql
 
 ## 3. Uyarıyı kaldır
 
-Bu dalda yapıldı: `src/sabitler.js` → `ORNEK_VERI_UYARISI = false`. Merge ile yayına çıkar, ayrıca bir şey yapma.
+Örnek veri durdukça uyarı açık kalır. 2. adımdan sonra `src/sabitler.js` → `ORNEK_VERI_UYARISI = false` yap ve yayınla.
 
 ## 4. Migration
 
@@ -91,7 +93,7 @@ Beklenen: "Tüm sonuçlar migration öncesiyle birebir aynı." ve "Bağlantı ta
 `topluluk` dalı `ui-yeniden` ve `gorsel-dil`'i de içerir. `main`'e alınca Vercel otomatik yayınlar. Sonra canlıda:
 1. Telefonda bir bilgiyi değiştir → "Doğrulanmadı" görünmeli → "Geri al".
 2. Panele gir → "Son değişiklikler"de ikisi de görünmeli.
-3. Sitenin üstündeki örnek veri uyarısı kalkmış olmalı.
+3. Örnek veri duruyorsa sitenin üstünde uyarısı görünmeli; silindiyse kalkmış olmalı.
 4. Gizli pencerede ana sayfayı aç → "Nasıl bir yer arıyorsun?" görünmeli; seçip yenileyince "Senin için: …" satırı gelmeli.
 5. Bir kapıda eşiğe dokun → üç seçenek açılmalı; denemeni "Geri al".
 
