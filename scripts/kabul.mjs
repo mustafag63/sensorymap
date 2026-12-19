@@ -57,6 +57,7 @@ for (const [genislik, yazi200, ad] of [[320, false, '320 px'], [375, true, '375 
 
   // Kısa ekranda seçim çubuğu yapışmaz (K-2).
   await git(p, '/?f=sessiz')
+  await p.getByRole('button', { name: 'Değiştir' }).click()
   await p.setViewportSize({ width: genislik, height: 400 })
   tamam((await p.locator('.secim-cubugu').evaluate((e) => getComputedStyle(e).position)) === 'static', 'kısa ekranda seçim çubuğu sayfa akışında')
   await p.setViewportSize({ width: genislik, height: 720 })
@@ -104,6 +105,30 @@ const axe = async (p, ad) => {
   tamam(g[0] <= g[1], `${ad}: yatay taşma yok (${g[0]} ≤ ${g[1]})`)
 }
 for (const [genislik, yazi200] of [[320, false], [375, true], [1280, false]]) {
+  // Karşılama: üç adım, kısaca yazma, özet ve Değiştir.
+  const k = await sayfaAc(genislik, yazi200)
+  const kAd = `${genislik} px${yazi200 ? ', yazı %200' : ''}`
+  const boy = async (ad) => {
+    await k.waitForTimeout(250) // renk geçişi (150 ms) bitsin
+    const kucuk = await k.$$eval('.bul-secim button, .bul-secim input', (l) => l.filter((b) => b.offsetParent && (b.getBoundingClientRect().height < 44 || b.getBoundingClientRect().width < 44)).map((b) => b.textContent || b.id))
+    tamam(kucuk.length === 0, `${kAd}, ${ad}: bütün düğmeler ≥ 44×44 px${kucuk.length ? ` (küçük: ${kucuk.join(', ')})` : ''}`)
+    await axe(k, `${kAd}, ${ad}`)
+  }
+  await git(k, '/')
+  await boy('karşılama 1')
+  await k.fill('#kisaca-yaz', 'sessiz asansörlü ders çalışacak yer')
+  await k.keyboard.press('Enter')
+  await boy('karşılama, kısaca yazılan')
+  await k.locator('#amac-ders').click()
+  await boy('karşılama 2')
+  await k.getByRole('button', { name: 'Devam' }).click()
+  await boy('karşılama 3')
+  await k.getByRole('button', { name: 'Mekânları göster', exact: true }).click()
+  await boy('kayıtlı tercih')
+  await k.getByRole('button', { name: 'Değiştir' }).click()
+  await boy('Değiştir açık')
+  await k.close()
+
   const p = await sayfaAc(genislik, yazi200)
   const ad = `${genislik} px${yazi200 ? ', yazı %200' : ''}`
   await git(p, '/mekan/1?f=basamaksiz,asansor')

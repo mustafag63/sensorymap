@@ -7,7 +7,7 @@ import SonucSatiri from './SonucSatiri.jsx'
 
 const L = METIN.liste
 
-function Grup({ anahtar, ogeler, dizin, vurgula, acik = true, acKapat }) {
+function Grup({ anahtar, ogeler, dizin, yer, vurgula, acik = true, acKapat }) {
   const { baslik, aciklama } = SONUC_GRUPLARI[anahtar]
   const ad = (
     <>
@@ -36,7 +36,7 @@ function Grup({ anahtar, ogeler, dizin, vurgula, acik = true, acKapat }) {
         {acik && (
           <ul className="sonuc-ogeleri">
             {ogeler.map((o) => (
-              <SonucSatiri key={o.mekan.id} {...o} bina={dizin.bina(o.mekan.bina_id)} dizin={dizin} vurgula={vurgula} />
+              <SonucSatiri key={o.mekan.id} {...o} tur={o.turUyar ? yer : null} bina={dizin.bina(o.mekan.bina_id)} dizin={dizin} vurgula={vurgula} />
             ))}
           </ul>
         )}
@@ -46,11 +46,11 @@ function Grup({ anahtar, ogeler, dizin, vurgula, acik = true, acKapat }) {
 }
 
 // Hepsini karşılayan mekân yoksa: seçili ihtiyaçlar tek tek kaldırılabilir.
-function UygunYok({ filtreler, tanim, kaldir }) {
+function UygunYok({ filtreler, tanim, kaldir, yakinVar }) {
   return (
     <div className="liste-notu">
       <p>
-        <strong>{L.uygunYokNotu}</strong>
+        <strong>{L.uygunYokNotu}</strong> {yakinVar && L.enYakinlar}
       </p>
       <p id="kaldir-baslik">{L.birIhtiyaciKaldir}</p>
       <ul className="kaldir-cipleri" aria-labelledby="kaldir-baslik">
@@ -95,31 +95,58 @@ function BinayaGore({ mekanlar, dizin, vurgula }) {
   })
 }
 
+/** İhtiyaç seçilmemiş ama "ne yapacaksın" seçilmişse: türü uyan mekânlar önce, diğerleri sonra. */
+function AmacaGore({ gruplar, amac, dizin, vurgula }) {
+  const bolum = (anahtar, baslik, mekanlar) =>
+    mekanlar.length > 0 && (
+      <section className="sonuc-grubu" aria-labelledby={`amac-grubu-${anahtar}`}>
+        <h2 id={`amac-grubu-${anahtar}`}>
+          <span>
+            {baslik} <span className="grup-sayi">({mekanlar.length})</span>
+          </span>
+        </h2>
+        <ul className="sonuc-ogeleri">
+          {mekanlar.map((m) => (
+            <SonucSatiri key={m.id} mekan={m} bina={dizin.bina(m.bina_id)} dizin={dizin} vurgula={vurgula} />
+          ))}
+        </ul>
+      </section>
+    )
+  return (
+    <>
+      {gruplar.uyan.length === 0 && <p className="liste-notu">{L.turdeYok}</p>}
+      {bolum('uyan', L.amacaUyan(METIN.amac.adlar[amac]), gruplar.uyan)}
+      {bolum('diger', gruplar.uyan.length > 0 ? L.digerMekanlar : L.baslik, gruplar.diger)}
+    </>
+  )
+}
+
 /**
  * Sonuçlar: Uygun → Bilgi eksik → Uygun değil (varsayılan kapalı). Harita ekran okuyucuyla
  * kullanılamadığı için bu liste her zaman erişilebilir alternatiftir (SPEC §5.1).
- * gruplar: sonuclariSirala() çıktısı (ihtiyaç seçilmemişse null). mekanlar: aramayla daraltılmış mekânlar;
+ * gruplar: kisiselSirala() çıktısı (ihtiyaç seçilmemişse null). amacGruplari: amacaGore() çıktısı ya da null. mekanlar: aramayla daraltılmış mekânlar;
  * arama sonuç vermezse liste boş kalır, "bulunamadı" ve temizleme düğmesi arama kutusunun altındadır.
  */
-export default function SonucListesi({ dizin, mekanlar, filtreler, gruplar, hepsi, hepsiSec, kaldir, vurgula }) {
+export default function SonucListesi({ dizin, mekanlar, filtreler, gruplar, amac, amacGruplari, hepsi, hepsiSec, kaldir, vurgula }) {
   if (mekanlar.length === 0) return <div className="sonuc-listesi" />
   if (!gruplar) {
     return (
       <div className="sonuc-listesi">
-        <BinayaGore mekanlar={mekanlar} dizin={dizin} vurgula={vurgula} />
+        {amacGruplari ? <AmacaGore gruplar={amacGruplari} amac={amac} dizin={dizin} vurgula={vurgula} /> : <BinayaGore mekanlar={mekanlar} dizin={dizin} vurgula={vurgula} />}
       </div>
     )
   }
+  const yer = METIN.amac.yerler[amac]
   return (
     <div className="sonuc-listesi">
       {gruplar.uygun.length > 0 ? (
-        <Grup anahtar="uygun" ogeler={gruplar.uygun} dizin={dizin} vurgula={vurgula} />
+        <Grup anahtar="uygun" ogeler={gruplar.uygun} dizin={dizin} yer={yer} vurgula={vurgula} />
       ) : (
-        <UygunYok filtreler={filtreler} tanim={dizin.tanim} kaldir={kaldir} />
+        <UygunYok filtreler={filtreler} tanim={dizin.tanim} kaldir={kaldir} yakinVar={gruplar.eksik.length > 0} />
       )}
-      {gruplar.eksik.length > 0 && <Grup anahtar="eksik" ogeler={gruplar.eksik} dizin={dizin} vurgula={vurgula} />}
+      {gruplar.eksik.length > 0 && <Grup anahtar="eksik" ogeler={gruplar.eksik} dizin={dizin} yer={yer} vurgula={vurgula} />}
       {gruplar.uygun_degil.length > 0 && (
-        <Grup anahtar="uygun_degil" ogeler={gruplar.uygun_degil} dizin={dizin} vurgula={vurgula} acik={hepsi} acKapat={() => hepsiSec(!hepsi)} />
+        <Grup anahtar="uygun_degil" ogeler={gruplar.uygun_degil} dizin={dizin} yer={yer} vurgula={vurgula} acik={hepsi} acKapat={() => hepsiSec(!hepsi)} />
       )}
     </div>
   )

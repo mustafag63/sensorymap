@@ -125,6 +125,7 @@ describe('güvenilirlik etiketi (K-1)', () => {
 describe('ihtiyaç seçimi (K-1)', () => {
   it('yalnızca seçili ihtiyaçta ✓ ikonu var (görsel dil, 2026-12-19); metne karışmaz, durum aria-pressed ile de bildirilir', async () => {
     const kap = await ciz('/?f=sessiz,basamaksiz')
+    await act(async () => kap.querySelector('#tercih-degistir').click())
     const dugmeler = [...kap.querySelectorAll('.ihtiyac-secici button.ihtiyac')]
     expect(dugmeler.length).toBeGreaterThan(0)
     for (const d of dugmeler) {
@@ -221,24 +222,25 @@ describe('asansör "Sığıyor / Sığmıyor" satırında güvenilirlik etiketi'
   })
 })
 
-describe('listede uygun ihtiyaçlar özetlenir (B-12)', () => {
+describe('listede neden satırı', () => {
   const F = ['basamaksiz', 'sessiz', 'asansor', 'seyrek_oturma']
-  it('oran "x / y ihtiyaç uygun"; tek tek yalnızca Bilgi eksik ve Uygun değil; ekran okuyucu aynı özeti okur', async () => {
-    const kap = await ciz(adres('/', F))
+  it('tek "neden" satırı: her ihtiyaç bir kez; ✓ yalnızca karşılananda; oran satırı yok', async () => {
+    const kap = await ciz(`${adres('/', F)}&hepsi=1`)
     const ogeler = [...kap.querySelectorAll('.sonuc-ogeleri > li')]
-    expect(ogeler.length).toBeGreaterThan(0)
-    let gizlenenUygun = 0
+    expect(ogeler).toHaveLength(3)
+    const d = dizin()
+    let uygun = 0
     for (const li of ogeler) {
-      const oran = li.querySelector('.oran')
-      const [d, t] = oran.querySelector('[aria-hidden="true"]').textContent.match(/\d+/g).map(Number)
-      expect(oran.textContent).toContain(METIN.liste.oran(d, t))
-      expect(oran.querySelector('.visually-hidden').textContent).toBe(METIN.liste.oranSesli(d, t))
-      const satirlar = [...li.querySelectorAll('.ihtiyac-durumu')]
-      expect(satirlar.every((x) => x.dataset.uygunluk !== 'uygun')).toBe(true)
-      expect(satirlar.length).toBe(t - d)
-      gizlenenUygun += d
+      expect(li.querySelector('.oran')).toBeNull()
+      expect(li.querySelectorAll('.neden')).toHaveLength(1)
+      const m = d.mekanlar.find((x) => li.querySelector('.sonuc-ad').textContent === x.ad)
+      const beklenen = mekanEslesmesi(m, F, d, d.tanim).detay.filter((x) => x.sonuc === 'saglar').length
+      const parcalar = [...li.querySelectorAll('.neden-ihtiyac')]
+      expect(parcalar).toHaveLength(F.length)
+      expect(parcalar.filter((x) => x.textContent.includes('✓'))).toHaveLength(beklenen)
+      uygun += beklenen
     }
-    expect(gizlenenUygun).toBeGreaterThan(0) // test boşa geçmesin: en az bir uygun ihtiyaç özetlendi
+    expect(uygun).toBeGreaterThan(0) // test boşa geçmesin
   })
   it('kartta her ihtiyaç tek tek kalır', async () => {
     const kap = await ciz(adres('/mekan/2', F))
@@ -360,7 +362,7 @@ describe('bina sayfası /bina/:id (K-4)', () => {
     expect(geri.getAttribute('href')).toBe('/?f=sessiz')
     await act(async () => geri.click())
     expect(kap.querySelector('.bina-sayfasi')).toBeNull()
-    expect(kap.querySelector('.ihtiyac[aria-pressed="true"]').id).toBe('ihtiyac-sessiz')
+    expect(kap.querySelector('.tercih-ozeti').textContent).toContain('Sessiz')
   })
 })
 
@@ -383,9 +385,9 @@ describe('sonuç bölümleri (2026-12 yeniden tasarım)', () => {
     const satir = [...kap.querySelectorAll('.sonuc-ogesi')].find((li) => li.textContent.includes('Sakin oda'))
     expect(satir.querySelectorAll('a, button')).toHaveLength(1)
     expect(satir.textContent).not.toContain('✓')
-    const ihtiyac = satir.querySelector('.ihtiyac-durumu')
+    const ihtiyac = satir.querySelector('.neden-ihtiyac')
     expect(ihtiyac.dataset.uygunluk).toBe('eksik')
-    expect(ihtiyac.textContent).toContain(METIN.ihtiyacIsaretleri.teyitsiz.kisa)
+    expect(ihtiyac.textContent).toBe('Floresan bilgisi doğrulanmadı')
   })
 
   it('hepsini karşılayan mekân yoksa seçili ihtiyaçlar tek tek kaldırılabilir', async () => {

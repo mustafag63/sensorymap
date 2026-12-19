@@ -2,6 +2,7 @@ import { METIN, SONUC_GRUPLARI } from '../sabitler.js'
 import { useSayfaBasligi } from '../lib/useSayfaBasligi.js'
 import DurumRozeti from '../components/DurumRozeti.jsx'
 import SonucRozeti from '../components/SonucRozeti.jsx'
+import TercihSil from '../components/TercihSil.jsx'
 
 export default function HakkindaSayfasi() {
   const h = METIN.hakkinda
@@ -46,6 +47,12 @@ export default function HakkindaSayfasi() {
 
       <h2>{h.sesBaslik}</h2>
       <p>{h.ses}</p>
+
+      <h2>{h.tercihBaslik}</h2>
+      <p>{h.tercih}</p>
+      <div className="tercih-sil">
+        <TercihSil />
+      </div>
 
       <h2>{h.sinirlilikBaslik}</h2>
       <ul>

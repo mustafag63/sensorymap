@@ -56,7 +56,7 @@ export function filtreAciklamasi(filtre) {
   return filtre.aciklama?.trim() || METIN.ihtiyac.aciklamalar[filtre.anahtar] || null
 }
 
-// ---------- Sonuç listesi: oran ve sıralama (yalnızca gösterim) ----------
+// ---------- Sonuç listesi: oran (yalnızca gösterim; sıralama kisiselSira.js) ----------
 // Durum (Uygun / Bilgi eksik / Uygun değil) mekanEslesmesi()'nin `sonuc`udur; burada değişmez.
 // Her seçili filtre bir "ihtiyaç"tır. Filtrenin VEYA alternatifleri ve giriş filtrelerinde binanın
 // girişleri eslesme.js'te zaten "en iyi alternatif" kuralıyla birleşir; burada filtre başına
@@ -75,21 +75,9 @@ export function ihtiyacOzeti(detay = []) {
   return { toplam: satirlar.length, dogrulanan: satirlar.filter((s) => s.isaret === 'dogrulandi').length, satirlar }
 }
 
-const adIle = (a, b) => a.mekan.ad.localeCompare(b.mekan.ad, 'tr')
-
 /** Mekânlar ada göre (ihtiyaç seçilmemişken). */
 export function adaGore(mekanlar) {
   return [...mekanlar].sort((a, b) => a.ad.localeCompare(b.ad, 'tr'))
-}
-
-/**
- * sonuclariGrupla() çıktısını sıralar ve her öğeye `ozet` ekler. Grup içinde önce doğrulanan
- * ihtiyaç sayısı (çoktan aza), sonra ad. Öğeler gruplar arasında asla yer değiştirmez.
- */
-export function sonuclariSirala(gruplar) {
-  const sirala = (ogeler) =>
-    ogeler.map((o) => ({ ...o, ozet: ihtiyacOzeti(o.detay) })).sort((a, b) => b.ozet.dogrulanan - a.ozet.dogrulanan || adIle(a, b))
-  return { uygun: sirala(gruplar.uygun), eksik: sirala(gruplar.eksik), uygun_degil: sirala(gruplar.uygun_degil) }
 }
 
 /**

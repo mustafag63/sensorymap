@@ -1,4 +1,4 @@
-// Yalnızca klavyeyle tam akış: arama → ihtiyaç seç → üç bölüm → mekân sayfası → geri (seçim, konum, odak
+// Yalnızca klavyeyle tam akış: arama → karşılama (Esc, üç adım, kısaca yaz) → özet ve Değiştir → üç bölüm → mekân sayfası → geri (seçim, konum, odak
 // korunur) → harita → işaretçi → alt sayfa → mekân sayfası; Tüm bilgiler; satırda düzenle → geri al →
 // "Bu bilgi doğru mu?" → Şu an nasıl? → Buraya gittin mi? → etiket → panelde Son değişiklikler → geri al.
 // Sonra ekip paneli (örnek veri modu): kayıt ara → aç → değer gir → temizle →
@@ -56,7 +56,7 @@ async function geriDon() {
 await p.goto(`${URL_KOK}/`)
 await p.waitForLoadState('networkidle')
 
-// Odak sırası: arama → ihtiyaçlar → Liste/Harita → sonuçlar (ilk sonuç bağlantısına kadar Tab).
+// Odak sırası: karşılama → arama → Liste/Harita → sonuçlar (ilk sonuç bağlantısına kadar Tab).
 {
   const sira = []
   for (let i = 0; i < 80; i++) {
@@ -66,10 +66,10 @@ await p.waitForLoadState('networkidle')
     if (o.rol === 'a' && (await p.evaluate(() => document.activeElement.classList.contains('sonuc-link')))) break
   }
   const yer = (re) => sira.findIndex((o) => re.test(o.etiket))
-  const [arama, ihtiyac, liste, sonuc] = [yer(/^Nereye gideceksin\?$/), yer(/^Basamaksız giriş/), yer(/^Liste$/), sira.length - 1]
-  const dogru = arama >= 0 && arama < ihtiyac && ihtiyac < liste && liste < sonuc
+  const [karsilama, arama, liste, sonuc] = [yer(/^Ders çalışmak$/), yer(/^Nereye gideceksin\?$/), yer(/^Liste$/), sira.length - 1]
+  const dogru = karsilama >= 0 && karsilama < arama && arama < liste && liste < sonuc
   adim += 1
-  console.log(`${dogru ? '✓' : '✗'} ${adim}. Odak sırası: arama (${arama}) → ihtiyaçlar (${ihtiyac}) → Liste (${liste}) → ilk sonuç (${sonuc})`)
+  console.log(`${dogru ? '✓' : '✗'} ${adim}. Odak sırası: karşılama (${karsilama}) → arama (${arama}) → Liste (${liste}) → ilk sonuç (${sonuc})`)
   if (!dogru) hatalar.push(`Odak sırası yanlış: ${sira.map((o) => o.etiket).join(' | ')}`)
   const gorunmez = sira.filter((o) => !o.gorunur)
   if (gorunmez.length) hatalar.push(`Odak göstergesi olmayan öğeler: ${gorunmez.map((o) => o.etiket).join(', ')}`)
@@ -136,19 +136,70 @@ await p.waitForLoadState('networkidle')
 await p.keyboard.press('Tab')
 await kaydet('İlk Tab: atlama bağlantısı', /İçeriğe geç/)
 
-for (const ad of ['Basamaksız giriş', 'Sessiz']) {
+// Karşılama: Esc = "Şimdilik geç" → yeniden aç → üç adım (Geri dahil).
+const kisaBekle = () => p.waitForTimeout(150)
+const denetle = (kosul, aciklama) => {
+  adim += 1
+  console.log(`${kosul ? '✓' : '✗'} ${adim}. ${aciklama}`)
+  if (!kosul) hatalar.push(aciklama)
+}
+const saklanan = () => p.evaluate(() => localStorage.getItem('sensorymap.tercih'))
+n = await tabIle(/^Ders çalışmak$/)
+await p.keyboard.press('Escape')
+await kisaBekle()
+await kaydet('Esc: karşılama geçildi, odak özet satırında', /^Tüm mekânlar$/)
+denetle((await saklanan()) === null, 'Geçince hiçbir şey saklanmadı')
+await tabIle(/^İhtiyaçlarını seç$/, 3)
+await p.keyboard.press('Enter')
+await kisaBekle()
+await kaydet('Karşılama yeniden açıldı, odak başlığında', /^Nasıl bir yer arıyorsun\?$/)
+await tabIle(/^Ders çalışmak$/, 5)
+await p.keyboard.press('Space')
+await kisaBekle()
+await kaydet('Adım 2, odak adımın başlığında', /^Ulaşım için neye ihtiyacın var\?$/)
+await tabIle(/^Geri$/, 12)
+await p.keyboard.press('Enter')
+await kisaBekle()
+await kaydet('Geri: adım 1, odak başlıkta', /^Ne yapacaksın\?$/)
+await tabIle(/^Ders çalışmak$/, 5)
+const ders = await kaydet('Önceki seçim korundu', /^Ders çalışmak$/)
+if (ders.basili !== 'true') hatalar.push('Geri dönünce seçim korunmadı')
+await p.keyboard.press('Space')
+await kisaBekle()
+for (const [ad, dugme] of [['Basamaksız giriş', 'Devam'], ['Sessiz', 'Mekânları göster']]) {
   n = await tabIle(new RegExp(`^${ad}$`))
   await p.keyboard.press('Space')
   await p.waitForTimeout(100)
   const d = await kaydet(`Space ile ihtiyaç seçildi (${n} Tab)`, new RegExp(`^${ad}$`))
   if (d.basili !== 'true') hatalar.push(`${ad}: aria-pressed=true olmadı`)
+  await tabIle(new RegExp(`^${dugme}$`), 12)
+  await p.keyboard.press('Enter')
+  await kisaBekle()
 }
+await kaydet('Karşılama bitti, odak özet satırında', /^Senin için:$/)
+denetle(/Sana göre 5 mekân sıralandı, 1’i uygun\./.test(await p.locator('.sonuc-sutunu [aria-live]').textContent()), `Duyuru: "${await p.locator('.sonuc-sutunu [aria-live]').textContent()}"`)
+
+// Değiştir: aynı seçimler satır içinde; dokunuş hemen uygulanır.
+await tabIle(/^Değiştir$/, 3)
+await p.keyboard.press('Enter')
+await kisaBekle()
+await tabIle(/^Doğal ışık$/, 20)
+await p.keyboard.press('Space')
+await kisaBekle()
+denetle(/dogal_isik/.test(await saklanan()), 'Değiştir: eklenen ihtiyaç hemen saklandı')
+await p.keyboard.press('Space')
+await kisaBekle()
 const bolumler = await p.$$eval('.sonuc-grubu h2', (h) => h.map((x) => x.textContent.trim()))
 console.log(`   Bölümler: ${bolumler.join(' | ')}`)
 if (bolumler.length !== 3) hatalar.push('Üç sonuç bölümü yok')
 
 n = await tabIle(/^\d+ ihtiyaç seçili/)
 await kaydet(`Seçim çubuğu (${n} Tab)`, /^2 ihtiyaç seçili · 5 mekân/)
+await tabIle(/^Tamam$/, 40, true)
+await p.keyboard.press('Enter')
+await kisaBekle()
+await kaydet('Tamam: seçim kapandı', /^Değiştir$/)
+denetle(!new URL(p.url()).searchParams.has('f'), 'Seçim adres çubuğuna yazılmadı')
 n = await tabIle(/^Liste$/)
 const liste = await kaydet(`Liste görünümü seçili (${n} Tab)`, /^Liste$/)
 if (liste.basili !== 'true') hatalar.push('Liste varsayılan görünüm değil')
@@ -169,7 +220,7 @@ await kaydet('Enter ile mekân sayfası açıldı, odak başlıkta', /^ÖRNEK �
 if ((await p.evaluate(() => window.scrollY)) !== 0) hatalar.push('Mekân sayfası en üstten açılmadı')
 await geriDon()
 await kaydet('"Geri": odak aynı sonuç satırında', /ÖRNEK – Çalışma Salonu/)
-const donus = await p.evaluate(() => ({ y: window.scrollY, secili: document.querySelectorAll('.ihtiyac[aria-pressed="true"]').length }))
+const donus = await p.evaluate(() => ({ y: window.scrollY, secili: /Basamaksız giriş · Sessiz/.test(document.querySelector('.tercih-ozeti').textContent) ? 2 : 0 }))
 adim += 1
 const korundu = konum > 0 && Math.abs(donus.y - konum) <= 2 && donus.secili === 2
 console.log(`${korundu ? '✓' : '✗'} ${adim}. İhtiyaçlar (${donus.secili}) ve kaydırma konumu korundu (${konum} → ${donus.y})`)
@@ -215,6 +266,32 @@ n = await tabIle(/Tüm bilgiler \(\d+\)/)
 await p.keyboard.press('Enter')
 await kaydet(`Katlı "Tüm bilgiler" Enter ile açıldı (${n} Tab)`, /Tüm bilgiler/)
 if ((await p.locator('.tum-bilgiler > .katlanir-dugme').getAttribute('aria-expanded')) !== 'true') hatalar.push('"Tüm bilgiler" açılmadı')
+
+// Yenileme, tercih silme ve kısaca yazma
+await p.goto(`${URL_KOK}/`)
+await p.waitForLoadState('networkidle')
+denetle((await p.locator('.sihirbaz').count()) === 0 && (await p.locator('.tercih-ozeti').count()) === 1, 'Sayfa yeniden açılınca karşılama yok, özet var')
+await tabIle(/^Tercihlerimi bu cihazdan sil$/, 80)
+await p.keyboard.press('Enter')
+await kisaBekle()
+await kaydet('Tercih silindi, odak yeniden açılan karşılamada', /^Nasıl bir yer arıyorsun\?$/)
+denetle((await saklanan()) === null, 'Cihazda kayıt kalmadı')
+await tabIle(/^Ya da kısaca yaz$/, 10)
+await p.keyboard.type('sessiz asansörlü ders çalışacak yer')
+await p.keyboard.press('Enter')
+await kisaBekle()
+const anladigim = await p.locator('.anlasilan-mesaj').textContent()
+denetle(anladigim === 'Anladığım: Asansör · Sessiz · Ders çalışmak. Doğru mu?', `Kısaca yaz → "${anladigim}"`)
+await tabIle(/^Evet, mekânları göster$/, 10)
+await p.keyboard.press('Enter')
+await kisaBekle()
+await kaydet('Onaylandı, odak özet satırında', /^Senin için:$/)
+await p.goto(`${URL_KOK}/?f=floresan_yok`)
+await p.waitForLoadState('networkidle')
+await tabIle(/ÖRNEK – Çalışma Salonu/)
+await p.keyboard.press('Enter')
+await p.waitForTimeout(300)
+await p.locator('.tum-bilgiler > .katlanir-dugme').press('Enter')
 
 // ---------- Topluluk düzenlemesi ----------
 console.log('\nTopluluk düzenlemesi')

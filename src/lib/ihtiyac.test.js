@@ -5,8 +5,9 @@ import { VARSAYILAN_TANIMLAR as TANIM, tanimlarOlustur } from './tanimlar.js'
 import { dizinOlustur } from './dizin.js'
 import { mekanEslesmesi, sonuclariGrupla } from './eslesme.js'
 import {
-  adaGore, filtreAciklamasi, filtreGrubu, filtreIkonu, ihtiyacGruplari, ihtiyacOzeti, listeDurumu, sonuclariSirala,
+  adaGore, filtreAciklamasi, filtreGrubu, filtreIkonu, ihtiyacGruplari, ihtiyacOzeti, listeDurumu,
 } from './ihtiyac.js'
+import { kisiselSirala } from './kisiselSira.js'
 
 const filtre = (a) => FILTRELER.find((f) => f.anahtar === a)
 const k = (alan, ...degerler) => ({ alan, degerler })
@@ -160,7 +161,7 @@ describe('sıralama', () => {
       ['mekan', 5, 'oturma', 'sik', D], // 1/2 uygun değil
     ],
   )
-  const s = sonuclariSirala(sonuclariGrupla(d.mekanlar, ['basamaksiz', 'seyrek_oturma'], d, TANIM))
+  const s = kisiselSirala(sonuclariGrupla(d.mekanlar, ['basamaksiz', 'seyrek_oturma'], d, TANIM))
   const adlar = (g) => g.map((o) => o.mekan.ad)
 
   it('gruplar sabit; grup içinde önce doğrulanan sayısı, sonra Türkçe ad', () => {
@@ -175,7 +176,7 @@ describe('sıralama', () => {
       [[1, 'A'], [2, 'B']],
       [['mekan', 2, 'oturma', 'seyrek', D], ['mekan', 1, 'baskin_isik', 'dogal', T], ['mekan', 2, 'baskin_isik', 'dogal', T]],
     )
-    const s2 = sonuclariSirala(sonuclariGrupla(d2.mekanlar, ['dogal_isik', 'seyrek_oturma'], d2, TANIM))
+    const s2 = kisiselSirala(sonuclariGrupla(d2.mekanlar, ['dogal_isik', 'seyrek_oturma'], d2, TANIM))
     expect(s2.eksik.map((o) => [o.mekan.ad, o.ozet.dogrulanan])).toEqual([['B', 1], ['A', 0]])
   })
 
@@ -207,7 +208,7 @@ describe('liste durumları (boş durumlar)', () => {
 
   it('gerçek veriyle: bütün mekânlarda ✗ → sonuc_yok', () => {
     const d = veri([[1, 'A'], [2, 'B']], [['mekan', 1, 'oturma', 'sik', D], ['mekan', 2, 'oturma', 'orta', D]])
-    const s = sonuclariSirala(sonuclariGrupla(d.mekanlar, ['seyrek_oturma'], d, TANIM))
+    const s = kisiselSirala(sonuclariGrupla(d.mekanlar, ['seyrek_oturma'], d, TANIM))
     expect(listeDurumu(1, s)).toBe('sonuc_yok')
   })
 })

@@ -83,6 +83,11 @@ const YOLLAR = {
   kalem: <path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" />,
   kapat: <path d="M6 6l12 12M18 6 6 18" />,
   onay: <path d="m5 12.5 4.5 4.5L19 7.5" />,
+  // "Ne yapacaksın?" seçenekleri
+  kitap: <path d="M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14" />,
+  yemek: <path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21v-7M17 14c-2 0-3-2-3-5.5S15.5 3 17 3z" />,
+  fincan: <path d="M4 9h13v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5zM17 10h1.5a2.5 2.5 0 0 1 0 5H17M8 3v3M12 3v3" />,
+  agirlik: <path d="M3 10v4M6 7v10M18 7v10M21 10v4M6 12h12" />,
   kilit: (
     <>
       <rect x="5" y="11" width="14" height="10" rx="2" />

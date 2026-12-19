@@ -1,5 +1,19 @@
 // SensoryMap arayüz metinleri (Türkçe). Görünen her metin buradadır; bileşenlerde metin yazılmaz.
 // Kurallar: tanı ve klinik ifade yok; dB sayısı yok; görünen metinde "teyit" değil "doğrula" (K-1).
+// Özet ve "neden" satırındaki kısa ad; tabloda yoksa filtrenin kendi etiketi.
+const KISA_ADLAR = { rampa: 'Rampa', asansor: 'Asansör' }
+const kisaAd = (filtre) => KISA_ADLAR[filtre.anahtar] ?? filtre.etiket
+// "Gürültü bilgisi yok": ihtiyacın değil, eksik olan bilginin adı.
+const BILGI_ADLARI = { sessiz: 'Gürültü', orta_gurultu: 'Gürültü', dogal_isik: 'Işık', floresan_yok: 'Floresan', seyrek_oturma: 'Oturma düzeni' }
+const bilgiAdi = (filtre) => BILGI_ADLARI[filtre.anahtar] ?? kisaAd(filtre)
+
+/** Sayının okunuşuna göre iyelik eki: 1’i, 2’si, 3’ü, 6’sı, 10’u, 40’ı. */
+export function iyelikEki(n) {
+  const birler = ['', 'i', 'si', 'ü', 'ü', 'i', 'sı', 'si', 'i', 'u']
+  const onlar = ['', 'u', 'si', 'u', 'ı', 'si', 'ı', 'i', 'i', 'ı']
+  return birler[n % 10] || onlar[Math.floor(n / 10) % 10] || 'ü'
+}
+
 export const METIN = {
   // Bilginin güvenilirliği (K-1): tek kök "doğrula".
   guven: { veri_yok: 'Bilgi yok', teyitsiz: 'Doğrulanmadı', dogrulanmis: 'Doğrulandı' },
@@ -84,9 +98,10 @@ export const METIN = {
 
   // Ana sayfadaki ihtiyaç seçimi (filtreler). Gruplar kriterlerden türetilir (src/lib/ihtiyac.js).
   ihtiyac: {
-    baslik: 'Neye ihtiyacın var?',
+    duzenle: 'Seçimini değiştir',
     giris: 'Birden fazla seçebilirsin.',
     gruplar: { fiziksel: 'Fiziksel erişim', duyusal: 'Ortam', diger: 'Diğer' },
+    kisaAd,
     anlamlari: 'Bu seçenekler ne demek?',
     secimOzeti: (n, mekan) => `${n} ihtiyaç seçili · ${mekan} mekân`,
     sonuclaraGec: 'sonuçlara geç',
@@ -108,13 +123,70 @@ export const METIN = {
 
   liste: {
     baslik: 'Mekânlar',
-    sonucOzeti: (t, u, e, d) => `${t} mekân: ${u} uygun, ${e} bilgi eksik, ${d} uygun değil`,
+    // aria-live: "Sana göre 15 mekân sıralandı, 4'ü uygun."
+    sonucOzeti: (t, u) => `Sana göre ${t} mekân sıralandı${u > 0 ? `, ${u}’${iyelikEki(u)} uygun.` : '; hepsini karşılayan yok.'}`,
+    amacOzeti: (t) => `Sana göre ${t} mekân sıralandı.`,
+    amacaUyan: (ad) => `${ad} için`,
+    digerMekanlar: 'Diğer mekânlar',
+    turdeYok: 'Bu türde kayıtlı mekân yok. Bütün mekânlar aşağıda.',
     // Oranda Türkçe ek yok; ekran okuyucu için tam cümle.
     oran: (d, t) => `${d} / ${t} ihtiyaç karşılanıyor`,
     oranSesli: (d, t) => `${t} ihtiyaçtan ${d} tanesi karşılanıyor`,
     ihtiyaclar: 'Seçtiğin ihtiyaçlar',
-    uygunYokNotu: 'Bu ihtiyaçların hepsini karşılayan mekân yok.',
+    uygunYokNotu: 'Tüm ihtiyaçlarını karşılayan doğrulanmış mekân yok.',
+    enYakinlar: 'En yakın seçenekler aşağıda.',
     birIhtiyaciKaldir: 'Bir ihtiyacı kaldır:',
+  },
+
+  // "Ne yapacaksın?" (lib/amaclar.js)
+  amac: {
+    soru: 'Ne yapacaksın?',
+    adlar: { ders: 'Ders çalışmak', yemek: 'Yemek', kahve: 'Kahve / oturmak', spor: 'Spor', farketmez: 'Fark etmez' },
+    yerler: { ders: 'Çalışma yeri', yemek: 'Yemek yeri', kahve: 'Kafe', spor: 'Spor yeri' },
+  },
+
+  // İlk giriş (components/Sihirbaz.jsx)
+  sihirbaz: {
+    baslik: 'Nasıl bir yer arıyorsun?',
+    ilerleme: (n, t) => `Adım ${n}, toplam ${t}`,
+    sorular: { amac: 'Ne yapacaksın?', ulasim: 'Ulaşım için neye ihtiyacın var?', ortam: 'Ortam nasıl olsun?' },
+    hicbiri: { ulasim: 'İhtiyacım yok', ortam: 'Fark etmez' },
+    devam: 'Devam',
+    goster: 'Mekânları göster',
+    atla: 'Atla',
+    gec: 'Şimdilik geç, tüm mekânları göster',
+    yaz: 'Ya da kısaca yaz',
+    yazOrnek: 'ör. sessiz, asansörlü bir çalışma yeri',
+    yazGonder: 'Bul',
+    anladigim: (liste) => `Anladığım: ${liste}. Doğru mu?`,
+    anlasilmadi: 'Tam anlayamadım, aşağıdan seçebilirsin.',
+    cipler: 'Anladığım ihtiyaçlar',
+    evetGoster: 'Evet, mekânları göster',
+    baskaEkle: 'Başka ekle',
+  },
+
+  // Ana sayfanın üstündeki özet satırı ve tercih silme
+  ozet: {
+    seninIcin: 'Senin için:',
+    baglanti: 'Bağlantıdaki seçim:',
+    hepsi: 'Tüm mekânlar',
+    sec: 'İhtiyaçlarını seç',
+    degistir: 'Değiştir',
+    tamam: 'Tamam',
+    kendineDon: 'Kendi seçimime dön',
+    kopyala: 'Bu seçimi bağlantı olarak kopyala',
+    kopyalandi: 'Bağlantı kopyalandı.',
+    sil: 'Tercihlerimi bu cihazdan sil',
+    silindi: 'Tercihlerin bu cihazdan silindi.',
+  },
+
+  // Sonuç satırının "neden" satırı. Adı "… bilgisi yok" ile okunmayan ihtiyaçlar için bilginin adı.
+  neden: {
+    karsilaniyor: 'karşılanıyor',
+    dogrulandi: (f) => kisaAd(f),
+    teyitsiz: (f) => `${bilgiAdi(f)} bilgisi doğrulanmadı`,
+    bilgi_yok: (f) => `${bilgiAdi(f)} bilgisi yok`,
+    uygun_degil: (f) => `${kisaAd(f)}: karşılanmıyor`,
   },
 
   // Seçili ihtiyaç başına uygunluk (K-1): ✓ yalnızca doğrulanmış bilgiyle karşılanan ihtiyaçta.
@@ -723,6 +795,8 @@ export const METIN = {
     },
     sesBaslik: 'Ses ölçümü neden yaklaşık?',
     ses: 'Telefon bir desibelmetre değildir; her telefonun mikrofonu farklı duyar. Bu yüzden sonucu sayı olarak değil Sessiz, Orta ya da Gürültülü olarak gösteririz. Gürültü günün saatine göre de değişir. Ses kaydedilmez ve hiçbir yere gönderilmez.',
+    tercihBaslik: 'Seçimlerin nerede duruyor?',
+    tercih: 'İhtiyaç seçimlerin yalnız kendi cihazında saklanır, bize gelmez.',
     sinirlilikBaslik: 'Bilmen gerekenler',
     sinirliliklar: [
       'SensoryMap tıbbi bir araç değildir; sağlıkla ilgili bir öneri ya da değerlendirme sunmaz.',
@@ -761,6 +835,14 @@ export const METIN = {
       {
         baslik: 'Duyusal mod',
         paragraflar: ['Duyusal mod tercihi yalnızca cihazınızda saklanır, sunucuya gönderilmez. İlk katkı notunu kapattığın bilgisi de öyle.'],
+      },
+      {
+        baslik: 'İhtiyaç seçimlerin',
+        paragraflar: [
+          'İhtiyaç seçimlerin yalnız kendi cihazında saklanır, bize gelmez; istediğin an silebilirsin.',
+          '“Ya da kısaca yaz” kutusuna yazdığın cümle yalnızca tarayıcında işlenir; gönderilmez ve saklanmaz.',
+          'Seçimini bağlantı olarak paylaşırsan seçtiğin ihtiyaçlar o bağlantının içinde yazar; bağlantıyı açan görür ve adres, siteyi barındıran hizmete de gider.',
+        ],
       },
       {
         baslik: 'Kaydettiğimiz bilgiler',

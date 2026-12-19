@@ -1,5 +1,6 @@
 // Masaüstü (1280 px) ve mobil (375 px) ekran görüntüleri.
-//   npm run ekran             → docs/ekran/gorsel-sonra/ (görsel dil: açık, koyu, duyusal mod; renk sayımı, gri ton)
+//   npm run ekran             → docs/ekran/sonraki/ (karşılama, kayıtlı tercih, düzenleme; açık, koyu, duyusal)
+//   npm run ekran -- gorsel-sonra → görsel dil: bütün ekranlar açık, koyu, duyusal; renk sayımı, gri ton
 //   npm run ekran -- gorsel-x → aynı görüntüler docs/ekran/gorsel-x/ klasörüne
 //   npm run ekran -- topluluk → docs/ekran/topluluk/ (topluluk düzenlemesi: detay sayfası ve panel)
 //   npm run ekran -- genel    → docs/ekran/sonra/ (bütün sayfalar)
@@ -9,9 +10,9 @@ import { mkdirSync } from 'node:fs'
 import { chromium } from 'playwright-core'
 
 const URL_KOK = process.env.SM_URL ?? 'http://127.0.0.1:5199'
-const KIP = process.argv[2] ?? 'gorsel-sonra'
+const KIP = process.argv[2] ?? 'sonraki'
 const GORSEL = /^gorsel-[a-z0-9-]+$/.test(KIP)
-if (!GORSEL && !['genel', 'topluluk'].includes(KIP)) throw new Error(`Bilinmeyen kip: ${KIP}`)
+if (!GORSEL && !['genel', 'topluluk', 'sonraki'].includes(KIP)) throw new Error(`Bilinmeyen kip: ${KIP}`)
 const KLASOR = new URL(`../docs/ekran/${KIP === 'genel' ? 'sonra' : KIP}/`, import.meta.url)
 mkdirSync(KLASOR, { recursive: true })
 
@@ -146,6 +147,58 @@ const renkleriSay = (p) =>
     return aileler
   })
 
+async function renkDenetimi(p) {
+  const renkler = Object.entries(await renkleriSay(p))
+  const tamam = renkler.length <= 3
+  console.log(`    ${tamam ? '✓' : '✗'} ${renkler.length} renk: ${renkler.map(([r, k]) => `${r} (${k})`).join(', ') || 'yalnızca nötr'}`)
+  if (!tamam) hatalar.push(`${p.url()}: ekranda 3'ten çok renk`)
+}
+
+async function sonraki(boyut) {
+  for (const [mod, renkSemasi] of [['acik', 'light'], ['koyu', 'dark'], ['duyusal', 'light']]) {
+    const p = await tarayici.newPage({ viewport: { width: boyut.width, height: boyut.height }, colorScheme: renkSemasi })
+    p.on('pageerror', (e) => hatalar.push(`${p.url()}: ${e.message}`))
+    p.on('console', (m) => m.type() === 'error' && hatalar.push(`${p.url()}: ${m.text()}`))
+    if (mod === 'duyusal') await p.addInitScript(() => localStorage.setItem('sensorymap.duyusalMod', '1'))
+    const al = async (ad) => {
+      await cek(p, boyut, `${ad}-${mod}`)
+      await renkDenetimi(p)
+    }
+    await p.goto(`${URL_KOK}/`)
+    await p.waitForSelector('.sihirbaz')
+    await al('01-karsilama-1')
+    await p.fill('#kisaca-yaz', 'sessiz asansörlü ders çalışacak yer')
+    await p.keyboard.press('Enter')
+    await p.locator('.kisaca-yaz').evaluate((e) => e.scrollIntoView({ block: 'start' }))
+    await al('02-kisaca-yaz')
+    await p.locator('#amac-ders').click()
+    await al('03-karsilama-2')
+    await p.getByRole('button', { name: 'Devam' }).click()
+    await al('04-karsilama-3')
+    await p.getByRole('button', { name: 'Mekânları göster', exact: true }).click()
+    await p.goto(`${URL_KOK}/`) // yenileme: karşılama yok, özet var
+    await p.waitForSelector('.tercih-ozeti')
+    await al('05-kayitli-tercih')
+    await p.getByRole('button', { name: 'Değiştir' }).click()
+    await al('06-degistir')
+    await p.getByRole('button', { name: 'Tamam' }).click()
+    await p.locator('.sonuc-link', { hasText: 'Kütüphane' }).click()
+    await p.waitForSelector('.mekan-sayfasi h1')
+    await al('07-detay')
+    const esik = p.locator('[aria-labelledby="detay-giris"] [data-ozellik="esik_cm"]').first()
+    await esik.locator('.kriter-sag').click()
+    await esik.evaluate((e) => e.scrollIntoView({ block: 'center' }))
+    await al('08-detay-secim')
+    await esik.getByRole('button', { name: /^Yüksek/ }).click()
+    await al('09-detay-kaydedildi')
+    await p.goto(`${URL_KOK}/mekan/2`)
+    await satir(p, 'acik_floresan').locator('.evet-hayir').waitFor()
+    await satir(p, 'acik_floresan').evaluate((e) => e.scrollIntoView({ block: 'center' }))
+    await al('10-detay-dogru-mu')
+    await p.close()
+  }
+}
+
 async function gorsel(boyut) {
   const EKRANLAR = [
     ['01-acilis', '/'],
@@ -168,8 +221,7 @@ async function gorsel(boyut) {
       await p.waitForSelector('#icerik h1')
       if (kaydir) await p.locator(kaydir).evaluate((e) => e.scrollIntoView({ block: 'start' }))
       await cek(p, boyut, `${ad}-${mod}`)
-      const renkler = Object.entries(await renkleriSay(p))
-      console.log(`    ${renkler.length > 3 ? '✗' : '✓'} ${renkler.length} renk: ${renkler.map(([r, k]) => `${r} (${k})`).join(', ') || 'yalnızca nötr'}`)
+      await renkDenetimi(p)
       if (mod === 'acik' && /^0[2346]/.test(ad)) {
         await p.addStyleTag({ content: 'html { filter: grayscale(1) }' })
         await cek(p, boyut, `${ad}-gri`)
@@ -182,6 +234,10 @@ async function gorsel(boyut) {
 const tarayici = await chromium.launch({ channel: 'chrome' })
 for (const boyut of BOYUTLAR) {
   console.log(`${boyut.ad} (${boyut.width} px)`)
+  if (KIP === 'sonraki') {
+    await sonraki(boyut)
+    continue
+  }
   if (GORSEL) {
     await gorsel(boyut)
     continue

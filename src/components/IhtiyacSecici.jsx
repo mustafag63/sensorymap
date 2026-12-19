@@ -1,54 +1,75 @@
+import { AMACLAR } from '../lib/amaclar.js'
 import { filtreAciklamasi, filtreIkonu, ihtiyacGruplari } from '../lib/ihtiyac.js'
 import { METIN } from '../sabitler.js'
-import Ikon from './Ikon.jsx'
+import SecimDugmesi from './SecimDugmesi.jsx'
 
 const M = METIN.ihtiyac
 
-// İhtiyaç seçimi: aç/kapa düğmeleri (aria-pressed). Filtreler, sırası, etiketleri ve grupları
-// tanımlardan (dizin.tanim) gelir; kodda sabit liste yok. Seçili = dolu zemin + ikonun
-// yerinde ✓, düğme genişliği değişmez
-// (2026-12-19 görsel dil kararı; ✓ burada "seçildi" demek, uygunluk demek değil).
-export default function IhtiyacSecici({ tanim, secili, degistir }) {
-  const aciklamalar = tanim?.filtreler.map((f) => [f, filtreAciklamasi(f)]).filter(([, a]) => a) ?? []
+/** "Ne yapacaksın?" düğmeleri (tek seçim). */
+export function AmacDugmeleri({ secili, sec }) {
   return (
-    <section className="ihtiyac-secici" aria-labelledby="ihtiyac-baslik">
-      <h1 id="ihtiyac-baslik">{M.baslik}</h1>
-      <p className="ihtiyac-giris">{M.giris}</p>
-      {tanim &&
-        ihtiyacGruplari(tanim.filtreler, tanim).map(({ grup, filtreler }) => (
-          <fieldset key={grup} className="ihtiyac-grubu">
-            <legend>{M.gruplar[grup]}</legend>
-            <ul className="ihtiyaclar">
-              {filtreler.map((f) => (
-                <li key={f.anahtar}>
-                  <button
-                    type="button"
-                    id={`ihtiyac-${f.anahtar}`}
-                    className="ihtiyac"
-                    aria-pressed={secili.includes(f.anahtar)}
-                    onClick={() => degistir(f.anahtar)}
-                  >
-                    <Ikon ad={secili.includes(f.anahtar) ? 'onay' : filtreIkonu(f, grup)} />
-                    <span className="ihtiyac-etiket">{f.etiket}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </fieldset>
+    <ul className="ihtiyaclar">
+      {AMACLAR.map((a) => (
+        <li key={a.anahtar}>
+          <SecimDugmesi id={`amac-${a.anahtar}`} secili={secili === a.anahtar} ikon={a.ikon} onClick={() => sec(a.anahtar)}>
+            {METIN.amac.adlar[a.anahtar]}
+          </SecimDugmesi>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** Filtre düğmeleri. children: listenin sonuna eklenen düğme (ör. "Fark etmez"). */
+export function FiltreDugmeleri({ filtreler, grup, secili, degistir, children }) {
+  return (
+    <ul className="ihtiyaclar">
+      {filtreler.map((f) => (
+        <li key={f.anahtar}>
+          <SecimDugmesi id={`ihtiyac-${f.anahtar}`} secili={secili.includes(f.anahtar)} ikon={filtreIkonu(f, grup)} onClick={() => degistir(f.anahtar)}>
+            {f.etiket}
+          </SecimDugmesi>
+        </li>
+      ))}
+      {children && <li>{children}</li>}
+    </ul>
+  )
+}
+
+export function Anlamlar({ filtreler }) {
+  const aciklamalar = filtreler.map((f) => [f, filtreAciklamasi(f)]).filter(([, a]) => a)
+  if (aciklamalar.length === 0) return null
+  return (
+    <details className="ihtiyac-anlamlari">
+      <summary>{M.anlamlari}</summary>
+      <dl>
+        {aciklamalar.map(([f, a]) => (
+          <div key={f.anahtar}>
+            <dt>{f.etiket}</dt>
+            <dd>{a}</dd>
+          </div>
         ))}
-      {aciklamalar.length > 0 && (
-        <details className="ihtiyac-anlamlari">
-          <summary>{M.anlamlari}</summary>
-          <dl>
-            {aciklamalar.map(([f, a]) => (
-              <div key={f.anahtar}>
-                <dt>{f.etiket}</dt>
-                <dd>{a}</dd>
-              </div>
-            ))}
-          </dl>
-        </details>
-      )}
+      </dl>
+    </details>
+  )
+}
+
+// "Değiştir" ile açılan seçim: amaç ve ihtiyaçlar tek ekranda, her dokunuş hemen uygulanır. Filtreler,
+// sırası, etiketleri ve grupları tanımlardan (dizin.tanim) gelir; kodda sabit liste yok.
+export default function IhtiyacSecici({ id, tanim, secili, degistir, amac, amacSec }) {
+  return (
+    <section id={id} className="ihtiyac-secici" aria-label={M.duzenle}>
+      <fieldset className="ihtiyac-grubu">
+        <legend>{METIN.amac.soru}</legend>
+        <AmacDugmeleri secili={amac} sec={amacSec} />
+      </fieldset>
+      {ihtiyacGruplari(tanim.filtreler, tanim).map(({ grup, filtreler }) => (
+        <fieldset key={grup} className="ihtiyac-grubu">
+          <legend>{M.gruplar[grup]}</legend>
+          <FiltreDugmeleri filtreler={filtreler} grup={grup} secili={secili} degistir={degistir} />
+        </fieldset>
+      ))}
+      <Anlamlar filtreler={tanim.filtreler} />
     </section>
   )
 }

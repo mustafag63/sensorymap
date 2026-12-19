@@ -645,3 +645,116 @@ h2 .plaka-sekil-kare {
 .hata-kutusu p {
   margin: 0;
 }
+
+/* ---------- Karşılama ("Nasıl bir yer arıyorsun?") ve seçim özeti ---------- */
+.sihirbaz {
+  margin-bottom: var(--b5);
+  padding: var(--b4);
+  border: var(--cizgi-ince) solid var(--cizgi);
+  border-radius: var(--r-yuzey);
+  background: var(--yuzey);
+}
+
+.sihirbaz-ust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--b4);
+}
+
+.sihirbaz h1,
+.sihirbaz h2,
+.sihirbaz-ilerleme {
+  margin: 0;
+}
+
+.sihirbaz h2 {
+  color: var(--metin);
+  font-size: var(--y-orta);
+}
+
+.sihirbaz-ilerleme {
+  color: var(--metin-ikincil);
+}
+
+.sihirbaz .ihtiyac-grubu {
+  margin-top: var(--b3);
+}
+
+.kisaca-yaz {
+  max-width: 40rem;
+}
+
+.kisaca-yaz label {
+  display: block;
+  margin-bottom: var(--b1);
+  font-weight: var(--agir-normal);
+}
+
+.kisaca-yaz-satiri {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--b2);
+}
+
+.kisaca-yaz-satiri input {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.kisaca-yaz-satiri input::placeholder {
+  color: var(--metin-ikincil);
+  opacity: 1;
+}
+
+.anlasilan-mesaj {
+  margin: var(--b2) 0;
+}
+
+.anlasilan-mesaj:empty {
+  margin: 0;
+}
+
+.sihirbaz-eylemler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--b2);
+  margin-top: var(--b3);
+}
+
+.sihirbaz-gec,
+.tercih-sil .metin-dugmesi,
+.baglanti-kopyala .metin-dugmesi {
+  min-height: var(--hedef);
+  text-align: left;
+}
+
+.baglanti-kopyala {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.tercih-ozeti {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--b2) var(--b4);
+  margin-bottom: var(--b4);
+}
+
+.tercih-ozeti h1 {
+  display: inline;
+  margin: 0;
+  font-size: var(--y-govde);
+}
+
+@media (max-width: 600px) {
+  .tercih-ozeti > div {
+    flex: 1 1 10rem;
+  }
+}
+
+.neden {
+  color: var(--metin-ikincil);
+}

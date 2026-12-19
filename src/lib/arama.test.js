@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { dizinOlustur } from './dizin.js'
 import { sonuclariGrupla } from './eslesme.js'
-import { sonuclariSirala } from './ihtiyac.js'
+import { kisiselSirala } from './kisiselSira.js'
 import { VARSAYILAN_TANIMLAR as TANIM } from './tanimlar.js'
 import { mekanAra, oneriler, sadelestir } from './arama.js'
 
@@ -69,7 +69,7 @@ describe('mekân arama', () => {
 
   it('ihtiyaçla birlikte: arama daraltır, durum ve sıra eslesme.js / ihtiyac.js\'ten', () => {
     const bulunan = mekanAra(dizin.mekanlar, 'kutuphane', dizin)
-    const g = sonuclariSirala(sonuclariGrupla(bulunan, ['basamaksiz', 'asansor'], dizin, TANIM))
+    const g = kisiselSirala(sonuclariGrupla(bulunan, ['basamaksiz', 'asansor'], dizin, TANIM))
     expect(g.uygun.map((o) => o.mekan.id)).toEqual([1]) // basamaksız ✓, giriş katı ✓
     expect(g.eksik.map((o) => o.mekan.id)).toEqual([2]) // 1. kat, asansör bilgisi yok
     expect(g.uygun_degil).toEqual([])

@@ -1,6 +1,7 @@
 import { Link } from 'react-router'
 import { ornekVeriModu } from '../lib/veri.js'
 import { METIN } from '../sabitler.js'
+import TercihSil from './TercihSil.jsx'
 
 export default function Altbilgi() {
   return (
@@ -24,6 +25,9 @@ export default function Altbilgi() {
             <Link to="/panel">{METIN.menu.panel}</Link>
           </li>
         </ul>
+        <div className="tercih-sil">
+          <TercihSil />
+        </div>
         <p className="altbilgi-ekip">{METIN.altbilgiEkip}</p>
       </div>
     </footer>

@@ -10,6 +10,7 @@ import { binaGecisi } from '../lib/kartGecisi.js'
 import { satirAnahtari } from '../lib/topluluk.js'
 import { useTopluluk } from '../lib/toplulukBaglami.js'
 import { useBaslikOdagi } from '../lib/useBaslikOdagi.js'
+import { useIhtiyaclar } from '../lib/useIhtiyaclar.js'
 import { useSayfaBasligi } from '../lib/useSayfaBasligi.js'
 import { METIN } from '../sabitler.js'
 import DurumEkrani from '../components/DurumEkrani.jsx'
@@ -105,13 +106,14 @@ function Govde({ mekan, dizin, filtreler }) {
   )
 }
 
-/** Mekân sayfası (/mekan/:id): paylaşılabilir; ?f= varsa sonuç o ihtiyaçlara göre. */
+/** Mekân sayfası (/mekan/:id): paylaşılabilir; sonuç ?f= ihtiyaçlarına, yoksa bu cihazda saklı seçime göre. */
 export default function MekanSayfasi() {
   const { id } = useParams()
   const { dizin, yukleniyor, hata, yenile } = useVeri()
   const [params] = useSearchParams()
   const location = useLocation()
   const mekan = dizin?.mekan(Number(id))
+  const { filtreler } = useIhtiyaclar(dizin?.tanim)
   const bina = mekan && dizin.bina(mekan.bina_id)
   const baslik = dizin ? (mekan?.ad ?? METIN.kart.bulunamadi) : null
   const baslikRef = useBaslikOdagi(id, dizin != null)
@@ -138,7 +140,7 @@ export default function MekanSayfasi() {
           mekanId={mekan.id}
           ilkSatir={dizin.toplulukAcik ? (eksikSatiri(dizin.tanim.filtreBul(params.get('bildir')), mekan, dizin) ?? null) : null}
         >
-          <Govde mekan={mekan} dizin={dizin} filtreler={dizin.tanim.filtreleriCoz(params.get('f'))} />
+          <Govde mekan={mekan} dizin={dizin} filtreler={filtreler} />
         </ToplulukSaglayici>
       )}
     </div>
