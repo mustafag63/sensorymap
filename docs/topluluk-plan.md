@@ -1,6 +1,6 @@
 # Topluluk düzenlemesi: mevcut durum ve plan
 
-2026-12-19, dal `topluluk` (`ui-yeniden`'den). **Onay bekliyor; kod yazılmadı.**
+2026-12-19, dal `topluluk` (`ui-yeniden`'den). Onaylandı ve uygulandı; son hâli `docs/KARARLAR.md` "Topluluk düzenlemesi" ve `docs/schema.md`'de. Aşağısı onaylanan plandır, adlar uygulamada yer yer değişti.
 
 Başlangıç: 372 test, build, `klavye`, `kabul` geçiyor; lint'te yalnızca eski `supabase-kontrol.mjs` uyarısı. SQL senaryoları geçici yerel PostgreSQL 15'te 74 OK, 0 HATA.
 

@@ -1,0 +1,106 @@
+# Topluluk düzenlemesi: canlıya geçiş
+
+Bütün adımları Mustafa çalıştırır. Sırayı bozma: **yedek → örnek veriyi sil → migration → kontrol → merge.**
+
+**4. ve 6. adımı arka arkaya yap.** Migration'dan sonra eski arayüzün "Bilgi ekle" ve "Bu bilgiyi doğrula" düğmeleri hata verir (eski tablolara yazma kapanır); gezinme ve panel çalışır. Yeni arayüz ise migration'dan önce de açılır, yalnızca düzenleme, oy ve etiket görünmez.
+
+## Hazırlık
+
+```bash
+cd ~/Desktop/GLB300/web
+git checkout topluluk
+read -rs DB_URL && export DB_URL     # bağlantı adresini yapıştır, Enter; ekranda görünmez
+mkdir -p ~/sensorymap-yedek
+```
+
+Bağlantı adresi: Supabase → Connect → *Session pooler*. 11 Aralık'ta sohbete yazılan veritabanı şifresi hâlâ sıfırlanmadıysa önce onu sıfırla.
+
+## 1. Elle yedek
+
+Ücretsiz planda otomatik yedek yok.
+
+```bash
+pg_dump "$DB_URL" --schema=public --no-owner -f ~/sensorymap-yedek/yedek-topluluk-oncesi.sql
+ls -lh ~/sensorymap-yedek/yedek-topluluk-oncesi.sql     # boş olmamalı
+```
+
+`pg_dump` sürümü sunucudan (17) eski olursa çalışmaz; PostgreSQL 17'nin `pg_dump`'ını kullan.
+
+## 2. Örnek veriyi sil
+
+```bash
+psql "$DB_URL" -f supabase/kontrol/ornek-veri-sil.sql
+```
+
+`kalan_ornek` 0 olmalı. `silinen` en çok 88'dir; ekip bir örnek değeri panelden değiştirdiyse o satır silinmez. Böyle satırları panelden kontrol et.
+
+## 3. Uyarıyı kaldır
+
+Bu dalda yapıldı: `src/sabitler.js` → `ORNEK_VERI_UYARISI = false`. Merge ile yayına çıkar, ayrıca bir şey yapma.
+
+## 4. Migration
+
+```bash
+psql "$DB_URL" -Atf supabase/kontrol/veri-dokumu.sql > ~/sensorymap-yedek/once.json
+psql "$DB_URL" -v ON_ERROR_STOP=1 -1 -f supabase/migrations/20261219120000_topluluk.sql
+```
+
+`-1`: hata olursa hiçbir şey uygulanmaz. Çıktıda şu satırlardan birini ara:
+- `pg_cron: saatlik kimlik temizliği kuruldu.` → tamam.
+- `pg_cron yok` ya da `pg_cron kurulamadı` → Supabase → Database → Extensions → `pg_cron`'u aç, sonra SQL Editor'de:
+  ```sql
+  select cron.schedule('sensorymap-anlik-kimlik', '17 * * * *', 'select public.anlik_kimlik_temizle()');
+  ```
+  Bu yapılmazsa 24 saatlik silme yalnızca biri siteyi açınca çalışır. Gizlilik sayfasındaki söz için zamanlayıcı gerekli.
+
+## 5. Kontrol
+
+```bash
+psql "$DB_URL" -Atf supabase/kontrol/veri-dokumu.sql > ~/sensorymap-yedek/sonra.json
+psql "$DB_URL" -Atf supabase/kontrol/tanim-dokumu.sql > ~/sensorymap-yedek/sonra-tanim.json
+npm run filtre-karsilastir -- ~/sensorymap-yedek/once.json ~/sensorymap-yedek/sonra.json ~/sensorymap-yedek/sonra-tanim.json
+node scripts/supabase-kontrol.mjs
+```
+
+Beklenen: "Tüm sonuçlar migration öncesiyle birebir aynı." ve "Bağlantı tamam." `supabase-kontrol` bir anonim oturum açar; veri yazmaz.
+
+## 6. Merge
+
+`topluluk` dalı `ui-yeniden`'i de içerir. `main`'e alınca Vercel otomatik yayınlar. Sonra canlıda:
+1. Telefonda bir bilgiyi değiştir → "Doğrulanmadı" görünmeli → "Geri al".
+2. Panele gir → "Son değişiklikler"de ikisi de görünmeli.
+3. Sitenin üstündeki örnek veri uyarısı kalkmış olmalı.
+
+## Anonim oturum sınırını yükselt
+
+Varsayılan: IP başına saatte 30 yeni oturum. Kampüs ağında herkes aynı IP'den çıkabilir; sınıra takılan kişi "Şu an çok kişi katkı veriyor" mesajını görür.
+
+Supabase → Authentication → Rate Limits → *Anonymous sign-ins*: **150–300**. Kullanıcı testlerinden önce yap.
+
+## Turnstile'ı açmak (geniş duyurudan önce)
+
+Kod hazır, ayar kapalı. Yalnızca katkı anında ve ekip girişinde çalışır.
+
+1. Cloudflare → Turnstile → Add widget; alan adı `sensorymap-green.vercel.app`, tür **Invisible**. Site key ve secret key'i al.
+2. Vercel → Settings → Environment Variables: `VITE_TURNSTILE_SITE_KEY` = site key. **Yeniden yayınla** ve yayının bitmesini bekle.
+3. Supabase → Authentication → Attack Protection → CAPTCHA: aç, Turnstile seç, **secret key**'i yapıştır.
+
+Sıra önemli: 3, 2'den önce yapılırsa yeni katkılar **ve ekip girişi** durur. Kapatırken tersi: önce Supabase, sonra Vercel. Secret key'i koda ya da `.env`'e yazma. Açılınca gizlilik sayfasına Cloudflare bölümü kendiliğinden eklenir.
+
+`vercel.app` önizleme adreslerinde katkı denenecekse o adresi de widget'a ekle.
+
+## Geri alma
+
+```bash
+psql "$DB_URL" -v ON_ERROR_STOP=1 -1 -f supabase/geri-al/20261219120000_topluluk_geri_al.sql
+```
+
+Alan değerleri olduğu gibi kalır; topluluk kayıtları (düzenleme geçmişi, oylar, etiketler) **silinir**. Önce yeni bir yedek al. Yeni arayüz migration'sız da salt okunur çalışır; eski "Bilgi ekle" formunu geri getirmek için Vercel'de önceki yayına dön.
+
+## Proje sonu silmesi (en geç 31 Ocak 2027)
+
+```bash
+psql "$DB_URL" -v ON_ERROR_STOP=1 -v onay=SIL -f supabase/kontrol/topluluk-sil.sql
+```
+
+Katkı kayıtlarını, anonim oturumları ve hata bildirimlerini siler; mekân değerleri kalır. `~/sensorymap-yedek/` altındaki yedekler de silinmeli. Site sonra açık kalacaksa yeni katkılar yeniden kayıt oluşturur.

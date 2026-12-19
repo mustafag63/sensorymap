@@ -32,7 +32,7 @@ npm run lint         # oxlint
 npm test             # Vitest birim testleri
 npm run seed         # src/data/ornekVeri.js → supabase/seed.sql
 npm run pilot        # src/data/pilotVeri.js → supabase/pilot.sql (gerçek pilot listesi)
-npm run ekran        # dev sunucusu açıkken: docs/ekran/sonra/ ekran görüntüleri
+npm run ekran        # dev sunucusu açıkken: docs/ekran/topluluk/ (bütün sayfalar: npm run ekran -- genel)
 npm run klavye       # dev sunucusu açıkken: yalnızca klavyeyle tam akış testi
 npm run kabul        # dev sunucusu açıkken: taşma ve axe denetimi
 npm run kontrast     # token renklerinin kontrastı
@@ -40,7 +40,7 @@ npm run kontrast     # token renklerinin kontrastı
 
 `ekran` ve `klavye` betikleri varsayılan olarak `http://127.0.0.1:5199` adresine bağlanır; başka port için `SM_URL=http://127.0.0.1:5173 npm run ekran`.
 
-**Örnek veri modu:** `.env` içinde `VITE_SUPABASE_URL` yoksa uygulama `src/data/ornekVeri.js` ile çalışır; bildirim ve teyitler bellekte tutulur, sayfanın altında "Örnek veri modu" yazar. Ekip paneli bu modda girişsiz açılır.
+**Örnek veri modu:** `.env` içinde `VITE_SUPABASE_URL` yoksa uygulama `src/data/ornekVeri.js` ile çalışır; katkılar bellekte tutulur, sayfanın altında "Örnek veri modu" yazar. Ekip paneli bu modda girişsiz açılır.
 
 ## Supabase'i bağlama
 
@@ -49,8 +49,9 @@ npm run kontrast     # token renklerinin kontrastı
    1. `supabase/migrations/20261106120000_sema.sql`
    2. `supabase/migrations/20261106120100_durum_fonksiyonlari.sql`
    3. `supabase/migrations/20261106120200_rls.sql`
-   4. **Pilot verisi:** `supabase/pilot.sql` (9 bina, 14 giriş, 15 mekân; konumlar tahmini, panelden düzeltilir). Yalnızca boş veritabanına yüklenir, kayıt varsa durur; hiçbir şey silmez.
-   5. (İsteğe bağlı, yalnızca deneme için) `supabase/seed.sql`: "ÖRNEK" etiketli test verisi. **Gerçek veri girildikten sonra çalıştırmayın**, tabloları siler.
+   4. Sonraki migration'lar, dosya adı sırasıyla (`20261127…`–`20261219120000_topluluk.sql`; canlıya geçiş adımları: [docs/topluluk-canliya-gecis.md](docs/topluluk-canliya-gecis.md)).
+   5. **Pilot verisi:** `supabase/pilot.sql` (9 bina, 14 giriş, 15 mekân; konumlar tahmini, panelden düzeltilir). Yalnızca boş veritabanına yüklenir, kayıt varsa durur; hiçbir şey silmez.
+   6. (İsteğe bağlı, yalnızca deneme için) `supabase/seed.sql`: "ÖRNEK" etiketli test verisi. **Gerçek veri girildikten sonra çalıştırmayın**, tabloları siler.
 3. **Anonymous sign-in'i aç:** Authentication → Sign In / Providers → *Allow anonymous sign-ins* açık. Kötüye kullanıma karşı Supabase'in önerdiği CAPTCHA korumasını da açmak iyi olur.
 4. **Herkese açık kaydı kapat:** Aynı ekranda *Allow new users to sign up* kapalı olsun (ekip hesapları elle açılır; kayıt formu yok).
 5. **Ekip kullanıcılarını ekle:** Authentication → Users → *Add user → Create new user* (e-posta + şifre, *Auto Confirm User* işaretli). Sonra SQL Editor'de:

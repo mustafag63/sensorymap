@@ -76,7 +76,8 @@ Bina → giriş → mekân modeliyle birebir. Kat: 0 = giriş katı (sitede "Asa
 ## 7. Mimari ve kriter kararları
 - **Bina → Giriş → Mekân.** Basamaksız giriş, rampa, eşik, kapı **girişin**; asansör, kat, gürültü, ışık, oturma **mekânın** özelliği. Haritada zoom <18 bina işaretçisi + "N mekân" rozeti; ≥18 mekân ve giriş ikonları.
 - **Durumlar:** `veri_yok` (gri) / `teyitsiz` (sarı) / `dogrulanmis` (yeşil) — renk + ikon + metin.
-- **Doğrulama:** ekip yerinde kontrolü veya 2 bağımsız kullanıcı teyidi; kişi kendi bildirimini teyit edemez; durumu yalnızca DB fonksiyonları değiştirir.
+- **Doğrulama:** ekip yerinde kontrolü veya 2 bağımsız kişi; kişi kendi bilgisini doğrulayamaz; durumu yalnızca DB fonksiyonları değiştirir.
+- **Topluluk düzenlemesi (19 Aralık, `topluluk` dalında, henüz `main`'de ve canlı veritabanında değil):** kullanıcı mekân sayfasında seçenekli 17 bilgiyi tek dokunuşla değiştirir; değişiklik hemen görünür, "Doğrulanmadı" başlar. 2 bağımsız Evet → Doğrulandı (kural aynı); 2 Hayır → Doğrulanmadı + "Tartışmalı". Değişen: doğrulanmış değerle çelişen bilgi artık beklemeden görünür (ekip onay kuyruğu zaten yoktu). Ayrıca "Şu an nasıl?", "Buraya gittin mi?", hazır etiketler, panelde "Son değişiklikler" ve geri alma. Ayrıntı: KARARLAR.md.
 - **Eşleşme:** alternatifler (VEYA) içinde koşullar (VE); yalnız doğrulanmış değerler sağlar → **Uygun Eşleşme / Bilgi eksik / Uygun değil**. Teyitsiz/eksik asla "Uygun" değil.
 - **Kriter kararları (27 Kasım):** rampa var/yok; eşik ≤ 1,3 cm; asansör = var + çalışıyor; ışık = `baskin_isik` + `acik_floresan`; oturma Sık < 90 · Orta ≥ 90 · Seyrek ≥ 150 cm (TS 9111); gürültü Sessiz < 50 · Orta 50–70 · Gürültülü > 70 dB. **±3 dB yalnızca 47–53** ("sınıra yakın" → Sessiz'de Uygun değil); 67–73 bandı yok (kartta notu da kaldırıldı). Doğrulanmış `gurultu_yogun_db` kategorinin önüne geçer; teyitsizse "Bilgi eksik". dB **yalnızca ekip** girer, **kartta gösterilmez**.
 - **Gürültü dili:** yaklaşık dB, "telefon desibelmetre değildir"; IEC / dB(A) / L_Aeq iddiası yok (kodda temizlendi). Ölçüm cihazı: `ses_modulu`, `spl_metre`, `ipad_niosh`.
@@ -100,7 +101,7 @@ Bina → giriş → mekân modeliyle birebir. Kat: 0 = giriş katı (sitede "Asa
 - **Panel:** 4 Aralık'ta ekibe açıldı. Şifre değiştirme canlıda, gerçek hesapla denenmedi. Migration sonrası Kriterler sekmesinde "tablolar yok" uyarısının kalktığı ekip girişiyle kontrol edilmeli.
 - **Canlıdaki kod:** `main` = `origin/main`, Vercel otomatik yayınlar. 11 Aralık'ta push edilenler: kriter/filtre yönetimi (eski 9 yerel commit), sade arayüz (`ui-sade`, fast-forward), ses modülü, gizlilik sayfası ve notu, sade kart.
 - **17–19 Aralık:** 17–18 Aralık yenilemesi PR #1 ile 18 Aralık'ta `main`'e alındı. Yeniden tasarım `ui-yeniden` dalında; merge kararı Mustafa'da, `main`'e girince Vercel otomatik yayınlar.
-- **Testler:** Vitest (19 Aralık'ta 372), lint temiz (yalnızca `scripts/supabase-kontrol.mjs`'te eski uyarı), build temiz; `npm run klavye` (Bul → mekân → geri → harita → alt sayfa, panel dahil), `npm run kabul` (320 px, yazı %200, axe) ve `npm run kontrast` geçiyor. `npm run ekran` görüntüleri `docs/ekran/sonra/`, önceki hâl `docs/ekran/once/`. SQL: `supabase/tests/senaryolar.sql` 74/74 OK (yerel PG 15).
+- **Testler:** Vitest (19 Aralık'ta 372), lint temiz (yalnızca `scripts/supabase-kontrol.mjs`'te eski uyarı), build temiz; `npm run klavye` (Bul → mekân → geri → harita → alt sayfa, panel dahil), `npm run kabul` (320 px, yazı %200, axe) ve `npm run kontrast` geçiyor. `npm run ekran -- genel` görüntüleri `docs/ekran/sonra/` (`topluluk` dalında `npm run ekran` → `docs/ekran/topluluk/`), önceki hâl `docs/ekran/once/`. SQL: `supabase/tests/senaryolar.sql` 74/74 OK (yerel PG 15). `topluluk` dalında: 501 Vitest, 122 SQL; testler canlı veritabanına bağlanamaz.
 - **Eksik veri kanıtı (11 Aralık kararı):** ayrı 8/8 eksik veri kullanıcı testi yapılmayacak; kanıt otomatik testler: `src/lib/eslesme.test.js` ("eksik veri asla Uygun Eşleşme olmaz"), `src/lib/ihtiyac.test.js` (oran/sıralama/boş durumlar, teyitsiz ✓ değil), `src/lib/kartOzeti.test.js` (kart özetinde teyitsiz ✓ değil).
 - **İzlenmeyen dosyalar (repo kökü, commit'leme):** `ali-buton.jsx` (Ali'nin orijinali; uyarlanmış kopyası sitede), `H4_Sena_Privacy_Ethics_Control_Notes.docx` (Sena'nın denetim listesi; gizlilik sayfası buna göre, çelişkiler KARARLAR.md'de).
 - ⏳ Konumlar tahmini.
@@ -109,13 +110,14 @@ Bina → giriş → mekân modeliyle birebir. Kat: 0 = giriş katı (sitede "Asa
 - **Güvenlik:** 11 Aralık'ta veritabanı şifresi Claude Code sohbetine yazıldı → Supabase'de **şifre sıfırlanmalı** ve `~/.sensorymap-db-url` silinmeli.
 
 ## 9. Açık işler (öncelik sırasıyla)
+0. **Topluluk düzenlemesini yayına almak:** `docs/topluluk-canliya-gecis.md` (yedek → örnek veriyi sil → migration → kontrol → merge). Gizlilik metni Sena'nın onayını bekliyor (KARARLAR.md). Duyurudan önce Turnstile ve oturum sınırı.
 1. **Veritabanı şifresini sıfırla** (Supabase → Database), `~/.sensorymap-db-url`'yi sil; panelde Kriterler sekmesini kontrol et.
 2. **Furkan'ın işlerinin dağıtımı:** 15 sorgu senaryosu, SUS/anlama formları, test protokolü, katılımcılar, rapor birleştirme. `ekip_uyeleri`'nden hesabının kaldırılması.
 3. **Kullanıcı testleri (hafta sonu):** mobil kontrol (Android + iPhone), senaryo testleri, SUS. Testlerden önce elle yedek. Test haftasında tanımlar dondurulmuyor; filtre değişirse beklenenler güncellenir.
 4. **Ali'nin ölçümlerini eşleştirip panele girmek** (Ali + Nergis; §6 maddeleri). **Nergis:** konum düzeltme + Laboratuvar Binası ve kalan formlar.
 5. **Sena'ya iletilecek:** belgedeki "localStorage'da rastgele ID" yerine Supabase anonim oturumu; mikrofon notu birleşik ifade; "Quiet (<50 dB(A))" önerisi kullanılmadı.
 6. **Raporlar:** Ali'nin raporundaki IEC 61672-1 / dB(A) / 67–73 ifadeleri düzeltilmeli; eksik veri kanıtı olarak otomatik testler (§8); 6. hafta raporu.
-7. **Karar bekleyenler:** Ali'nin hangi özet değerinin saklanacağı (§6), Supabase bölgesi (Tokyo / Frankfurt), CAPTCHA, 31 Ocak 2027 silme işinin sorumlusu, hocaya sorulacaklar. Vercel'de "sensorymap-zvkx" kopyasının silindiğini teyit et.
+7. **Karar bekleyenler:** Ali'nin hangi özet değerinin saklanacağı (§6), Supabase bölgesi (Tokyo / Frankfurt), CAPTCHA'nın açılma tarihi (kod hazır, kapalı), 31 Ocak 2027 silme işinin sorumlusu (betik: `supabase/kontrol/topluluk-sil.sql`), hocaya sorulacaklar. Vercel'de "sensorymap-zvkx" kopyasının silindiğini teyit et.
 
 ## 10. Raporlarda tutarlı tutulacaklar
 - Bina → giriş → mekân modeli; pilot 9 bina, 14 giriş, 15 mekân (4 Aralık'ta canlıya yüklendi).

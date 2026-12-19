@@ -94,11 +94,12 @@ Her kriter değeri şu üç durumdan birindedir:
 Doğrulama yolları:
 
 1. **Ekip yerinde kontrolü:** Panelden girilen ve "yerinde doğrulandı" işaretlenen değer doğrudan `dogrulanmis` olur.
-2. **Kullanıcı bildirimi + 2 bağımsız teyit:** Kullanıcı bildirimi `teyitsiz` başlar; *başka* iki anonim kullanıcı aynı değeri teyit edince `dogrulanmis` olur.
+2. **Kullanıcı düzenlemesi + 2 bağımsız "Evet":** Düzenleme hemen görünür ve `teyitsiz` başlar; *başka* iki anonim kullanıcı "Bu bilgi doğru mu?" sorusuna "Evet" deyince `dogrulanmis` olur.
 
-Kurallar:
-- Kişi kendi bildirimini teyit edemez; aynı kişi aynı bildirimi iki kez teyit edemez.
-- Doğrulanmış bir değerle **çelişen** yeni bildirim, mevcut değeri silmez; kartta "Bu bilgiye itiraz var" notu çıkar, yeni değer 2 teyit alırsa yer değiştirir.
+Kurallar (2026-12-19'da değişti, bkz. `docs/KARARLAR.md` "Topluluk düzenlemesi"):
+- Kişi kendi düzenlemesini doğrulayamaz; bir bilgiye bir oy verir, oyunu değiştirebilir.
+- Doğrulanmış bir değerden **farklı** bir düzenleme hemen görünür, alan `teyitsiz` olur; önceki doğrulanmış değer altında küçük satırda kalır. (Önceden: değer değişmez, "Bu bilgiye itiraz var" notu çıkardı.)
+- İki bağımsız "Hayır" doğrulanmış değeri `teyitsiz` yapar ve "Tartışmalı" notu çıkar.
 - Durum hesabı **veritabanında** (Postgres fonksiyonu/trigger) yapılır; istemci durumu doğrudan yazamaz.
 
 ---
@@ -161,7 +162,7 @@ Gürültü filtresi yoğun saat değerini kullanır (temkinli tercih). Sakin saa
 2. **Binaya nasıl girilir:** binanın girişleri, en erişilebilirden başlayarak: önce doğrulanmış basamaksız, sonra doğrulanmış rampalı (`rampa_var = var`), sonra diğerleri. En üstteki giriş yalnızca doğrulanmış basamaksız ya da doğrulanmış rampalıysa "Önerilen giriş" olarak işaretlenir; böyle bir giriş yoksa etiket verilmez ve girişlerin üstünde "Bu bina için doğrulanmış erişilebilir giriş bilgisi yok" yazar.
 3. **Fiziksel:** asansör, iç kapı, erişilebilir WC — her biri durum rozetiyle.
 4. **Duyusal:** gürültü (yoğun / sakin saat + ölçüm zamanı), ışık, oturma, sessiz alan, müzik — durum rozetiyle.
-5. Eylemler: "Bilgi ekle / düzelt" (bildirim formu), "Bu bilgiyi teyit et" (her teyitsiz değerin yanında), "Hatalı bilgi bildir", "Ortam sesini ölç" (4. haftada Ali'nin modülü; şimdilik devre dışı düğme + açıklama).
+5. Eylemler (2026-12-19): satırda "Düzenle" ve "Bu bilgi doğru mu?", "Şu an nasıl?", "Buraya gittin mi?", hazır etiketler, en altta "Hatalı bilgi bildir"; "Ortam sesini ölç" (4. haftada Ali'nin modülü; şimdilik devre dışı düğme + açıklama).
 6. Mobilde alttan açılan panel (bottom sheet), masaüstünde sağ yan panel.
 
 ### 5.4 Ekip paneli (`/panel`)
@@ -169,7 +170,7 @@ Gürültü filtresi yoğun saat değerini kullanır (temkinli tercih). Sakin saa
 - Bina / giriş / mekân ekle-düzenle. **Konum seçimi: haritaya tıkla → işaretçi düşer → sürükleyerek ince ayar.**
 - Her kriter için değer gir + "Yerinde doğrulandı" kutusu.
 - Hata bildirimleri listesi, "çözüldü" işaretleme.
-- Bekleyen (teyitsiz) bildirimler listesi.
+- Son değişiklikler: topluluk kaydı, mekân ve oturum süzgeci, geri alma (2026-12-19). Etiket yönetimi.
 
 ---
 
@@ -193,7 +194,7 @@ hata_bildirimleri (id, nesne_turu, nesne_id, aciklama, tarih, cozuldu)
 - Kriter tanımları (anahtar, etiket, seçenekler, filtre mi) kodda **tek bir dosyada** (`src/data/kriterler.js`) durur; arayüz ve filtre motoru buradan okur. Kriter değişince sadece bu dosya ve şema güncellenir.
 
 ### 6.1 Güvenlik (RLS)
-- Herkes (anon): binalar/girisler/mekanlar/alanlar **okuma**; bildirimler, teyitler, hata_bildirimleri **ekleme**.
+- Herkes (anon): binalar/girisler/mekanlar/alanlar **okuma**; hata_bildirimleri **ekleme**. Düzenleme, oy ve etiket yalnızca veritabanı fonksiyonlarıyla (2026-12-19; ayrıntı `docs/schema.md`).
 - `alanlar` tablosuna istemci yazamaz; durum değişiklikleri sadece `security definer` fonksiyonlarla (teyit sayısı ≥ 2 → doğrulanmış) veya ekip rolüyle.
 - Teyitte `anonim_id ≠ bildirimin anonim_id'si` veritabanında kontrol edilir.
 - Panel yazma işlemleri sadece giriş yapmış ekip kullanıcılarına açık.

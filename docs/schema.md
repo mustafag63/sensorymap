@@ -90,23 +90,27 @@ Nergis Zeynep'in kesin listesine göre (SPEC §2). Sayılar metin olarak, en faz
 
 ## Durum hesabı (veritabanında)
 
+2026-12-19'dan (`20261219120000_topluluk.sql`) beri:
+
 | Olay | Sonuç |
 |---|---|
 | Ekip panelden değer girer, "Yerinde doğrulandı" işaretli | `dogrulanmis`, kaynak `ekip` |
 | Ekip panelden değer girer, işaretsiz | `teyitsiz`, kaynak `ekip` |
-| Kullanıcı bildirimi, alan yok / `veri_yok` / `teyitsiz` | alan yeni değerle `teyitsiz` olur (son bildirim görünür) |
-| Kullanıcı bildirimi, alan `dogrulanmis` ve aynı değer | bildirim hemen `dogrulandi` olur, alan değişmez |
-| Kullanıcı bildirimi, alan `dogrulanmis` ve farklı değer | alan değişmez; kartta "Bu bilgiye itiraz var" |
-| Bildirim, sahibi dışında 2 farklı kişiden teyit alır | alan bildirimin değeriyle `dogrulanmis` olur (itiraz da böyle yer değiştirir) |
+| Kullanıcı düzenler (`alan_duzenle`) | yeni değer hemen görünür, `teyitsiz`; doğrulanmış eski değer `onceki_deger`'de kalır; `surum` artar |
+| Aynı değeri seçer | değişiklik yok |
+| Değeri giren dışında 2 kişi "Evet" (ve Evet > Hayır) | `dogrulanmis` |
+| 2 kişi "Hayır" | `dogrulanmis` ise `teyitsiz`'e düşer (kayıtta `dustu`); itiraz 2'nin altına inerse geri gelir |
+| Kullanıcı geri alır (30 sn içinde, başka işlem yoksa) ya da ekip geri alır | önceki değer **ve** durum geri gelir; geri alma da kayda geçer |
 
-Trigger'lar (`security definer`, `search_path = ''`):
-- `bildirim_hazirla`: tarih/durum istemciden alınmaz, nesne var olmalı.
-- `bildirim_sonrasi`: yukarıdaki tablo.
-- `teyit_hazirla`: **kişi kendi bildirimini teyit edemez**, sonuçlanmış bildirim teyit edilemez. Aynı kişinin ikinci teyidini UNIQUE kısıtı engeller.
-- `teyit_sonrasi`: 2 teyit, değeri doğrulanmış yapar.
-- `nesne_temizle`: silinen giriş/mekânın kayıtlarını temizler.
+Topluluk tabloları: `duzenlemeler` (geçmiş: eski ve yeni satır), `oylar` (alan + sürüm + kişi başına bir), `oy_gecmisi`, `anlik_oylar` ("Şu an nasıl?"; kimlik 24 saat sonra silinir), `etiket_tanimlari`, `etiket_kayitlari`, `oturum_guven`. Ek sütunlar: `alanlar.surum / onceki_deger / onceki_tarih`, `kriter_tanimlari.kullanici_duzenleyebilir`.
 
-Fonksiyonlar: `ekip_mi()`, `bekleyen_bildirimler()` (her ikisi de RPC ile çağrılabilir).
+Fonksiyonlar (`security definer`, `search_path = ''`):
+- **Herkes (anonim oturum):** `alan_duzenle`, `duzenleme_geri_al`, `oy_ver`, `anlik_oy_ver`, `etiket_sec`. Düzenleme ve oy, görülen `surum`'u da gönderir; değer bu arada değiştiyse reddedilir.
+- **Oturumsuz da:** `topluluk_ozeti()`: yalnızca sayılar ve "benim oyum"; kimlik dönmez.
+- **Ekip:** `topluluk_kaydi_listesi`, `topluluk_geri_al`, `oturumu_geri_al`. Kimlik yerine 8 haneli kod.
+- `ekip_mi()`. `bildirimler`, `teyitler` ve `bekleyen_bildirimler()` geçmiş için durur; yeni kayıt almaz.
+
+Aynı kurallar örnek veri modu için `src/lib/kaynak/ornekTopluluk.js`'te.
 
 ## Row Level Security
 
@@ -118,17 +122,19 @@ Tüm tablolarda RLS açık. Supabase'de anonymous sign-in oturumları da `authen
 | alanlar | herkes | yalnızca ekip ve trigger'lar |
 | kriter_tanimlari, filtre_tanimlari | herkes | ekip ekler ve günceller; silme yok |
 | degisiklik_kaydi | ekip | yalnızca trigger |
-| bildirimler | ekip (diğerleri `bekleyen_bildirimler()` ile, anonim_id'siz) | oturum açmış herkes, yalnızca `anonim_id = auth.uid()` ile |
-| teyitler | ekip | oturum açmış herkes, yalnızca `anonim_id = auth.uid()` ile |
+| bildirimler, teyitler | ekip | kapalı (geçmiş) |
+| duzenlemeler, oylar, oy_gecmisi, etiket_kayitlari | ekip | yalnızca fonksiyonlar |
+| anlik_oylar, oturum_guven | kimse | yalnızca fonksiyonlar |
+| etiket_tanimlari | herkes | ekip ekler ve günceller; silme yok |
 | hata_bildirimleri | ekip | herkes ekler (`cozuldu = false`); ekip günceller |
 | ekip_uyeleri | yalnızca `ekip_mi()` üzerinden | yalnızca SQL editöründen |
 
 ## Test
 
-`supabase/tests/senaryolar.sql`, kuralları gerçek Postgres'te dener: RLS, kendi bildirimini teyit, çift teyit, 2 teyitle doğrulama, itiraz, ekip yetkisi, silme. Supabase dışında çalıştırmak için önce `supabase/tests/supabase-iskelet.sql` (rolleri ve `auth.uid()`'yi taklit eder), sonra migration'lar ve `seed.sql` uygulanır. §11 tanım korumasını dener.
+`supabase/tests/senaryolar.sql`, kuralları gerçek Postgres'te dener: RLS, kendi bilgisini doğrulama, çift oy, 2 Evet / 2 Hayır, geri alma, hız sınırı, ekip yetkisi, silme. Hepsi tek komutla: `PGPORT=5433 supabase/tests/yerel-dene.sh` (yalnızca yerel sunucu). Supabase dışında çalıştırmak için önce `supabase/tests/supabase-iskelet.sql` (rolleri ve `auth.uid()`'yi taklit eder), sonra migration'lar ve `seed.sql` uygulanır. §11 tanım korumasını dener.
 
 Migration öncesi/sonrası karşılaştırma: `supabase/kontrol/veri-dokumu.sql` ve `tanim-dokumu.sql` (yalnızca SELECT) çıktılarıyla `npm run filtre-karsilastir -- once.json sonra.json sonra-tanim.json` kayıt sayılarını, alan satırlarını ve 8 filtrenin her mekândaki sonucunu karşılaştırır.
 
 ## Sınırlılık
 
-Tarayıcı verisi silinince yeni bir anonim kimlik oluşur. Bu nedenle teyit sistemi kötüye kullanıma karşı tamamen korunaklı değildir (SPEC §6.2).
+Tarayıcı verisi silinince yeni bir anonim kimlik oluşur. Bu nedenle doğrulama sistemi kötüye kullanıma karşı tamamen korunaklı değildir (SPEC §6.2).

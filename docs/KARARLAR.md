@@ -245,3 +245,35 @@ Dal `ui-yeniden`, 2026-12-19. Amaç: sade, tek işe odaklı arayüz. Denetim, do
 - **Önceki kararlardan değişenler:** kart paneli (K-2, üçüncü sütun), bina paneli kabuğu (K-4) ve giriş bandı (2026-12-11) yerini sayfalara bıraktı.
 - **Kabul betiği:** axe ölçümü sayfanın sonuna kaydırılarak yapılır; yapışkan çubuk o sırada altındaki bağlantıyı örterse "hedef boyutu" bulgusu kaydırma konumuna göre değişiyordu.
 - **Kodda kalanlar:** `puan.js` (önceki karar) ve yalnızca testlerin kullandığı bazı yardımcılar (`kartOzeti.js`, `kartGecisi.js`) mantık testleri değişmesin diye silinmedi.
+
+## Topluluk düzenlemesi (2026-12-19)
+
+Dal `topluluk`, henüz `main`'de değil. Plan: `docs/topluluk-plan.md`; canlıya geçiş: `docs/topluluk-canliya-gecis.md`; görüntüler: `docs/ekran/topluluk/`.
+
+**Ne aynı kaldı, ne değişti**
+- **Aynı:** bir değer, onu giren dışında **2 bağımsız kişi** (ya da ekibin yerinde kontrolü) doğrulayınca "Doğrulandı" olur. Doğrulanmamış bilgi hiçbir ihtiyacı "Uygun" yapmaz; `eslesme.js` ve `girisSirasi.js` değişmedi.
+- **Değişti:** doğrulanmış değerden farklı bir bilgi artık beklemez, hemen görünür ve alan "Doğrulanmadı" olur. Önceki değer altında küçük satırda kalır. Bunun bedeli: tek kişi, doğrulanmış bir bilgiyi geçici olarak "Bilgi eksik"e düşürebilir. Karşılığı: hız sınırı, "Son değişiklikler" ve tek tıkla geri alma.
+- **Ekip onay kuyruğu zaten yoktu.** "Bekleyen bildirimler" sekmesi yalnızca listeydi; yerini "Son değişiklikler" aldı.
+
+**Kurallar**
+- Düzenlenebilen 17 kriter seçeneklidir; bayrak panelden yönetilir. Sayılar, saatler ve giriş türü kapalı: yalnızca "Bu bilgi yanlış mı?".
+- Ekip dB ölçümü olan mekânda yoğun saat gürültüsü düzenlenemez ve oylanamaz; ölçüm doğrulanmamış olsa da. "Şu an nasıl?" açık kalır.
+- 2 "Hayır" → "Doğrulanmadı" + "Tartışmalı"; panelde ayrıca işaretlenir. Oylar değerin sürümüne bağlıdır: değer değişince eski oylar sayılmaz. İtiraz edenlerden biri vazgeçerse doğrulama geri gelir.
+- "Şu an nasıl?" iki saat görünür, kayıtlı bilgiyi ve eşleşmeyi değiştirmez. "Buraya gittin mi?" gürültüyü sormaz; gürültü anlıktır.
+- Hangi bilginin yanlış olduğu belli değilse (ihtiyaç birden çok yolla karşılanabiliyorsa) oy verilmez, seçim açılır.
+- Hız sınırı: 10 dakikada 10 düzenleme, 30 oy. Katkıları geri alınan oturumda 3 ve 10.
+- Serbest metin yalnızca sayfanın en altındaki "Hatalı bilgi bildir"de; yalnızca ekip okur.
+- "Bilgi ekle / düzelt" formu kalktı; "Bu bilgiyi biliyorum" ilgili satırın seçimini açar.
+
+**Testler canlıdan ayrıldı:** geliştirme sırasında yeni bir test dosyası yanlışlıkla `.env`'deki canlı Supabase'e bağlandı. Canlıda bir anonim oturum açıldı; `alan_duzenle` canlıda olmadığı için veri yazılmadı. Artık testler `.env` okumaz ve ağ isteği yapamaz (`vite.config.js`, `src/test/agYok.js`).
+
+### Gizlilik: Sena'nın onayına sunulacak
+
+Gizlilik sayfasının metni değişti (`src/metin/tr.js` → `gizlilik`). Onay istenen maddeler:
+1. **Yeni kaydedilenler:** düzenleme (eski ve yeni değer), evet/hayır cevapları (değiştirilirse eskisi de), hazır etiketler, "Şu an nasıl?" cevabı; hepsi tarih ve anonim kimlikle.
+2. **"Şu an nasıl?" cevabındaki kimlik 24 saat sonra silinir;** cevap kimliksiz kalır.
+3. **Diğer kayıtlarda kimlik proje sonuna kadar kalır** (en geç 31 Ocak 2027, elle: `supabase/kontrol/topluluk-sil.sql`). Gerekçe: kendi bilgisini doğrulamayı engellemek ve zararlı katkıları toplu geri almak.
+4. **Ekip kimliği değil, 8 karakterlik kısa kodu görür.** Aynı koda ait katkılar yan yana görülebilir.
+5. **Gizli puan:** anonim kimlik başına, yalnızca hız sınırını belirleyen bir sayı. Sayfada yazıyor; kişiye gösterilmiyor.
+6. **Ses ölçümü:** "Oyuma ekle" denirse yalnızca kategori ve saat kaydedilir.
+7. **Turnstile** şimdilik kapalı. Açılırsa Cloudflare teknik bilgi (IP, tarayıcı) işleyebilir; sayfaya bölüm kendiliğinden eklenir.
