@@ -28,7 +28,7 @@ export default function HataFormu({ mekan, kapat }) {
 
   return (
     <form className="katki-formu" onSubmit={gonder} aria-labelledby={`${kimlik}-baslik`}>
-      <h4 id={`${kimlik}-baslik`}>{METIN.hata.baslik}</h4>
+      <h3 id={`${kimlik}-baslik`}>{METIN.hata.baslik}</h3>
       <div className="form-alani">
         <label htmlFor={`${kimlik}-aciklama`}>{METIN.hata.aciklama}</label>
         <textarea

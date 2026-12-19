@@ -1,24 +1,94 @@
 /* Harita, işaretçiler, lejant. Renk, yazı ve boşluk yalnızca tokenlar.css'ten. */
-/* ---------- Harita sayfası ---------- */
-/* Ana sayfa ve kart: büyük gövde yazısı (panel etkilenmez). */
-.harita-sayfasi {
-  position: relative;
-  font-size: var(--y-govde);
-}
-
-.harita-alani {
+/* ---------- Harita görünümü: dar ekranda tek sütun, ≥ 1024 px'te solda liste, sağda harita ---------- */
+.harita-kutu {
   position: relative;
 }
 
-/* Harita belge akışında sabit yükseklikte; sayfa kaydırması için altında ve üstünde yer kalır. */
 .harita-kapsayici {
   position: relative;
-  height: min(70dvh, 44rem);
-  min-height: 20rem;
-  border-top: var(--cizgi-ince) solid var(--cizgi);
-  border-bottom: var(--cizgi-ince) solid var(--cizgi);
+  height: min(68dvh, 40rem);
+  min-height: 18rem;
+  overflow: hidden;
+  border: var(--cizgi-ince) solid var(--cizgi);
+  border-radius: var(--r-yuzey);
 }
 
+/* Yapışkan seçim çubuğu ve alt sayfa haritanın üstünde kalsın: Leaflet kendi katmanında. */
+.campus-map {
+  isolation: isolate;
+}
+
+@media (min-width: 1024px) {
+  .harita-duzeni {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+    align-items: start;
+    gap: var(--b5);
+  }
+
+  .harita-cerceve {
+    position: sticky;
+    top: 4.5rem;
+  }
+
+  .harita-kapsayici {
+    height: max(24rem, calc(100dvh - 10rem));
+  }
+}
+
+/* ---------- Alt sayfa: seçilen bina ve mekânları ---------- */
+.alt-sayfa {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 1200;
+  max-height: 55dvh;
+  padding: var(--b4);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-top: var(--cizgi-kalin) solid var(--kenar);
+  border-radius: var(--r-yuzey) var(--r-yuzey) 0 0;
+  background: var(--zemin);
+}
+
+@media (min-width: 1024px) {
+  .alt-sayfa {
+    position: absolute;
+    inset: auto var(--b3) var(--b3);
+    max-height: 60%;
+    border: var(--cizgi-kalin) solid var(--kenar);
+    border-radius: var(--r-yuzey);
+  }
+}
+
+/* Kısa ekranda ve büyük yazıda haritanın altında, akışta (K-2). */
+@media (max-height: 32rem) and (max-width: 1023px) {
+  .alt-sayfa {
+    position: static;
+    max-height: none;
+  }
+}
+
+.alt-sayfa-ust {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--b3);
+  margin-bottom: var(--b3);
+}
+
+.alt-sayfa h2 {
+  margin: 0;
+  font-size: var(--y-orta);
+}
+
+.alt-sayfa-eylemler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--b2);
+  margin-top: var(--b3);
+}
+
+/* ---------- Leaflet ---------- */
 .campus-map {
   width: 100%;
   height: 100%;
@@ -42,8 +112,8 @@
 }
 
 /* Yakınlaştırma düğmeleri: 44 px dokunma hedefi */
-.leaflet-touch .leaflet-bar a,
-.leaflet-bar a {
+.leaflet-container .leaflet-bar a,
+.leaflet-touch.leaflet-container .leaflet-bar a {
   width: 44px;
   height: 44px;
   line-height: 44px;
@@ -89,7 +159,6 @@
   cursor: pointer;
 }
 
-
 .isaret-bina {
   background: var(--vurgu);
   border-color: var(--vurgu);
@@ -98,7 +167,7 @@
 
 .isaret-rozet {
   padding: 0 var(--b2);
-  border-radius: 999px;
+  border-radius: var(--r-tam);
   background: var(--yuzey);
   color: var(--vurgu);
 }
@@ -107,7 +176,7 @@
   min-height: 30px;
   padding: var(--b1) var(--b1);
   border-color: var(--metin);
-  border-radius: 999px;
+  border-radius: var(--r-tam);
   color: var(--metin);
 }
 
@@ -117,7 +186,7 @@
   color: var(--vurgu-ustu);
 }
 
-/* Önerilen giriş: kalın lacivert kenar + "Önerilen" yazısı (yalnızca renk değil) */
+/* Önerilen giriş: kalın kenar + "Önerilen" yazısı (yalnızca renk değil) */
 .isaret-giris.onerilen {
   border-width: 4px;
   border-color: var(--vurgu);
@@ -129,7 +198,7 @@
   outline-offset: 0;
 }
 
-/* Mekân işaretçisi: simge; ad yalnızca üzerine gelince, odakta ya da kartı açıkken (B-09).
+/* Mekân işaretçisi: simge; ad yalnızca üzerine gelince, odakta ya da seçiliyken (B-09).
    Ad görsel olarak gizlenir ama erişilebilir adın parçası kalır. */
 .isaret-mekan {
   justify-content: center;
@@ -158,35 +227,25 @@
 /* Açılan ad komşu işaretçilerin üstünde kalsın (Leaflet z-index'i satır içi verir). */
 .leaflet-marker-icon.isaret-kok:hover,
 .leaflet-marker-icon.isaret-kok:focus,
-.leaflet-marker-icon.isaret-kok:has(.etiket-acik) {
+.leaflet-marker-icon.isaret-kok:has(.etiket-acik),
+.leaflet-marker-icon.isaret-kok:has(.vurgulu) {
   z-index: 10000 !important;
 }
 
-.harita-cerceve {
-  position: relative;
-}
-
-/* Masaüstünde sol üstte, yakınlaştırma düğmelerinin sağında: kart (sağda) örtmesin. */
 .harita-lejant {
-  position: absolute;
-  top: 10px;
-  left: 56px;
-  z-index: 1000;
-  max-width: min(22rem, calc(100% - 66px));
-  padding: 0;
-  border: var(--cizgi-kalin) solid var(--vurgu);
-  border-radius: var(--r-kucuk);
+  margin-top: var(--b3);
+  border: var(--cizgi-ince) solid var(--cizgi);
+  border-radius: var(--r-yuzey);
   background: var(--yuzey);
   font-size: var(--y-kucuk);
 }
 
 .harita-lejant summary {
-  display: flex;
-  align-items: center;
   min-height: var(--hedef);
   padding: 0 var(--b3);
-  font-weight: var(--agir-kalin);
-  cursor: pointer;
+  color: var(--vurgu);
+  font-weight: var(--agir-orta);
+  line-height: var(--hedef);
 }
 
 .harita-lejant ul {
@@ -213,7 +272,6 @@
   flex: 0 0 auto;
   justify-content: center;
   min-width: 2.25rem;
-  box-shadow: none;
   cursor: default;
 }
 
@@ -243,7 +301,6 @@
   background: var(--zemin);
   border: var(--cizgi-ince) solid var(--kenar);
   color: var(--ikincil);
-  box-shadow: none;
   font-weight: 400;
 }
 
@@ -256,67 +313,26 @@
   z-index: 0 !important;
 }
 
-/* Popup'lar */
-.bina-popup h3,
+/* Listede üzerine gelinen ya da seçili olan: kalın halka */
+.isaret.vurgulu {
+  outline: 4px solid var(--vurgu);
+  outline-offset: 2px;
+}
+
+.isaret .plaka-sekil {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+/* Dolu yeşil işaretçide daire ters renkte: şekil seçilsin. */
+.isaret.sonuc-uygun .plaka-sekil {
+  border-color: var(--uygun-zemin);
+  background: var(--uygun-zemin);
+  color: var(--uygun-metin);
+}
+
+/* Popup'lar (girişler) */
 .giris-popup h3 {
   margin: 0 0 var(--b1);
   font-size: var(--y-govde);
-}
-
-.bina-popup-sayi {
-  margin: 0 0 var(--b2);
-}
-
-.kat-grubu h5 {
-  margin: var(--b2) 0 var(--b1);
-  font-size: var(--y-kucuk);
-}
-
-.kat-grubu ul {
-  margin: 0;
-  padding-left: var(--b4);
-}
-
-.kat-grubu li {
-  min-height: 32px;
-  padding: var(--b1) 0;
-}
-
-.bina-popup .dugme {
-  margin-top: var(--b2);
-}
-
-.kriter-listesi {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.kriter-listesi > li {
-  padding: var(--b2) 0;
-  border-bottom: var(--cizgi-ince) solid var(--cizgi);
-}
-
-.kriter-listesi.kompakt > li {
-  padding: var(--b1) 0;
-}
-
-.kriter-etiket {
-  font-weight: var(--agir-orta);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition: none !important;
-    animation: none !important;
-    scroll-behavior: auto !important;
-  }
-
-  .leaflet-zoom-anim .leaflet-zoom-animated,
-  .leaflet-fade-anim .leaflet-tile,
-  .leaflet-fade-anim .leaflet-popup {
-    transition: none !important;
-  }
 }

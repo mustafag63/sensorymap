@@ -2,10 +2,11 @@ import { Suspense, lazy } from 'react'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import VeriSaglayici from './components/VeriSaglayici.jsx'
 import Duzen from './components/Duzen.jsx'
-import HaritaSayfasi from './pages/HaritaSayfasi.jsx'
+import KaydirmaYonetimi from './components/KaydirmaYonetimi.jsx'
+import BulSayfasi from './pages/BulSayfasi.jsx'
 import BulunamadiSayfasi from './pages/BulunamadiSayfasi.jsx'
-import MekanKarti from './components/kart/MekanKarti.jsx'
-import BinaPaneli from './components/BinaPaneli.jsx'
+import MekanSayfasi from './pages/MekanSayfasi.jsx'
+import BinaSayfasi from './pages/BinaSayfasi.jsx'
 import HakkindaSayfasi from './pages/HakkindaSayfasi.jsx'
 import GizlilikSayfasi from './pages/GizlilikSayfasi.jsx'
 import { METIN } from './sabitler.js'
@@ -17,14 +18,17 @@ export default function App() {
   return (
     <BrowserRouter>
       <VeriSaglayici>
+        <KaydirmaYonetimi />
         <Routes>
           <Route element={<Duzen />}>
-            <Route path="/" element={<HaritaSayfasi />}>
-              <Route path="mekan/:id" element={<MekanKarti />} />
-              <Route path="bina/:id" element={<BinaPaneli />} />
-            </Route>
+            <Route path="/" element={<BulSayfasi />} />
+            <Route path="mekan/:id" element={<MekanSayfasi />} />
+            <Route path="bina/:id" element={<BinaSayfasi />} />
             <Route path="hakkinda" element={<HakkindaSayfasi />} />
             <Route path="gizlilik" element={<GizlilikSayfasi />} />
+            <Route path="*" element={<BulunamadiSayfasi />} />
+          </Route>
+          <Route element={<Duzen panel />}>
             <Route
               path="panel"
               element={
@@ -33,7 +37,6 @@ export default function App() {
                 </Suspense>
               }
             />
-            <Route path="*" element={<BulunamadiSayfasi />} />
           </Route>
         </Routes>
       </VeriSaglayici>

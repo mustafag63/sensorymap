@@ -201,7 +201,7 @@ export default function SesOlcumu({ kayitli = null }) {
   const olcuyor = durum === 'olcuyor'
   return (
     <section className="ses-olcumu" aria-labelledby="ses-baslik">
-      <h4 id="ses-baslik">{S.baslik}</h4>
+      <h3 id="ses-baslik">{S.baslik}</h3>
       <p id="ses-gizlilik" className="ses-gizlilik">
         {S.gizlilik}
       </p>

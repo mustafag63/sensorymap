@@ -1,30 +1,23 @@
 import { useMemo } from 'react'
-import { useLocation, useNavigate } from 'react-router'
 import { Marker } from 'react-leaflet'
 import { mekanIkonu } from './ikonlar.js'
-import { kartGecisi } from '../../lib/kartGecisi.js'
+import { useVurgu } from './useVurgu.js'
 
-export default function MekanIsaretcisi({ mekan, sonuc, secili = false }) {
-  const navigate = useNavigate()
-  const location = useLocation()
+/** sec(): alt sayfayı bu mekân en üstte açar (adı da işaretçide görünür, B-09). */
+export default function MekanIsaretcisi({ mekan, sonuc, secili = false, vurgulu, sec }) {
   const ikon = useMemo(() => mekanIkonu(mekan, sonuc, secili), [mekan, sonuc, secili])
-  const ac = () => {
-    const { to, ...secenek } = kartGecisi(mekan.id, location)
-    navigate(to, secenek)
-  }
-
+  const ref = useVurgu(vurgulu, ikon)
   return (
     <Marker
+      ref={ref}
       position={[mekan.enlem, mekan.boylam]}
       icon={ikon}
       eventHandlers={{
-        click: ac,
-        // Leaflet işaretçiye role="button" verir ama Enter/Space'i işlemez.
+        click: sec,
         keydown: (e) => {
-          if (e.originalEvent.key === 'Enter' || e.originalEvent.key === ' ') {
-            e.originalEvent.preventDefault()
-            ac()
-          }
+          if (e.originalEvent.key !== 'Enter' && e.originalEvent.key !== ' ') return
+          e.originalEvent.preventDefault()
+          sec()
         },
       }}
     />

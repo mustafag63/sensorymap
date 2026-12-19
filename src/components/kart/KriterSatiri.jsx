@@ -4,26 +4,32 @@ import { durumu } from '../../lib/dizin.js'
 import { degerKaynagi } from '../../lib/kartOzeti.js'
 import { gorunenDeger } from '../../lib/gorunenDeger.js'
 import { METIN, kisaTarih, tarihMetni } from '../../sabitler.js'
-import DurumRozeti from '../DurumRozeti.jsx'
+import OzellikSatiri from '../OzellikSatiri.jsx'
+
+/** Değerin kaynağı: kim, ne zaman ("Ekip yerinde kontrol etti · 3 Ara"). */
+export function Kaynak({ alan }) {
+  const kaynak = degerKaynagi(alan)
+  return kaynak && <p className="kriter-kaynak">{METIN.kart.kaynak[kaynak](kisaTarih(alan.guncelleme))}</p>
+}
 
 /**
- * Bir kriterin etiketi, değeri, durum rozeti ve (varsa) uyarı/ölçüm zamanı. children: teyit/itiraz alanı.
+ * Bir kriterin etiketi, değeri, güvenilirliği, kaynağı ve (varsa) uyarısı. children: doğrulama/itiraz alanı.
  * notlar: METIN.kart.gurultuNot anahtarları (yoğun saat gürültüsü için ±3 dB notları).
  */
 export default function KriterSatiri({ kriter, alan, notlar = [], children }) {
   const { tanim } = useVeri().dizin
   const { degerMetni } = tanim
-  const metin = alan?.deger != null ? gorunenDeger(tanim, kriter.anahtar, alan.deger) : degerMetni(kriter.anahtar, alan?.deger)
   const sinir = sinirDisi(kriter, alan?.deger)
   const cihaz = olcumCihaziEtiketi(alan?.olcum_cihazi)
 
   return (
-    <li className="kriter-satiri">
-      <div className={`kriter-ust${kriter.tip === 'metin' ? ' uzun-deger' : ''}`}>
-        <span className="kriter-etiket">{kriter.etiket}</span>
-        <span className="kriter-deger">{metin ?? '—'}</span>
-        <DurumRozeti durum={durumu(alan)} />
-      </div>
+    <OzellikSatiri
+      ozellik={kriter.anahtar}
+      etiket={kriter.etiket}
+      deger={alan?.deger != null ? gorunenDeger(tanim, kriter.anahtar, alan.deger) : null}
+      durum={durumu(alan)}
+      uzun={kriter.tip === 'metin'}
+    >
       {sinir && (
         <p className="kriter-uyari">
           ⚠{' '}
@@ -32,9 +38,7 @@ export default function KriterSatiri({ kriter, alan, notlar = [], children }) {
             : METIN.kart.sinirFazla(degerMetni(kriter.anahtar, String(sinir.enFazla)))}
         </p>
       )}
-      {degerKaynagi(alan) && (
-        <p className="kriter-kaynak">{METIN.kart.pratik.kaynak[degerKaynagi(alan)](kisaTarih(alan.guncelleme))}</p>
-      )}
+      <Kaynak alan={alan} />
       {notlar.map((n) => (
         <p key={n} className="kriter-not">
           {METIN.kart.gurultuNot[n]}
@@ -47,6 +51,6 @@ export default function KriterSatiri({ kriter, alan, notlar = [], children }) {
         </p>
       )}
       {children}
-    </li>
+    </OzellikSatiri>
   )
 }

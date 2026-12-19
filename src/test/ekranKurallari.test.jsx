@@ -51,7 +51,7 @@ describe('teyitsiz ya da eksik veri ✓ olmaz', () => {
         const d = dizin()
         const beklenen = mekanEslesmesi(d.mekan(id), f, d, d.tanim)
         const kap = await ciz(adres(`/mekan/${id}`, f))
-        const ozet = kap.querySelector('.mekan-karti .ihtiyac-ozeti')
+        const ozet = kap.querySelector('.mekan-sayfasi .sonuc-kutusu')
         const rozet = ozet.querySelector('.sonuc-rozeti').textContent
         if (beklenen.sonuc === 'uygun') expect(rozet).toContain('✓')
         else expect(rozet).not.toContain('✓')
@@ -79,15 +79,15 @@ describe('teyitsiz ya da eksik veri ✓ olmaz', () => {
 describe('önerilen giriş kuralı', () => {
   it('yalnızca teyitsiz basamaksız giriş varsa önerilen giriş yok, sabit uyarı var', async () => {
     const kap = await ciz('/mekan/1')
-    const kart = kap.querySelector('.mekan-karti')
-    expect(kart.textContent).not.toContain(METIN.kart.onerilenGiris)
+    const kart = kap.querySelector('.mekan-sayfasi')
+    expect(kart.textContent).not.toContain(METIN.bina.onerilenGiris)
     expect(kart.textContent).toContain(METIN.kart.dogrulanmisGirisYok)
   })
 
   it('doğrulanmış basamaksız giriş önerilir, basamaklı önerilmez', async () => {
     const kap = await ciz('/mekan/2')
-    const kart = kap.querySelector('.mekan-karti')
-    expect(kart.textContent).toContain(METIN.kart.onerilenGiris)
+    const kart = kap.querySelector('.mekan-sayfasi')
+    expect(kart.textContent).toContain(METIN.bina.onerilenGiris)
     expect(kart.textContent).toContain('Basamaksız kapı')
     expect(kart.textContent).not.toContain(METIN.kart.dogrulanmisGirisYok)
   })
@@ -123,14 +123,13 @@ describe('güvenilirlik etiketi (K-1)', () => {
 })
 
 describe('ihtiyaç seçimi (K-1)', () => {
-  it('seçili ihtiyaçta ✓ yok; seçili olduğu aria-pressed ve "Seçili" sözcüğüyle belli', async () => {
+  it('seçili ihtiyaçta ✓ yok; seçili olduğu aria-pressed ve kutuyla belli', async () => {
     const kap = await ciz('/?f=sessiz,basamaksiz')
     const dugmeler = [...kap.querySelectorAll('.ihtiyac-secici button.ihtiyac')]
     expect(dugmeler.length).toBeGreaterThan(0)
     for (const d of dugmeler) {
       expect(d.textContent).not.toContain('✓')
-      const basili = d.getAttribute('aria-pressed') === 'true'
-      expect(d.querySelector('.ihtiyac-isaret').textContent).toBe(basili ? METIN.ihtiyac.seciliIsaret : METIN.ihtiyac.secIsaret)
+      expect(d.querySelector('.ihtiyac-kutu')).not.toBeNull()
     }
     expect(dugmeler.filter((d) => d.getAttribute('aria-pressed') === 'true')).toHaveLength(2)
   })
@@ -178,11 +177,11 @@ describe('sonuç listesi (K-1)', () => {
 describe('mekân kartı (K-1)', () => {
   it.each([1, 2, 3])('ihtiyaç seçilmemişken kartta "Uygun" sözcüğü ve ✓ yok; olgu satırları var (mekân %i)', async (id) => {
     const kap = await ciz(`/mekan/${id}`)
-    const kart = kap.querySelector('.mekan-karti')
+    const kart = kap.querySelector('.mekan-sayfasi')
     for (const d of kart.querySelectorAll('[hidden]')) d.removeAttribute('hidden')
     expect(kart.textContent).not.toMatch(/\bUygun\b/)
     expect(kart.textContent).not.toContain('✓')
-    expect(kart.querySelectorAll('.kart-ozet .olgu-satiri [data-guven]').length).toBeGreaterThan(2)
+    expect(kart.querySelectorAll('.kriter-satiri [data-guven]').length).toBeGreaterThan(2)
   })
 
   it.each(FILTRE_KUMELERI)('kartta ✓ yalnızca uygunluğu "uygun" olan öğede (f=%s)', async (...f) => {
@@ -191,19 +190,19 @@ describe('mekân kartı (K-1)', () => {
 
   it('plakanın altında Bilgi eksik ↔ Uygun değil farkını anlatan cümle', async () => {
     const kap = await ciz('/mekan/3?f=sessiz')
-    const sonuc = kap.querySelector('.kart-ozet [data-uygunluk]').dataset.uygunluk
+    const sonuc = kap.querySelector('.sonuc-kutusu [data-uygunluk]').dataset.uygunluk
     expect(kap.querySelector('.plaka-aciklama').textContent).toBe(SONUC_GRUPLARI[sonuc].aciklama)
   })
 
   it.each([1, 2, 3])('kartın görünen metninde "teyit" kökü yok (mekân %i)', async (id) => {
     const kap = await ciz(`/mekan/${id}?f=sessiz,basamaksiz,asansor`)
     for (const d of kap.querySelectorAll('[hidden]')) d.removeAttribute('hidden')
-    expect(kap.querySelector('.mekan-karti').textContent).not.toMatch(/teyit/i)
+    expect(kap.querySelector('.mekan-sayfasi').textContent).not.toMatch(/teyit/i)
   })
 })
 
 describe('asansör "Sığıyor / Sığmıyor" satırında güvenilirlik etiketi', () => {
-  const satir = (kap) => kap.querySelector('.olgu-alt-tekerlekli')
+  const satir = (kap) => kap.querySelector('[aria-labelledby="detay-kat"] [data-ozellik="asansor_tekerlekli"]')
   it('doğrulanmış değer: "Sığmıyor" ve "Doğrulandı" aynı satırda', async () => {
     const s = satir(await ciz('/mekan/2'))
     expect(s.textContent).toContain('Sığmıyor')
@@ -243,29 +242,33 @@ describe('listede uygun ihtiyaçlar özetlenir (B-12)', () => {
   })
   it('kartta her ihtiyaç tek tek kalır', async () => {
     const kap = await ciz(adres('/mekan/2', F))
-    expect(kap.querySelectorAll('.mekan-karti .ihtiyac-durumu').length).toBe(F.length)
+    expect(kap.querySelectorAll('.mekan-sayfasi .ihtiyac-durumu').length).toBe(F.length)
   })
 })
 
-describe('asansör ölçüleri özette (B-07)', () => {
-  it('kat satırının altında sandalye, kabin ve kapı; doğrulanmamış ölçü işaretli', async () => {
+describe('asansör ölçüleri kat erişiminde (B-07)', () => {
+  it('sandalye ve kapı ölçüsü katlı bölüme inmeden görünür; doğrulanmamış ölçü işaretli', async () => {
     const kap = await ciz('/mekan/2')
-    const alt = kap.querySelector('.olgu-alt').textContent
-    expect(alt).toContain('Sığmıyor')
-    expect(alt).toMatch(/Kapı 80 cm \(doğrulanmadı\)/)
+    const kat = kap.querySelector('[aria-labelledby="detay-kat"]')
+    expect(kat.textContent).toContain('Sığmıyor')
+    const kapi = kat.querySelector('[data-ozellik="asansor_kapi_cm"]')
+    expect(kapi.textContent).toContain('80 cm')
+    expect(kapi.querySelector('[data-guven]').dataset.guven).toBe('teyitsiz')
   })
 })
 
-describe('katkı eylemleri kartta görünür (K-3)', () => {
-  const biliyorumDugmeleri = (kap) => [...kap.querySelectorAll('.kart-ozet button.biliyorum')]
+describe('katkı eylemleri mekân sayfasında görünür (K-3)', () => {
+  const biliyorumDugmeleri = (kap) => [...kap.querySelectorAll('.katkilar button.biliyorum')]
 
-  it('her "Bilgi eksik" ihtiyacın yanında "Bu bilgiyi biliyorum" var, diğerlerinde yok', async () => {
+  it('her "Bilgi eksik" ihtiyaç için "Bu bilgiyi biliyorum" var, diğerleri için yok; katlı değil', async () => {
     const kap = await ciz('/mekan/1?f=basamaksiz,sessiz,floresan_yok')
-    for (const li of kap.querySelectorAll('.kart-ozet .ihtiyac-durumu')) {
-      const var_ = !!li.querySelector('button.biliyorum')
-      expect(var_, li.textContent).toBe(li.dataset.uygunluk === 'eksik')
-    }
-    expect(biliyorumDugmeleri(kap).length).toBeGreaterThan(0)
+    const d = dizin()
+    const eksik = mekanEslesmesi(d.mekan(1), ['basamaksiz', 'sessiz', 'floresan_yok'], d, d.tanim)
+      .detay.filter((x) => x.sonuc !== 'saglar' && x.sonuc !== 'saglamaz')
+      .map((x) => x.filtre.anahtar)
+    expect(eksik.length).toBeGreaterThan(0)
+    expect(biliyorumDugmeleri(kap).map((b) => b.closest('li').dataset.ihtiyac)).toEqual(eksik)
+    for (const b of biliyorumDugmeleri(kap)) expect(b.closest('[hidden]')).toBeNull()
   })
 
   it('"Bu bilgiyi biliyorum" formu eksik kriter seçili açar; odak değer alanında', async () => {
@@ -280,11 +283,8 @@ describe('katkı eylemleri kartta görünür (K-3)', () => {
     expect(document.activeElement.id).toMatch(/-deger$/)
   })
 
-  it('listedeki bağlantı ve doğrudan adres (?bildir=) formu aynı seçimle açar', async () => {
-    let kap = await ciz('/?f=basamaksiz')
-    const a = kap.querySelector('.sonuc-listesi a.biliyorum-baglantisi')
-    expect(a.getAttribute('href')).toMatch(/^\/mekan\/\d+\?f=basamaksiz&bildir=basamaksiz$/)
-    kap = await ciz('/mekan/1?f=basamaksiz&bildir=basamaksiz')
+  it('doğrudan adres (?bildir=) formu aynı seçimle açar', async () => {
+    const kap = await ciz('/mekan/1?f=basamaksiz&bildir=basamaksiz')
     const [hedef, kriter] = kap.querySelectorAll('.katki-formu select')
     expect([hedef.value, kriter.value]).toEqual(['giris:11', 'basamaksiz'])
   })
@@ -315,47 +315,89 @@ describe('ses ölçümü kayıtlı kategoriyle yan yana (dB yok)', () => {
   })
 })
 
-describe('bina paneli /bina/:id (K-4)', () => {
+describe('bina sayfası /bina/:id (K-4)', () => {
   it('doğrudan bağlantıyla açılır; başlık bina adı, odak başlıkta, sayfa başlığı bina adı', async () => {
     const kap = await ciz('/bina/2')
-    const h2 = kap.querySelector('.bina-paneli h2')
-    expect(h2.textContent).toBe('Doğrulanmış Bina')
-    expect(document.activeElement).toBe(h2)
+    const h1 = kap.querySelector('.bina-sayfasi h1')
+    expect(h1.textContent).toBe('Doğrulanmış Bina')
+    expect(document.activeElement).toBe(h1)
     expect(document.title).toMatch(/^Doğrulanmış Bina – /)
   })
 
   it('doğrulanmış basamaksız giriş varsa "Önerilen giriş" o; diğer girişler ayrı başlıkta', async () => {
     const kap = await ciz('/bina/2')
-    const [onerilen, diger] = kap.querySelectorAll('.bina-paneli section[aria-labelledby^="bina-"]')
-    expect(onerilen.querySelector('h3').textContent).toBe(METIN.bina.onerilenGiris)
-    expect(onerilen.querySelector('h4').textContent).toBe('Basamaksız kapı')
-    expect(diger.querySelector('h3').textContent).toBe(METIN.bina.digerGirisler(1))
-    expect(diger.textContent).toContain('Basamaklı kapı')
+    const [onerilen, diger] = kap.querySelectorAll('.bina-sayfasi .giris-blogu')
+    expect(onerilen.querySelector('h3').textContent).toBe(`${METIN.bina.onerilenGiris}: Basamaksız kapı`)
+    expect(diger.querySelector('h3').textContent).toBe('Basamaklı kapı')
+    expect(kap.querySelector('.diger-girisler .ara-baslik').textContent).toBe(METIN.bina.digerGirisler(1))
   })
 
   it('doğrulanmış erişilebilir giriş yoksa "Önerilen giriş" yok, sabit metin var', async () => {
-    const kap = await ciz('/bina/1')
-    const panel = kap.querySelector('.bina-paneli')
-    expect(panel.textContent).not.toContain(METIN.bina.onerilenGiris)
-    expect(panel.textContent).toContain('Bu bina için doğrulanmış erişilebilir giriş bilgisi yok')
+    const sayfa = (await ciz('/bina/1')).querySelector('.bina-sayfasi')
+    expect(sayfa.textContent).not.toContain(METIN.bina.onerilenGiris)
+    expect(sayfa.textContent).toContain('Bu bina için doğrulanmış erişilebilir giriş bilgisi yok')
   })
 
-  it('bina panelinde ✓, dB ve "teyit" yok; mekânlar karta bağlanır', async () => {
-    const kap = await ciz('/bina/2')
-    const panel = kap.querySelector('.bina-paneli')
-    expect(panel.textContent).not.toContain('✓')
-    expect(panel.textContent).not.toMatch(/dB|teyit/i)
-    expect([...panel.querySelectorAll('a[href^="/mekan/"]')].map((a) => a.textContent).sort()).toEqual(['Sınır oda', 'Doğrulanmamış oda'].sort())
+  it('bina sayfasında ✓, dB ve "teyit" yok; mekânlar sayfalarına bağlanır', async () => {
+    const sayfa = (await ciz('/bina/2')).querySelector('.bina-sayfasi')
+    expect(sayfa.textContent).not.toContain('✓')
+    expect(sayfa.textContent).not.toMatch(/dB|teyit/i)
+    expect([...sayfa.querySelectorAll('a[href^="/mekan/"] .sonuc-ad')].map((a) => a.textContent).sort()).toEqual(['Sınır oda', 'Doğrulanmamış oda'].sort())
   })
 
-  it('kartta bina adı bina paneline bağlantı', async () => {
+  it('mekân sayfasında bina adı bina sayfasına bağlantı', async () => {
     const kap = await ciz('/mekan/2')
-    expect(kap.querySelector('.kart-bina a').getAttribute('href')).toBe('/bina/2')
+    expect(kap.querySelector('.detay-alt a').getAttribute('href')).toBe('/bina/2')
   })
 
-  it('Esc paneli kapatır', async () => {
-    const kap = await ciz('/bina/2')
-    await act(async () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })))
-    expect(kap.querySelector('.bina-paneli')).toBeNull()
+  it('"Geri" aynı ihtiyaçlarla ana ekrana götürür', async () => {
+    const kap = await ciz('/bina/2?f=sessiz')
+    const geri = kap.querySelector('.geri-baglantisi')
+    expect(geri.getAttribute('href')).toBe('/?f=sessiz')
+    await act(async () => geri.click())
+    expect(kap.querySelector('.bina-sayfasi')).toBeNull()
+    expect(kap.querySelector('.ihtiyac[aria-pressed="true"]').id).toBe('ihtiyac-sessiz')
+  })
+})
+
+describe('sonuç bölümleri (2026-12 yeniden tasarım)', () => {
+  it('"Uygun değil" varsayılan kapalı; düğmesi aria-expanded ile açar', async () => {
+    const kap = await ciz('/?f=sessiz')
+    const grup = kap.querySelector('.grup-uygun_degil')
+    const dugme = grup.querySelector('button')
+    expect(dugme.getAttribute('aria-expanded')).toBe('false')
+    expect(grup.querySelector('.sonuc-ogesi')).toBeNull()
+    window.history.replaceState(null, '', '/?f=sessiz') // sayfa güncel parametreleri adres çubuğundan okur
+    await act(async () => dugme.click())
+    window.history.replaceState(null, '', '/')
+    expect(dugme.getAttribute('aria-expanded')).toBe('true')
+    expect(grup.textContent).toContain('Sınır oda')
+  })
+
+  it('sonuç satırı tek bağlantıdır; doğrulanmamış ihtiyaç ✓ almaz, durumu yazıyla da söylenir', async () => {
+    const kap = await ciz('/?f=floresan_yok')
+    const satir = [...kap.querySelectorAll('.sonuc-ogesi')].find((li) => li.textContent.includes('Sakin oda'))
+    expect(satir.querySelectorAll('a, button')).toHaveLength(1)
+    expect(satir.textContent).not.toContain('✓')
+    const ihtiyac = satir.querySelector('.ihtiyac-durumu')
+    expect(ihtiyac.dataset.uygunluk).toBe('eksik')
+    expect(ihtiyac.textContent).toContain(METIN.ihtiyacIsaretleri.teyitsiz.kisa)
+  })
+
+  it('hepsini karşılayan mekân yoksa seçili ihtiyaçlar tek tek kaldırılabilir', async () => {
+    const kap = await ciz('/?f=sessiz,basamaksiz')
+    expect(kap.querySelector('.grup-uygun')).toBeNull()
+    expect(kap.querySelector('.liste-notu').textContent).toContain(METIN.liste.uygunYokNotu)
+    const cipler = [...kap.querySelectorAll('.kaldir-cipleri button')]
+    expect(cipler.map((b) => b.getAttribute('aria-label'))).toEqual([expect.stringContaining('Basamaksız'), expect.stringContaining('Sessiz')])
+  })
+
+  it('her sayfada tek h1', async () => {
+    for (const yol of ['/', '/?f=sessiz', '/mekan/1?f=sessiz', '/bina/2']) {
+      const kap = await ciz(yol)
+      expect(kap.querySelectorAll('h1'), yol).toHaveLength(1)
+      acik.kapat()
+      acik = null
+    }
   })
 })

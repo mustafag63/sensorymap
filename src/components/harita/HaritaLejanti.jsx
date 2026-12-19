@@ -1,4 +1,5 @@
 import { METIN } from '../../sabitler.js'
+import { UygunlukSekli } from '../SonucRozeti.jsx'
 import { BASAMAKSIZ_SVG, KAPI_SVG, MEKAN_SVG } from './ikonlar.js'
 
 const H = METIN.harita
@@ -10,8 +11,9 @@ const L = H.lejantOgeler
  */
 export default function HaritaLejanti() {
   const svg = (s) => <span aria-hidden="true" dangerouslySetInnerHTML={{ __html: s }} />
-  const ornek = (sinif) => (
-    <span className={`isaret ${sinif} lejant-ornek`} aria-hidden="true">
+  const ornek = (sinif, sonuc) => (
+    <span className={`isaret ${sinif}${sonuc ? ` sonuc-${sonuc}` : ''} lejant-ornek`} aria-hidden="true">
+      {sonuc && <UygunlukSekli sonuc={sonuc} />}
       {svg(MEKAN_SVG)}
     </span>
   )
@@ -26,9 +28,9 @@ export default function HaritaLejanti() {
           {L.bina}
         </li>
         <li>{ornek('isaret-mekan')} {L.mekan}</li>
-        <li>{ornek('isaret-mekan sonuc-uygun')} {L.uygun}</li>
-        <li>{ornek('isaret-mekan sonuc-eksik')} {L.eksik}</li>
-        <li>{ornek('isaret-mekan sonuc-uygun_degil')} {L.uygun_degil}</li>
+        <li>{ornek('isaret-mekan', 'uygun')} {L.uygun}</li>
+        <li>{ornek('isaret-mekan', 'eksik')} {L.eksik}</li>
+        <li>{ornek('isaret-mekan', 'uygun_degil')} {L.uygun_degil}</li>
         <li>
           <span className="isaret isaret-giris lejant-ornek" aria-hidden="true">{svg(KAPI_SVG)}</span> {L.giris}
         </li>

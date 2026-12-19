@@ -76,8 +76,10 @@ const YOLLAR = {
   ),
   kumsaati: <path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9" />,
   cizgi: <path d="M6 12h12" />,
+  uyari: <path d="M12 3 2 20h20zM12 10v5M12 17.5v.5" />,
+  ok: <path d="m9 6 6 6-6 6" />,
+  geri: <path d="M19 12H5M11 6l-6 6 6 6" />,
   kapat: <path d="M6 6l12 12M18 6 6 18" />,
-  menu: <path d="M4 7h16M4 12h16M4 17h16" />,
 }
 
 export default function Ikon({ ad, boyut = 24 }) {

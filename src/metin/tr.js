@@ -5,14 +5,16 @@ export const METIN = {
   guven: { veri_yok: 'Bilgi yok', teyitsiz: 'Doğrulanmadı', dogrulanmis: 'Doğrulandı' },
   // İhtiyaca uygunluk (K-1) ve her yerde gösterilen tek cümlelik açıklama.
   uygunluk: {
-    uygun: { ad: 'Uygun', aciklama: 'Seçtiğin ihtiyaçların hepsi doğrulanmış bilgiyle karşılanıyor.' },
-    eksik: { ad: 'Bilgi eksik', aciklama: 'En az bir ihtiyaç için doğrulanmış bilgi yok; uygun da olabilir, olmayabilir de.' },
-    uygun_degil: { ad: 'Uygun değil', aciklama: 'Doğrulanmış bilgiye göre seçtiğin ihtiyaçlardan en az biri karşılanmıyor.' },
+    uygun: { ad: 'Uygun', aciklama: 'Seçtiğin her ihtiyaç doğrulanmış bilgiyle karşılanıyor.' },
+    eksik: { ad: 'Bilgi eksik', aciklama: 'Bazı ihtiyaçlar için doğrulanmış bilgi yok; uygun da olabilir, olmayabilir de.' },
+    uygun_degil: { ad: 'Uygun değil', aciklama: 'Doğrulanmış bilgiye göre en az bir ihtiyaç karşılanmıyor.' },
   },
   uygulamaAdi: 'SensoryMap',
+  slogan: 'Kampüste sana uygun mekânı bul',
   sayfaBasligi: 'SensoryMap – AGÜ Sümer Kampüsü Erişilebilirlik Haritası',
   icerigeGec: 'İçeriğe geç',
-  menu: { harita: 'Mekânlar', hakkinda: 'Hakkında', gizlilik: 'Gizlilik', panel: 'Ekip paneli', anaMenu: 'Ana menü', menu: 'Menü' },
+  menu: { hakkinda: 'Hakkında', gizlilik: 'Gizlilik', panel: 'Ekip girişi', anaMenu: 'Ana menü', siteyeDon: 'Siteye dön' },
+  altbilgiEkip: 'GLB 300 Grup 3, AGÜ',
   ornekVeriModu: 'Örnek veri modu: gösterilen mekânlar gerçek değildir.',
   gizlilikNotu: 'İsim, e-posta ya da ses kaydı toplanmaz.',
   ornekVeriUyarisi: 'Bazı bilgiler örnek veridir.',
@@ -33,24 +35,24 @@ export const METIN = {
     yakinlastir: 'Yakınlaştır',
     uzaklastir: 'Uzaklaştır',
     mekanSayisi: (n) => (n === 0 ? 'yalnızca girişler' : `${n} mekân`),
-    katListesi: 'Kat kat mekânlar',
     kat: (k) => (k === 0 ? 'Giriş katı' : k > 0 ? `${k}. kat` : `Bodrum ${-k}`),
     giris: 'Giriş',
     basamaksiz: 'Basamaksız',
     onerilen: 'Önerilen',
     lejant: 'Harita işaretleri',
-    lejantNot: 'İhtiyaç seçince mekân işaretleri sonuca göre değişir.',
+    lejantNot: 'Bina işareti, içindeki en iyi sonucu gösterir.',
     lejantOgeler: {
       bina: 'Bina ve içindeki mekân sayısı (yakınlaşınca mekânlar ve girişler görünür)',
       mekan: 'Mekân: adı üzerine gelince, odaklanınca ya da dokununca görünür',
-      uygun: 'Uygun: dolu',
-      eksik: 'Bilgi eksik: kesikli kenar',
-      uygun_degil: 'Uygun değil: soluk',
+      uygun: 'Uygun: dolu, daire içinde ✓',
+      eksik: 'Bilgi eksik: kesikli kenar, ?',
+      uygun_degil: 'Uygun değil: soluk, kare içinde ✗',
       giris: 'Giriş',
       basamaksiz: 'Doğrulanmış basamaksız giriş',
       onerilen: 'Önerilen giriş: kalın kenar',
     },
-    yakinlastirIpucu: 'Mekânları ve girişleri görmek için yakınlaştırın.',
+    yakinlastirIpucu: 'Mekânlarını görmek için bir binaya bas.',
+    binayaYakinlas: 'Binaya yakınlaş',
   },
 
   filtre: {
@@ -67,33 +69,10 @@ export const METIN = {
     kapat: 'Duyusal modu kapat',
   },
 
-  // Ana sayfanın üstündeki kısa tanıtım (Hakkında sayfasında da). Klinik ya da tanı ifadesi yok.
-  tanitim: {
-    baslik: 'SensoryMap nedir?',
-    metin:
-      'AGÜ Sümer Kampüsü ve yakın kafelerdeki mekânların fiziksel erişimini (basamaksız giriş, rampa, asansör) ve duyusal ortamını (gürültü, ışık, oturma yoğunluğu) gösteren bir haritadır. Tekerlekli sandalye kullananlar, hareket kısıtı olanlar ve gürültüye ya da ışığa hassas olanlar için, bir mekâna gitmeden önce oranın kendilerine uygun olup olmadığını görmeyi kolaylaştırır. Bilgiler ekip tarafından yerinde kontrol edilir ya da kullanıcılar tarafından doğrulanır; doğrulanmamış bilgi hiçbir zaman “Uygun” gösterilmez.',
-    adimlar: '1. İhtiyacını seç → 2. Mekânı bul → 3. Bilgisini oku',
-  },
-
-  // Ana sayfanın üstündeki giriş bandı (src/components/GirisBandi.jsx). Uzun tanıtım Hakkında'da.
-  bant: {
-    baslik: 'Kampüste sana uygun mekânı bul',
-    alt: 'AGÜ Sümer Kampüsü ve yakın kafelerin fiziksel erişimini ve duyusal ortamını gösteren, doğrulanmış bilgiye dayalı erişilebilirlik haritası.',
-    adimlarEtiketi: 'Nasıl kullanılır',
-    adimlar: [
-      ['secim', 'İhtiyacını seç'],
-      ['konum', 'Mekânı bul'],
-      ['bilgi', 'Bilgisini oku'],
-    ],
-    kiminIcin: 'Kimin için?',
-    kiminIcinMetin: 'Tekerlekli sandalye kullananlar, hareket kısıtı olanlar, gürültüye ya da ışığa hassas olanlar.',
-    nasilCalisir: 'Nasıl çalışır?',
-  },
-
   // Mekân arama (src/lib/arama.js): mekân, bina ve giriş adında; URL'de ?q=
   arama: {
     etiket: 'Nereye gideceksin?',
-    ornek: 'Kütüphane, Starbucks, yemekhane',
+    ornek: 'Mekân ya da bina ara',
     bulundu: (n) => `${n} mekân bulundu`,
     bulunamadi: 'Bu adla mekân bulunamadı',
     temizle: 'Aramayı temizle',
@@ -106,14 +85,14 @@ export const METIN = {
 
   // Ana sayfadaki ihtiyaç seçimi (filtreler). Gruplar kriterlerden türetilir (src/lib/ihtiyac.js).
   ihtiyac: {
-    baslik: 'İhtiyaçlarını seç',
-    giris: 'Mekânları doğrulanmış bilgilere göre sıralayalım.',
-    gruplar: { fiziksel: 'Fiziksel erişim', duyusal: 'Duyusal ortam', diger: 'Diğer' },
-    secili: (n) => (n === 0 ? 'Henüz ihtiyaç seçilmedi' : `${n} ihtiyaç seçili`),
-    temizle: 'Seçimi temizle',
-    secIsaret: 'Seç',
-    seciliIsaret: 'Seçili',
-    sonuclaraGec: 'Sonuçlara geç',
+    baslik: 'Neye ihtiyacın var?',
+    giris: 'Birden fazla seçebilirsin.',
+    gruplar: { fiziksel: 'Fiziksel erişim', duyusal: 'Ortam', diger: 'Diğer' },
+    anlamlari: 'Bu seçenekler ne demek?',
+    secimOzeti: (n, mekan) => `${n} ihtiyaç seçili · ${mekan} mekân`,
+    sonuclaraGec: 'sonuçlara geç',
+    temizle: 'Temizle',
+    kaldir: (ad) => `${ad} ihtiyacını kaldır`,
     // Yedek açıklamalar: filtrenin panelde yazılmış açıklaması boşsa gösterilir.
     // Her metin filtrenin koşullarıyla örtüşmeli (ihtiyac.test.js denetler). Sayı, dB ve tanı yok.
     aciklamalar: {
@@ -130,36 +109,47 @@ export const METIN = {
 
   liste: {
     baslik: 'Mekânlar',
-    tumMekanlar: 'Tüm mekânlar',
-    bos: 'Bu grupta mekân yok.',
-    uygunOlmayanlariGoster: (n) => `Uygun olmayanları göster (${n})`,
-    uygunOlmayanlariGizle: 'Uygun olmayanları gizle',
-    sonucOzeti: (u, e, d) => `${u} uygun, ${e} bilgi eksik, ${d} uygun değil`,
-    // Oranda Türkçe ek yok: "2 / 3 ihtiyaç karşılandı"; ekran okuyucu için tam cümle.
-    oran: (d, t) => `${d} / ${t} ihtiyaç uygun`,
-    oranSesli: (d, t) => `${t} ihtiyaçtan ${d} tanesi uygun`,
+    sonucOzeti: (t, u, e, d) => `${t} mekân: ${u} uygun, ${e} bilgi eksik, ${d} uygun değil`,
+    // Oranda Türkçe ek yok; ekran okuyucu için tam cümle.
+    oran: (d, t) => `${d} / ${t} ihtiyaç karşılanıyor`,
+    oranSesli: (d, t) => `${t} ihtiyaçtan ${d} tanesi karşılanıyor`,
     ihtiyaclar: 'Seçtiğin ihtiyaçlar',
-    // Listede uygun ihtiyaçlar tek tek yazılmaz (B-12); yalnızca bunlar.
-    acikIhtiyaclar: 'Bilgisi eksik ya da uygun olmayan ihtiyaçlar',
-    secimYokNotu: 'İhtiyaçlarını seçersen mekânları sana göre sıralarız.',
-    uygunYokNotu: 'Seçtiğin ihtiyaçların hepsini doğrulanmış olarak karşılayan mekân yok. Bilgi eksik olanlar aşağıda.',
-    sonucYokNotu:
-      'Seçtiğin ihtiyaçları karşılayan ya da bilgisi eksik olan mekân yok: her mekânda en az bir ihtiyaç doğrulanmış olarak karşılanmıyor. Daha az ihtiyaç seçmeyi deneyebilirsin.',
+    secimYokNotu: 'Önce ihtiyacını seç, sana uygun olanları öne çıkaralım.',
+    uygunYokNotu: 'Bu ihtiyaçların hepsini karşılayan mekân yok.',
+    birIhtiyaciKaldir: 'Bir ihtiyacı kaldır:',
   },
 
   // Seçili ihtiyaç başına uygunluk (K-1): ✓ yalnızca doğrulanmış bilgiyle karşılanan ihtiyaçta.
   // "Bilgi eksik"in nedeni parantezde: bilgi doğrulanmadı ya da hiç yok.
   ihtiyacIsaretleri: {
-    dogrulandi: { ikon: '✓', metin: 'Uygun', uygunluk: 'uygun' },
-    teyitsiz: { ikon: '?', metin: 'Bilgi eksik (doğrulanmadı)', uygunluk: 'eksik' },
-    bilgi_yok: { ikon: '?', metin: 'Bilgi eksik (bilgi yok)', uygunluk: 'eksik' },
-    uygun_degil: { ikon: '✗', metin: 'Uygun değil', uygunluk: 'uygun_degil' },
+    dogrulandi: { ikon: '✓', metin: 'Uygun', kisa: 'karşılanıyor', uygunluk: 'uygun' },
+    teyitsiz: { ikon: '?', metin: 'Bilgi eksik (doğrulanmadı)', kisa: 'doğrulanmadı', uygunluk: 'eksik' },
+    bilgi_yok: { ikon: '?', metin: 'Bilgi eksik (bilgi yok)', kisa: 'bilgi yok', uygunluk: 'eksik' },
+    uygun_degil: { ikon: '✗', metin: 'Uygun değil', kisa: 'karşılanmıyor', uygunluk: 'uygun_degil' },
   },
 
-  // Bina paneli (K-4, /bina/:id)
+  geri: 'Geri',
+
+  // Mekân sayfası (/mekan/:id)
+  mekan: {
+    sonuc: 'Sonuç',
+    ihtiyacYok: 'İhtiyaç seçersen bu mekânın sana uyup uymadığını gösteririz.',
+    ihtiyacSec: 'İhtiyaç seç',
+    giris: 'Giriş',
+    kat: 'Kat erişimi',
+    girisKatinda: 'Giriş katında; asansör gerekmez.',
+    baskaKatta: (kat) => `Bu mekân: ${kat}.`,
+    ortam: 'Ortam',
+    gurultuYogun: 'Gürültü (yoğun saatte)',
+    gurultuSakin: 'Gürültü (sakin saatte)',
+    olcumTarihi: (t) => `Ölçüm: ${t}`,
+    konum: 'Konum',
+    haritadaGoster: 'Haritada göster',
+  },
+
+  // Bina sayfası (K-4, /bina/:id)
   bina: {
     onerilenGiris: 'Önerilen giriş',
-    giris: 'Giriş',
     digerGirisler: (n) => `Diğer girişler (${n})`,
     girisler: (n) => `Girişler (${n})`,
     mekanlar: (n) => `Bu binadaki mekânlar (${n})`,
@@ -167,8 +157,10 @@ export const METIN = {
     bag: 'Girişler ve bina bilgisi',
   },
 
-  // Katkı eylemleri kartta görünür (K-3).
+  // Katkı eylemleri mekân sayfasının sonunda, katlı değil (K-3).
   katki: {
+    baslik: 'Bilgi ekle ya da düzelt',
+    eksikler: 'Bilgisi eksik ihtiyaçların',
     biliyorum: 'Bu bilgiyi biliyorum',
     bekleyenBaslik: (n) => `Doğrulanmayı bekleyen bilgiler (${n})`,
     bekleyenGiris: 'Yerinde gördüysen doğrula; farklıysa düzelt.',
@@ -180,7 +172,7 @@ export const METIN = {
     asansor_tekerlekli: { uygun: 'Sığıyor', uygun_degil: 'Sığmıyor' },
   },
 
-  // İhtiyaç seçilmemişken olgu + güvenilirlik satırları (K-1): "Uygun" sözcüğü yok.
+  // İhtiyaç seçilmemişken listede olgu + güvenilirlik satırları (K-1): "Uygun" sözcüğü yok.
   olgu: {
     giris: {
       etiket: 'Giriş',
@@ -188,118 +180,44 @@ export const METIN = {
       uygun_degil: 'Basamaksız ya da rampalı giriş yok',
       teyitsiz: 'Basamaksız ya da rampalı olduğu bildirildi',
     },
-    kat: {
-      etiket: 'Kat',
-      giris_kati: 'Giriş katında',
-      dogrulandi: (kat) => `${kat}, çalışan asansör var`,
-      uygun_degil: (kat) => `${kat}, çalışan asansör yok`,
-      teyitsiz: (kat) => `${kat}, asansör bildirildi`,
-      bilgi_yok: (kat) => kat,
-    },
-    // Yoğun saatteki gürültü kategorisi (K-1 örneği: "Ortam: Orta gürültü · Doğrulandı").
+    // Yoğun saatteki gürültü kategorisi; sayı ve birim yok.
     gurultu: { etiket: 'Ortam', sessiz: 'Sessiz', orta: 'Orta gürültü', gurultulu: 'Gürültülü' },
     sinirYakin: 'sınıra yakın',
-    baskin_isik: 'Işık',
-    acik_floresan: 'Açıkta floresan',
-    oturma: 'Oturma',
-    bilinmiyor: 'bilinmiyor',
-    dogrulanmadi: 'doğrulanmadı',
-    asansor: { tekerlekli: 'Tekerlekli sandalyeye', kabin: 'Kabin', kapi: 'Kapı' },
-    // Güvenilirlik etiketinin eki: kim, ne zaman (kısa).
-    kaynak: {
-      ekip_yerinde: (t) => `ekip yerinde${t ? `, ${t}` : ''}`,
-      kullanici_teyit: (t) => `2 kişi${t ? `, ${t}` : ''}`,
-      ekip_girdi: () => 'ekip girdi, yerinde bakılmadı',
-      kullanici_bildirdi: () => '1 kişi bildirdi',
-    },
-    olcumTarihi: (t) => `ölçüm ${t}`,
   },
 
   kart: {
-    kapat: 'Kapat',
     bulunamadi: 'Mekân bulunamadı.',
-    // Kartın üst özeti (src/lib/kartOzeti.js). Oranlar yalnızca gösterim; durum eslesme.js'ten.
-    ozet: {
-      ihtiyacOrani: (d, t) => `${d} / ${t} ihtiyacın karşılandı`,
-      ihtiyacOraniSesli: (d, t) => `${t} ihtiyacından ${d} tanesi karşılandı`,
-      // Puan satırı: "X/Y doğrulandı" = doğrulanmış bilgiyle karara bağlanan öğe / öğe sayısı.
-      puanOrani: (d, t) => `${d}/${t} bilgi doğrulandı`,
-      girisBilgiYok: 'Giriş: veri yok',
-      katBilgiYok: 'Kat erişimi: veri yok',
-      floresan: { yok: 'Açıkta floresan yok', var: 'Açıkta floresan var' },
-      satirlar: 'Özet',
-      bilgiYok: 'Veri yok',
-      girisMetni: {
-        basamaksiz: (ad) => `Basamaksız giriş: ${ad}`,
-        rampa: (ad) => `Rampalı giriş: ${ad}`,
-        uygun_degil: 'Basamaksız ya da rampalı giriş yok',
-        teyitsiz: 'Basamaksız ya da rampalı giriş doğrulanmadı',
-      },
-      katMetni: {
-        giris_kati: 'Giriş katında',
-        dogrulandi: (kat) => `${kat}, çalışan asansörle`,
-        uygun_degil: (kat) => `${kat}, çalışan asansör yok`,
-        teyitsiz: (kat) => `${kat}, asansör bilgisi doğrulanmadı`,
-      },
-      gurultu: { sessiz: 'Sessiz', orta: 'Orta gürültü', gurultulu: 'Gürültülü' },
-      sinirYakin: 'sınıra yakın',
-      isik: (etiket) => `${etiket} ışık`,
-      oturma: (etiket) => `${etiket} oturma`,
-      teyitEdilmedi: 'doğrulanmadı',
-      dogrulanmisYok: 'Bu mekân için henüz doğrulanmış bilgi yok.',
-      bilgiEkle: 'Bilgi ekle',
-      tumBilgiler: (n) => `Tüm bilgiler (${n})`,
-    },
-    // "Gitmeden önce" bölümü (src/components/kart/KartPratik.jsx)
-    pratik: {
-      baslik: 'Gitmeden önce',
-      girisBaslik: 'Önerilen giriş',
-      // Önerilen giriş yoksa başlık "Önerilen giriş" olmaz (SPEC §5.3).
-      girisBaslikYok: 'Giriş',
-      girisTur: { basamaksiz: 'basamaksız', rampa: 'rampalı' },
-      kapi: (m) => `Kapı ${m}`,
-      esik: (m) => `Eşik ${m}`,
-      yolTarifi: 'Girişe yol tarifi',
-      yolTarifiEk: 'Google Haritalar’da, yeni sekmede açılır',
-      konumYaklasik: 'Giriş konumu yaklaşık olabilir; yerinde tabelaları takip edin.',
-      gurultuBaslik: 'Gürültü',
-      yogun: (x) => `Yoğun saatte: ${x}`,
-      sakin: (x) => `Sakin saatte: ${x}`,
-      dogrulamaBaslik: 'Bilgiyi kim doğruladı?',
-      dogrulama: ({ ekip, kullanici }, tarih) =>
-        (ekip && kullanici
-          ? 'Ekip yerinde kontrol etti, kullanıcılar doğruladı'
-          : ekip
-            ? 'Ekip yerinde kontrol etti'
-            : 'Kullanıcılar doğruladı (her bilgi en az 2 kişi)') + (tarih ? ` · son: ${tarih}` : ''),
-      // Tek bir değerin kaynağı (Tüm bilgiler'deki satırlarda)
-      kaynak: {
-        ekip_yerinde: (t) => `Ekip yerinde kontrol etti${t ? ` · ${t}` : ''}`,
-        kullanici_teyit: (t) => `2 kişi doğruladı${t ? ` · ${t}` : ''}`,
-        ekip_girdi: () => 'Ekip girdi; yerinde doğrulanmadı',
-        kullanici_bildirdi: () => 'Bir kişi bildirdi; doğrulama bekliyor',
-      },
+    kapat: 'Kapat',
+    dogrulanmisYok: 'Bu mekân için henüz doğrulanmış bilgi yok.',
+    bilgiEkle: 'Bilgi ekle',
+    tumBilgiler: (n) => `Tüm bilgiler (${n})`,
+    yolTarifi: 'Girişe yol tarifi',
+    yolTarifiEk: 'Google Haritalar’da, yeni sekmede açılır',
+    konumYaklasik: 'Giriş konumu yaklaşık olabilir; yerinde tabelaları takip et.',
+    dogrulama: ({ ekip, kullanici }, tarih) =>
+      (ekip && kullanici
+        ? 'Ekip yerinde kontrol etti, kullanıcılar doğruladı'
+        : ekip
+          ? 'Ekip yerinde kontrol etti'
+          : 'Kullanıcılar doğruladı (her bilgi en az 2 kişi)') + (tarih ? ` · son: ${tarih}` : ''),
+    // Tek bir değerin kaynağı: kim, ne zaman.
+    kaynak: {
+      ekip_yerinde: (t) => `Ekip yerinde kontrol etti${t ? ` · ${t}` : ''}`,
+      kullanici_teyit: (t) => `2 kişi doğruladı${t ? ` · ${t}` : ''}`,
+      ekip_girdi: () => 'Ekip girdi; yerinde bakılmadı',
+      kullanici_bildirdi: () => 'Bir kişi bildirdi; doğrulama bekliyor',
     },
     sonGuncelleme: 'Son güncelleme',
-    nasilGirilir: 'Binaya nasıl girilir',
-    onerilenGiris: 'Önerilen giriş',
     dogrulanmisGirisYok: 'Bu bina için doğrulanmış erişilebilir giriş bilgisi yok',
-    girisYok: 'Bu bina için giriş bilgisi yok.',
-    fiziksel: 'Fiziksel',
-    duyusal: 'Duyusal',
     olcum: 'Ölçüm',
-    // "Telefon desibelmetre değildir" kartta yalnızca bir kez geçer: ses ölçümü açıklamasında.
-    gurultuNotu: 'Gürültü sayı olarak değil aralık olarak gösterilir.',
     // Yoğun saat gürültüsü için ±3 dB notları (src/data/kriterler.js gurultuNotlari).
     gurultuNot: {
       bilinmiyor: 'Sınıra yakınlık bilinmiyor: sayısal ölçüm yok.',
       sessiz_orta: 'Ölçüm Sessiz ile Orta arasındaki sınıra yakın; “Sessiz” ihtiyacında uygun sayılmaz.',
-      celiski: 'Sayısal ölçüm bu aralıkla çelişiyor; filtrelerde ölçüm esas alınır.',
-      olcum_teyitsiz: 'Sayısal ölçüm henüz doğrulanmadı; filtrelerde “Bilgi eksik” sayılır.',
+      celiski: 'Sayısal ölçüm bu aralıkla çelişiyor; sonuçlarda ölçüm esas alınır.',
+      olcum_teyitsiz: 'Sayısal ölçüm henüz doğrulanmadı; sonuçlarda “Bilgi eksik” sayılır.',
     },
     ayrintilar: (n) => `Ayrıntılar (${n})`,
-    digerGirisler: (n) => `Diğer girişler (${n})`,
-    ihtiyaclarin: 'Seçtiğin ihtiyaçlar',
     sinirAz: (sinir) => `Önerilen en az ${sinir}`,
     sinirFazla: (sinir) => `Önerilen en fazla ${sinir}`,
     olcumCihazi: 'Cihaz',
@@ -307,11 +225,10 @@ export const METIN = {
     itirazDetay: (deger) => `Bir kullanıcı “${deger}” bildirdi; iki kişi daha doğrularsa değer değişir.`,
     teyitEt: 'Bu bilgiyi doğrula',
     teyitSayisi: (n) => `${n}/2 doğrulama`,
-    kendiBildirimin: 'Bu bildirimi siz yaptınız; başka iki kişinin doğrulaması bekleniyor.',
-    teyitEttin: 'Doğruladınız.',
-    teyitAlindi: 'Doğrulamanız kaydedildi.',
-    eylemler: 'Eylemler',
-    bilgiEkle: 'Bilgi ekle / düzelt',
+    kendiBildirimin: 'Bunu sen bildirdin; başka iki kişinin doğrulaması bekleniyor.',
+    teyitEttin: 'Doğruladın.',
+    teyitAlindi: 'Doğrulaman kaydedildi.',
+    bilgiEkleDuzelt: 'Bilgi ekle / düzelt',
     hataBildir: 'Hatalı bilgi bildir',
     baglantiKopyala: 'Bağlantıyı kopyala',
     baglantiKopyalandi: 'Bağlantı kopyalandı.',
@@ -332,18 +249,18 @@ export const METIN = {
       sonuc: 'Yaklaşık ortam sesi',
       kategoriler: { sessiz: 'Sessiz', orta: 'Orta', gurultulu: 'Gürültülü' },
       sinirYakin: 'Sınıra yakın: ortam Sessiz ile Orta arasında.',
-      kayitli: 'Kartta kayıtlı (yoğun saatte)',
+      kayitli: 'Kayıtlı bilgi (yoğun saatte)',
       kayitYok: 'kayıtlı bilgi yok',
       // Ölçüm ile kayıtlı kategori karşılaştırması (yalnızca kategori; sayı yok).
       karsilastirma: {
-        ayni: 'Ölçümün kartta kayıtlı kategoriyle aynı.',
-        farkli: 'Ölçümün kartta kayıtlı kategoriden farklı. Ölçüm yalnızca şu anı, kayıtlı bilgi yoğun saati anlatır.',
+        ayni: 'Ölçümün kayıtlı bilgiyle aynı.',
+        farkli: 'Ölçümün kayıtlı bilgiden farklı. Ölçüm yalnızca şu anı, kayıtlı bilgi yoğun saati anlatır.',
       },
       kaydedilmedi: 'Bu sonuç yalnızca sana gösterilir; kaydedilmez ve mekânın bilgisini değiştirmez.',
       https: 'Mikrofon için sitenin güvenli bağlantıyla (https) açılması gerekir.',
       desteklenmiyor: 'Bu tarayıcı mikrofonla ses ölçümünü desteklemiyor.',
       izinYok:
-        'Mikrofon izni verilmedi; ölçüm yapılmadı. İzni tarayıcının adres çubuğundaki kilit simgesinden açabilirsin. Ölçüm yapmadan da kartı kullanabilirsin.',
+        'Mikrofon izni verilmedi; ölçüm yapılmadı. İzni tarayıcının adres çubuğundaki kilit simgesinden açabilirsin. Ölçüm yapmadan da sayfayı kullanabilirsin.',
       cihazYok: 'Mikrofon kullanılamadı; ölçüm yapılmadı.',
       durduruldu: 'Sayfadan ayrıldığın için ölçüm durduruldu; mikrofon kapatıldı.',
     },
@@ -352,21 +269,21 @@ export const METIN = {
   bildirim: {
     baslik: 'Bilgi ekle / düzelt',
     neIcin: 'Bilgi neyle ilgili?',
-    kriter: 'Kriter',
-    deger: 'Değer',
-    secin: 'Seçin',
+    kriter: 'Hangi bilgi?',
+    deger: 'Doğrusu',
+    secin: 'Seç',
     gonder: 'Gönder',
     vazgec: 'Vazgeç',
-    gonderildi: 'Bildiriminiz kaydedildi. Başka iki kişi de doğrulayınca “Doğrulandı” olur.',
-    zatenDogru: 'Bildiriminiz kaydedildi; bu değer zaten doğrulanmış.',
-    itirazOldu: 'Bildiriminiz kaydedildi. Doğrulanmış değerden farklı olduğu için itiraz olarak gösterilecek.',
+    gonderildi: 'Bildirimin kaydedildi. Başka iki kişi de doğrulayınca “Doğrulandı” olur.',
+    zatenDogru: 'Bildirimin kaydedildi; bu bilgi zaten doğrulanmış.',
+    itirazOldu: 'Bildirimin kaydedildi. Doğrulanmış bilgiden farklı olduğu için itiraz olarak gösterilecek.',
     anonimNot: 'Ad, e-posta veya sağlık bilgisi istenmez. Bildirim, bu tarayıcıya özel anonim bir kimlikle kaydedilir.',
   },
 
   hata: {
     baslik: 'Hatalı bilgi bildir',
-    aciklama: 'Neyin hatalı olduğunu kısaca yazın',
-    ipucu: 'Kişisel bilgi yazmayın. En fazla 1000 karakter.',
+    aciklama: 'Neyin hatalı olduğunu kısaca yaz',
+    ipucu: 'Kişisel bilgi yazma. En fazla 1000 karakter.',
     gonder: 'Gönder',
     vazgec: 'Vazgeç',
     gonderildi: 'Teşekkürler, ekip inceleyecek.',
@@ -675,24 +592,27 @@ export const METIN = {
 
   hakkinda: {
     baslik: 'Hakkında',
-    amacBaslik: 'Proje',
-    amac:
-      'SensoryMap, AGÜ Sümer Kampüsü’ndeki mekânların fiziksel (rampa, asansör, basamaksız giriş) ve duyusal (gürültü, ışık, oturma yoğunluğu) özelliklerini harita üzerinde gösteren bir öğrenci projesidir (GLB 300, Grup 3). Amaç, bir mekâna gitmeden önce ortamın nasıl olduğunu görebilmektir.',
-    durumBaslik: 'Bilgiler nasıl doğrulanır?',
+    amac: [
+      'SensoryMap, AGÜ Sümer Kampüsü ve yakın kafelerde bir mekâna gitmeden önce onun sana uyup uymadığını görmen için yapıldı. Binaya nasıl girildiğini, asansörü, gürültüyü, ışığı ve oturma düzenini gösterir.',
+      'Tekerlekli sandalye kullananlar, hareket kısıtı olanlar ve gürültüye ya da ışığa hassas olanlar için bir öğrenci projesidir (GLB 300, Grup 3).',
+    ],
+    sonucBaslik: 'Sonuçlar ne demek?',
+    sonucGiris: 'İhtiyaçlarını seçince her mekân şu üçünden birini alır:',
+    durumBaslik: 'Bilgiler nasıl toplanıyor?',
+    durumGiris: 'Ekip mekânları yerinde kontrol eder; herkes de bilgi ekleyebilir ve başkasının eklediğini doğrulayabilir. Her bilginin yanında ne kadar güvenilir olduğu yazar:',
     durumlar: {
       dogrulanmis: 'Ekip yerinde kontrol etti ya da başka iki kişi aynı bilgiyi doğruladı.',
-      teyitsiz: 'Bir kişi bildirdi ya da ekip girdi ama yerinde kontrol etmedi; henüz doğrulanmadı.',
+      teyitsiz: 'Bir kişi bildirdi ya da ekip girdi ama yerinde kontrol etmedi.',
       veri_yok: 'Bu konuda henüz bilgi yok.',
     },
-    eslesmeNotu: 'Filtrelerde yalnızca doğrulanmış bilgiler “Uygun” sayılır; bilgisi eksik ya da doğrulanmamış mekânlar “Bilgi eksik” grubunda gösterilir.',
-    sinirlilikBaslik: 'Sınırlılıklar',
+    sesBaslik: 'Ses ölçümü neden yaklaşık?',
+    ses: 'Telefon bir desibelmetre değildir; her telefonun mikrofonu farklı duyar. Bu yüzden sonucu sayı olarak değil Sessiz, Orta ya da Gürültülü olarak gösteririz. Gürültü günün saatine göre de değişir. Ses kaydedilmez ve hiçbir yere gönderilmez.',
+    sinirlilikBaslik: 'Bilmen gerekenler',
     sinirliliklar: [
       'SensoryMap tıbbi bir araç değildir; sağlıkla ilgili bir öneri ya da değerlendirme sunmaz.',
-      'Telefon desibelmetre değildir. Gürültü bilgisi yaklaşık bir aralık olarak (sessiz / orta / gürültülü) gösterilir.',
-      'Gürültü ve oturma yoğunluğu günün saatine göre değişir; gösterilen değer ölçüm zamanındaki durumdur.',
-      'Bilgiler ekip ve kullanıcı katkılarına dayanır; zamanla eskiyebilir. Hatalı bilgi görürseniz mekân kartından bildirebilirsiniz.',
-      'Doğrulamalar anonim bir tarayıcı kimliğiyle yapılır. Tarayıcı verisi silinince yeni kimlik oluşur; bu yüzden doğrulama sistemi kötüye kullanıma karşı tamamen korunaklı değildir.',
-      'Eşik değerleri (kapı, rampa, eşik yüksekliği) ekip tarafından kesinleştirilecektir.',
+      'Bilgiler zamanla eskiyebilir. Hatalı bir bilgi görürsen mekânın sayfasından bildirebilirsin.',
+      'Doğrulamalar anonim bir tarayıcı kimliğiyle yapılır; sistem kötüye kullanıma karşı tamamen korunaklı değildir.',
+      'Önerilen kapı, rampa ve eşik sınırlarını ekip henüz kesinleştirmedi.',
     ],
     ekipBaslik: 'Ekip',
     ekip: [
@@ -782,7 +702,7 @@ export const METIN = {
       },
     ],
   },
-  bulunamadi: { baslik: 'Sayfa bulunamadı', geri: 'Haritaya dön' },
+  bulunamadi: { baslik: 'Sayfa bulunamadı', geri: 'Ana sayfaya dön' },
 }
 
 /** Kısa tarih: "27 Kas". */

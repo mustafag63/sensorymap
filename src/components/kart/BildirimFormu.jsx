@@ -93,7 +93,7 @@ export default function BildirimFormu({ mekan, girisler, kapat, onSecim = null }
 
   return (
     <form className="katki-formu" onSubmit={gonder} aria-labelledby={`${kimlik}-baslik`}>
-      <h4 id={`${kimlik}-baslik`}>{METIN.bildirim.baslik}</h4>
+      <h3 id={`${kimlik}-baslik`}>{METIN.bildirim.baslik}</h3>
       <div className="form-alani">
         <label htmlFor={`${kimlik}-hedef`}>{METIN.bildirim.neIcin}</label>
         <select id={`${kimlik}-hedef`} ref={ilkAlan} value={hedefAnahtari} onChange={(e) => hedefSec(e.target.value)}>

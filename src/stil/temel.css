@@ -32,13 +32,6 @@ h4 {
   box-sizing: border-box;
 }
 
-html,
-body,
-#root {
-  margin: 0;
-  height: 100%;
-}
-
 a {
   color: var(--vurgu);
 }
@@ -55,10 +48,6 @@ h5 {
 :focus-visible {
   outline: 2px solid var(--vurgu);
   outline-offset: 2px;
-}
-
-.app-header :focus-visible {
-  outline-color: var(--vurgu-ustu);
 }
 
 .skip-link {
@@ -91,6 +80,16 @@ h5 {
   border: 0;
 }
 
+/* Sayfa açılınca odaklanan başlık ve içerik: klavyeyle gelinmedikçe halka çizilmez. */
+[tabindex='-1']:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Yapışkan seçim çubuğu odaklanan öğeyi örtmesin (WCAG 2.4.11). */
+html:has(.secim-cubugu) {
+  scroll-padding-block: 5rem;
+}
+
 /* ---------- Düğmeler ve formlar ---------- */
 .dugme {
   display: inline-flex;
@@ -108,6 +107,22 @@ h5 {
   font-weight: var(--agir-orta);
   cursor: pointer;
   text-decoration: none;
+  transition: background-color 120ms, border-color 120ms;
+}
+
+.dugme .ikon {
+  flex: none;
+}
+
+.metin-dugmesi {
+  min-height: 1.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--vurgu);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .dugme-ikincil {
@@ -231,4 +246,62 @@ textarea:disabled {
 
 .rozet-dogrulanmis {
   color: var(--dogrulandi);
+}
+
+/* ---------- Ortak metinler ---------- */
+.durum-mesaji {
+  margin: var(--b4) 0;
+}
+
+.hata-mesaji {
+  color: var(--hata);
+}
+
+.basari-mesaji {
+  color: var(--dogrulandi);
+}
+
+.basari-mesaji:empty {
+  margin: 0;
+}
+
+.ikincil {
+  color: var(--ikincil);
+}
+
+/* ---------- Aç/kapa bölüm (bileşen: Katlanir) ---------- */
+.katlanir-dugme,
+.grup-dugmesi {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--b2);
+  min-height: var(--hedef);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--vurgu);
+  font: inherit;
+  font-weight: var(--agir-orta);
+  text-align: left;
+  cursor: pointer;
+}
+
+.katlanir-dugme:hover,
+.grup-dugmesi:hover {
+  text-decoration: underline;
+}
+
+.katlanir-dugme .ikon,
+.grup-dugmesi .ikon {
+  flex: none;
+  transition: transform 120ms;
+}
+
+.katlanir-dugme[aria-expanded='true'] .ikon,
+.grup-dugmesi[aria-expanded='true'] .ikon {
+  transform: rotate(90deg);
+}
+
+details > summary {
+  cursor: pointer;
 }

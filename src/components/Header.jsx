@@ -1,40 +1,24 @@
-import { useState } from 'react'
 import { Link, NavLink } from 'react-router'
 import { METIN } from '../sabitler.js'
-import Ikon from './Ikon.jsx'
 import { useDuyusalMod } from '../lib/duyusalMod.js'
+import Ikon from './Ikon.jsx'
 
-// Dar ekranda (≤ 700 px) menü "Menü" düğmesiyle açılır; geniş ekranda her zaman görünür.
-// Yazı büyütülünce menü kırılır, yatay taşmaz (K-2).
-export default function Header() {
-  const [acik, setAcik] = useState(false)
+// Üst çubuk: ad, "Hakkında" ve "Duyusal mod". Dar ekranda slogan gizlenir, duyusal düğmesi ikon olur
+// (erişilebilir adı kalır). Yazı büyütülünce satır kırılır, yatay taşmaz (K-2).
+export default function Header({ panel = false }) {
   const [duyusal, duyusalAyarla] = useDuyusalMod()
-  // Bir bağlantıya basınca menü kapanır (yeni sayfada açık kalmasın).
-  const kapat = () => setAcik(false)
-
   return (
     <header className="app-header">
-      <Link to="/" className="app-title" onClick={kapat}>
-        {METIN.uygulamaAdi}
-      </Link>
-      <button type="button" className="menu-dugmesi" aria-expanded={acik} aria-controls="ana-menu" onClick={() => setAcik(!acik)}>
-        <Ikon ad={acik ? 'kapat' : 'menu'} boyut={22} /> {METIN.menu.menu}
-      </button>
-      <nav id="ana-menu" className={`ana-menu-kap${acik ? ' acik' : ''}`} aria-label={METIN.menu.anaMenu}>
-        <ul className="ana-menu">
-          <li>
-            <NavLink to="/" end onClick={kapat}>
-              {METIN.menu.harita}
-            </NavLink>
-          </li>
-          <li>
-            <NavLink to="/hakkinda" onClick={kapat}>{METIN.menu.hakkinda}</NavLink>
-          </li>
-          <li>
-            <NavLink to="/gizlilik" onClick={kapat}>{METIN.menu.gizlilik}</NavLink>
-          </li>
-        </ul>
-        {/* Geniş ekranda bağlantıların sağında; dar ekranda "Menü" açılınca bağlantıların altında. */}
+      <div className="app-header-ic">
+        <div className="app-kimlik">
+          <Link to="/" className="app-title">
+            {METIN.uygulamaAdi}
+          </Link>
+          <span className="app-slogan">{METIN.slogan}</span>
+        </div>
+        <nav className="ana-menu" aria-label={METIN.menu.anaMenu}>
+          {panel ? <Link to="/">{METIN.menu.siteyeDon}</Link> : <NavLink to="/hakkinda">{METIN.menu.hakkinda}</NavLink>}
+        </nav>
         <button
           type="button"
           className="duyusal-dugmesi"
@@ -42,13 +26,13 @@ export default function Header() {
           aria-describedby="duyusal-aciklama"
           onClick={() => duyusalAyarla(!duyusal)}
         >
-          <span className="duyusal-kutu" aria-hidden="true" />
-          {METIN.duyusal.dugme}
+          <Ikon ad="duyu" boyut={22} />
+          <span className="duyusal-ad">{METIN.duyusal.dugme}</span>
         </button>
         <span id="duyusal-aciklama" className="visually-hidden">
           {METIN.duyusal.aciklama}
         </span>
-      </nav>
+      </div>
     </header>
   )
 }

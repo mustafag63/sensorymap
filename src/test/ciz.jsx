@@ -4,13 +4,13 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { VeriBaglami } from '../lib/veriBaglami.js'
-import HaritaSayfasi from '../pages/HaritaSayfasi.jsx'
-import MekanKarti from '../components/kart/MekanKarti.jsx'
-import BinaPaneli from '../components/BinaPaneli.jsx'
+import BulSayfasi from '../pages/BulSayfasi.jsx'
+import MekanSayfasi from '../pages/MekanSayfasi.jsx'
+import BinaSayfasi from '../pages/BinaSayfasi.jsx'
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true
 
-/** Ana sayfayı (liste + açık kart ya da bina paneli) `yol` adresinde çizer. Kök öğeyi ve kapatıcıyı döndürür. */
+/** `yol` adresindeki sayfayı (ana ekran, mekân ya da bina) çizer. Kök öğeyi ve kapatıcıyı döndürür. */
 export async function sayfaCiz(dizin, yol, baglam = {}) {
   const kap = document.createElement('div')
   document.body.append(kap)
@@ -20,10 +20,9 @@ export async function sayfaCiz(dizin, yol, baglam = {}) {
       <VeriBaglami.Provider value={{ dizin, yukleniyor: false, hata: null, yenile() {}, ...baglam }}>
         <MemoryRouter initialEntries={[yol]}>
           <Routes>
-            <Route path="/" element={<HaritaSayfasi />}>
-              <Route path="mekan/:id" element={<MekanKarti />} />
-              <Route path="bina/:id" element={<BinaPaneli />} />
-            </Route>
+            <Route path="/" element={<BulSayfasi />} />
+            <Route path="/mekan/:id" element={<MekanSayfasi />} />
+            <Route path="/bina/:id" element={<BinaSayfasi />} />
           </Routes>
         </MemoryRouter>
       </VeriBaglami.Provider>,

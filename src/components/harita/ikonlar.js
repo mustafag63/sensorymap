@@ -1,5 +1,5 @@
 // Leaflet divIcon üreticileri. İşaretçiler her zaman metin içerir; sonuç
-// renk dışında kenar biçimi/opaklık ve gizli metinle de belirtilir (SPEC §5.1).
+// renk dışında şekil (✓ daire, ? kesikli daire, ✗ kare), kenar biçimi ve gizli metinle belirtilir (SPEC §5.1).
 import L from 'leaflet'
 import { METIN, SONUC_GRUPLARI } from '../../sabitler.js'
 
@@ -18,8 +18,9 @@ export const MEKAN_SVG =
 const AYRAC = '<span class="visually-hidden">, </span>'
 
 function sonucParcalari(sonuc) {
-  if (!sonuc) return { sinif: '', metin: '' }
-  return { sinif: ` sonuc-${sonuc}`, metin: `<span class="visually-hidden">, ${kac(SONUC_GRUPLARI[sonuc].kisa)}</span>` }
+  if (!sonuc) return { sinif: '', sekil: '', metin: '' }
+  const { sekil, ikon: isaret } = SONUC_GRUPLARI[sonuc]
+  return { sinif: ` sonuc-${sonuc}`, sekil: `<span class="plaka-sekil plaka-sekil-${sekil}" aria-hidden="true">${isaret}</span>`, metin: `<span class="visually-hidden">, ${kac(SONUC_GRUPLARI[sonuc].kisa)}</span>` }
 }
 
 function ikon(html) {
@@ -29,7 +30,7 @@ function ikon(html) {
 export function binaIkonu(bina, mekanSayisi, sonuc) {
   const s = sonucParcalari(sonuc)
   return ikon(
-    `<span class="isaret isaret-bina${s.sinif}"><span class="isaret-ad">${kac(bina.ad)}</span>${AYRAC}` +
+    `<span class="isaret isaret-bina${s.sinif}" data-bina="${Number(bina.id)}">${s.sekil}<span class="isaret-ad">${kac(bina.ad)}</span>${AYRAC}` +
       `<span class="isaret-rozet">${kac(METIN.harita.mekanSayisi(mekanSayisi))}</span>${s.metin}</span>`,
   )
 }
@@ -39,7 +40,7 @@ export function binaIkonu(bina, mekanSayisi, sonuc) {
 export function mekanIkonu(mekan, sonuc, secili = false) {
   const s = sonucParcalari(sonuc)
   return ikon(
-    `<span class="isaret isaret-mekan${s.sinif}${secili ? ' etiket-acik' : ''}">${MEKAN_SVG}<span class="isaret-ad">${kac(mekan.ad)}</span>${s.metin}</span>`,
+    `<span class="isaret isaret-mekan${s.sinif}${secili ? ' etiket-acik' : ''}" data-mekan="${Number(mekan.id)}">${s.sekil}${MEKAN_SVG}<span class="isaret-ad">${kac(mekan.ad)}</span>${s.metin}</span>`,
   )
 }
 
