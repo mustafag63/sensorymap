@@ -1,6 +1,6 @@
 #!/bin/bash
-# Migration 20261204120000'i YEREL ve geçici bir PostgreSQL 15 sunucusunda dener:
-#  1. Eski 4 migration + pilot.sql → döküm → yeni migration → döküm → 8 filtre karşılaştırması
+# Son migration'ı YEREL ve geçici bir PostgreSQL 15 sunucusunda dener:
+#  1. Önceki migration'lar + pilot.sql → döküm → son migration → döküm → 8 filtre karşılaştırması
 #  2. Geri alma: veri birebir aynı kalır; migration yeniden uygulanabilir
 #  3. Tüm migration'lar + seed.sql + senaryolar.sql (OK / HATA sayımı)
 # Kullanım: PGPORT=5433 supabase/tests/yerel-dene.sh   (PGHOST varsayılan 127.0.0.1, PGUSER postgres)
@@ -11,10 +11,11 @@ case "$PGHOST" in 127.0.0.1|localhost|::1) ;; *) echo "Yalnızca yerel sunucuda 
 cd "$(dirname "$0")/../.."
 GECICI="$(mktemp -d)"
 P() { psql -v ON_ERROR_STOP=1 -q "$@"; }
-ESKI=(supabase/migrations/20261106120000_sema.sql supabase/migrations/20261106120100_durum_fonksiyonlari.sql
-      supabase/migrations/20261106120200_rls.sql supabase/migrations/20261127120000_kriter_kararlari.sql)
-MIG=supabase/migrations/20261204120000_kriter_filtre_tanimlari.sql
-GERI=supabase/geri-al/20261204120000_kriter_filtre_tanimlari_geri_al.sql
+TUMU=(supabase/migrations/*.sql)
+MIG="${TUMU[${#TUMU[@]}-1]}"
+ESKI=("${TUMU[@]:0:${#TUMU[@]}-1}")
+GERI="supabase/geri-al/$(basename "$MIG" .sql)_geri_al.sql"
+echo "Denenen migration: $MIG"
 
 echo "== 1. Pilot verisiyle migration"
 dropdb --if-exists sm_pilot && createdb sm_pilot

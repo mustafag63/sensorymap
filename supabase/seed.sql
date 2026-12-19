@@ -4,11 +4,18 @@
 
 begin;
 
+alter table public.alanlar disable trigger user;
 alter table public.bildirimler disable trigger user;
 alter table public.teyitler disable trigger user;
 alter table public.girisler disable trigger user;
 alter table public.mekanlar disable trigger user;
 
+delete from public.duzenlemeler;
+delete from public.oylar;
+delete from public.oy_gecmisi;
+delete from public.anlik_oylar;
+delete from public.etiket_kayitlari;
+delete from public.oturum_guven;
 delete from public.hata_bildirimleri;
 delete from public.teyitler;
 delete from public.bildirimler;
@@ -114,6 +121,9 @@ insert into public.teyitler (id, bildirim_id, anonim_id, tarih) overriding syste
 insert into public.hata_bildirimleri (id, nesne_turu, nesne_id, aciklama, tarih, cozuldu) overriding system value values
   (1, 'mekan', 3, 'ÖRNEK: Yemekhane kapısının yeri değişmiş olabilir.', '2026-11-05T14:00:00+03:00', false);
 
+select public.eski_bildirimleri_tasi();
+
+alter table public.alanlar enable trigger user;
 alter table public.bildirimler enable trigger user;
 alter table public.teyitler enable trigger user;
 alter table public.girisler enable trigger user;

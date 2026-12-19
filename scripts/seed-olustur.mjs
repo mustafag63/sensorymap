@@ -18,7 +18,9 @@ function ekle(tablo, satirlar) {
 
 const TABLOLAR = ['binalar', 'girisler', 'mekanlar', 'alanlar', 'bildirimler', 'teyitler', 'hata_bildirimleri']
 // Bildirim/teyit trigger'ları tarih ve durumu yeniden hesaplamasın diye seed sırasında kapatılır.
-const TRIGGERLI = ['bildirimler', 'teyitler', 'girisler', 'mekanlar']
+const TRIGGERLI = ['alanlar', 'bildirimler', 'teyitler', 'girisler', 'mekanlar']
+// Topluluk tabloları (migration 20261219120000): boşaltılır, örnek bildirimlerden yeniden doldurulur.
+const TOPLULUK = ['duzenlemeler', 'oylar', 'oy_gecmisi', 'anlik_oylar', 'etiket_kayitlari', 'oturum_guven']
 
 let sql = `-- OTOMATİK ÜRETİLDİ: elle düzenlemeyin. Kaynak: src/data/ornekVeri.js → npm run seed
 -- SPEC §9 örnek verisi ("ÖRNEK –" etiketli; gerçek konum iddiası taşımaz).
@@ -28,10 +30,11 @@ begin;
 
 ${TRIGGERLI.map((t) => `alter table public.${t} disable trigger user;`).join('\n')}
 
-delete from public.${[...TABLOLAR].reverse().join(';\ndelete from public.')};
+delete from public.${[...TOPLULUK, ...[...TABLOLAR].reverse()].join(';\ndelete from public.')};
 
 `
 for (const t of TABLOLAR) sql += ekle(t, ornekVeri[t])
+sql += 'select public.eski_bildirimleri_tasi();\n\n'
 
 sql += TRIGGERLI.map((t) => `alter table public.${t} enable trigger user;`).join('\n') + '\n\n'
 sql += TABLOLAR.map(

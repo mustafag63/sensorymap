@@ -11,144 +11,117 @@ select pg_temp.kontrol('üç durum da var',
   (select count(distinct durum) from alanlar) = 3);
 select pg_temp.kontrol('seed sonrası yeni id çakışmıyor (sequence)', nextval(pg_get_serial_sequence('public.binalar','id')) = 3);
 
-\echo '--- 2. Anonim rol (giriş yapmamış): okur, bildirim ekleyemez'
+-- Yardımcılar: hata mesajı (yoksa null); görünen sürümle düzenle / oy ver; bir alanın "değer/durum"u.
+create or replace function pg_temp.hata(sorgu text) returns text language plpgsql as
+$$ begin execute sorgu; return null; exception when others then return sqlerrm; end $$;
+create or replace function pg_temp.ben(n integer) returns void language sql as
+$$ select set_config('request.jwt.claim.sub', format('%s-0000-4000-8000-000000000000', lpad(n::text, 8, '0')), false) $$;
+create or replace function pg_temp.surum(t text, i bigint, a text) returns integer language sql as
+$$ select coalesce((select surum from alanlar where nesne_turu = t and nesne_id = i and alan_adi = a), 0) $$;
+create or replace function pg_temp.duzenle(t text, i bigint, a text, d text) returns text language plpgsql as
+$$ begin perform alan_duzenle(t, i, a, d, pg_temp.surum(t, i, a)); return null; exception when others then return sqlerrm; end $$;
+create or replace function pg_temp.oy(t text, i bigint, a text, e boolean) returns text language plpgsql as
+$$ begin perform oy_ver(t, i, a, pg_temp.surum(t, i, a), e); return null; exception when others then return sqlerrm; end $$;
+create or replace function pg_temp.hal(t text, i bigint, a text) returns text language sql as
+$$ select deger || '/' || durum from alanlar where nesne_turu = t and nesne_id = i and alan_adi = a $$;
+
+\echo '--- 2. Anonim rol (oturumsuz): okur, hata bildirir, düzenleyemez'
 set role anon;
 select pg_temp.kontrol('anon binaları okur', (select count(*) from binalar) = 2);
-\echo '  beklenen hata ↓'
-insert into bildirimler (nesne_turu, nesne_id, alan_adi, deger) values ('mekan', 5, 'oturma', 'seyrek');
-insert into hata_bildirimleri (nesne_turu, nesne_id, aciklama) values ('mekan', 1, 'test');
+select pg_temp.kontrol('oturumsuz düzenleme ve oy reddedilir',
+  pg_temp.duzenle('mekan', 5, 'oturma', 'seyrek') like 'permission denied%' and pg_temp.oy('mekan', 1, 'oturma', true) like 'permission denied%');
+insert into hata_bildirimleri (nesne_turu, nesne_id, aciklama) values ('mekan', 1, 'GIZLI-METIN-123');
 select pg_temp.kontrol('anon hata bildirimlerini okuyamaz', (select count(*) from hata_bildirimleri) = 0);
 reset role;
 select pg_temp.kontrol('anon hata bildirimi ekledi', (select count(*) from hata_bildirimleri) = 2);
 
-\echo '--- 3. Kullanıcı U1 bildirim yapar → teyitsiz'
+\echo '--- 3. U1 düzenler → değer hemen görünür, teyitsiz'
 set role authenticated;
-set request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
-insert into bildirimler (nesne_turu, nesne_id, alan_adi, deger) values ('mekan', 5, 'oturma', 'seyrek');
-\echo '  beklenen hata (başkası adına) ↓'
-insert into bildirimler (nesne_turu, nesne_id, alan_adi, deger, anonim_id)
-  values ('mekan', 5, 'baskin_isik', 'dogal', '22222222-2222-4222-8222-222222222222');
-\echo '  beklenen hata (geçersiz değer) ↓'
-insert into bildirimler (nesne_turu, nesne_id, alan_adi, deger) values ('mekan', 5, 'oturma', 'kalabalik');
-\echo '  beklenen hata (olmayan mekân) ↓'
-insert into bildirimler (nesne_turu, nesne_id, alan_adi, deger) values ('mekan', 999, 'oturma', 'seyrek');
+select pg_temp.ben(1);
+select pg_temp.kontrol('boş alan düzenlendi', pg_temp.duzenle('mekan', 5, 'oturma', 'seyrek') is null);
+select pg_temp.kontrol('geçersiz değer, olmayan mekân ve kaldırılan alanlar reddedilir',
+  pg_temp.duzenle('mekan', 5, 'oturma', 'kalabalik') = 'Geçersiz değer.'
+  and pg_temp.duzenle('mekan', 999, 'oturma', 'seyrek') = 'Bildirilen kayıt bulunamadı'
+  and pg_temp.duzenle('giris', 4, 'rampa_var', 'gerek_yok') = 'Geçersiz değer.'
+  and pg_temp.duzenle('giris', 4, 'rampa_durumu', 'uygun') = 'Geçersiz değer.'
+  and pg_temp.duzenle('mekan', 5, 'gun_isigi', 'var') = 'Geçersiz değer.');
+select pg_temp.kontrol('sayılar, saatler, giriş türü ve dB düzenlemeye kapalı',
+  pg_temp.duzenle('giris', 4, 'esik_cm', '1.3') = 'Bu bilgi buradan değiştirilemez.'
+  and pg_temp.duzenle('giris', 4, 'acik_saatler', '08-22') = 'Bu bilgi buradan değiştirilemez.'
+  and pg_temp.duzenle('giris', 4, 'giris_turu', 'ana') = 'Bu bilgi buradan değiştirilemez.'
+  and pg_temp.duzenle('mekan', 5, 'gurultu_yogun_db', '45') = 'Bu bilgi buradan değiştirilemez.');
 \echo '  beklenen hata (istemci alanlar tablosuna yazamaz) ↓'
 insert into alanlar (nesne_turu, nesne_id, alan_adi, deger, durum) values ('mekan', 5, 'baskin_isik', 'dogal', 'dogrulanmis');
 update alanlar set durum = 'dogrulanmis' where nesne_turu = 'mekan' and nesne_id = 5;
-select pg_temp.kontrol('U1 için kendi=true', (select kendi from bekleyen_bildirimler() where nesne_id = 5 and alan_adi = 'oturma'));
 reset role;
-select pg_temp.kontrol('mekan5.oturma = seyrek, teyitsiz, kullanici',
-  exists (select 1 from alanlar where nesne_turu='mekan' and nesne_id=5 and alan_adi='oturma'
-          and deger='seyrek' and durum='teyitsiz' and kaynak='kullanici'));
+select pg_temp.kontrol('mekan5.oturma = seyrek, teyitsiz, kullanici (doğrudan UPDATE etkisiz)',
+  pg_temp.hal('mekan', 5, 'oturma') = 'seyrek/teyitsiz' and (select kaynak from alanlar where nesne_turu='mekan' and nesne_id=5 and alan_adi='oturma') = 'kullanici');
 
-\echo '--- 4. Teyit kuralları'
+\echo '--- 4. Doğrulama: kendi bilgisi olmaz, kişi başına bir oy, 2 bağımsız Evet'
 set role authenticated;
-\echo '  beklenen hata (kendi bildirimi) ↓'
-insert into teyitler (bildirim_id) select id from bekleyen_bildirimler() where nesne_id = 5 and alan_adi = 'oturma';
-set request.jwt.claim.sub = '22222222-2222-4222-8222-222222222222';
-insert into teyitler (bildirim_id) select id from bekleyen_bildirimler() where nesne_id = 5 and alan_adi = 'oturma';
-\echo '  beklenen hata (aynı kişi ikinci kez) ↓'
-insert into teyitler (bildirim_id) select id from bekleyen_bildirimler() where nesne_id = 5 and alan_adi = 'oturma';
-select pg_temp.kontrol('U2 teyit_ettim=true, sayı=1',
-  (select teyit_ettim and teyit_sayisi = 1 from bekleyen_bildirimler() where nesne_id = 5 and alan_adi = 'oturma'));
+select pg_temp.kontrol('kendi düzenlemesini doğrulayamaz',
+  pg_temp.oy('mekan', 5, 'oturma', true) = 'Kendi eklediğin bilgiyi doğrulayamazsın; başka biri doğrulamalı.');
+select pg_temp.ben(2);
+select pg_temp.kontrol('U2 Evet dedi; ikinci Evet sayılmaz', pg_temp.oy('mekan', 5, 'oturma', true) is null and pg_temp.oy('mekan', 5, 'oturma', true) is null);
+select pg_temp.kontrol('1 Evet ile hâlâ teyitsiz', pg_temp.hal('mekan', 5, 'oturma') = 'seyrek/teyitsiz');
+select pg_temp.kontrol('özet: evet 1, benim true, kendi false',
+  (select x ->> 'evet' || (x ->> 'benim') || (x ->> 'kendi') from jsonb_array_elements(topluluk_ozeti() -> 'alanlar') x
+    where x ->> 'nesne_turu' = 'mekan' and x ->> 'nesne_id' = '5' and x ->> 'alan_adi' = 'oturma') = '1truefalse');
+select pg_temp.ben(3);
+select pg_temp.oy('mekan', 5, 'oturma', true);
+select pg_temp.kontrol('2 bağımsız Evet → dogrulanmis', pg_temp.hal('mekan', 5, 'oturma') = 'seyrek/dogrulanmis');
 reset role;
-select pg_temp.kontrol('1 teyitte hâlâ teyitsiz',
-  (select durum from alanlar where nesne_turu='mekan' and nesne_id=5 and alan_adi='oturma') = 'teyitsiz');
-set role authenticated;
-set request.jwt.claim.sub = '33333333-3333-4333-8333-333333333333';
-insert into teyitler (bildirim_id) select id from bekleyen_bildirimler() where nesne_id = 5 and alan_adi = 'oturma';
-reset role;
-select pg_temp.kontrol('2 bağımsız teyit → dogrulanmis',
-  (select durum from alanlar where nesne_turu='mekan' and nesne_id=5 and alan_adi='oturma') = 'dogrulanmis');
-select pg_temp.kontrol('bildirim artık bekleyenlerde değil',
-  not exists (select 1 from bekleyen_bildirimler() where nesne_id = 5 and alan_adi = 'oturma'));
 
-\echo '--- 5. Seed’deki bildirim 1 (açıkta floresan, 1 teyitli) tek teyitle doğrulanır'
+\echo '--- 5. Taşıma: seed bildirimi 1 (1 teyitli) → düzenleme + 1 Evet; itiraz Hayır oldu, değeri değiştirmedi'
+select pg_temp.kontrol('seed itirazı mekan4.baskin_isik değerini değiştirmedi, 1 Hayır oldu',
+  pg_temp.hal('mekan', 4, 'baskin_isik') = 'dogal/dogrulanmis'
+  and (select count(*) = 1 and bool_and(not evet) from oylar where nesne_turu='mekan' and nesne_id=4 and alan_adi='baskin_isik'));
 set role authenticated;
-insert into teyitler (bildirim_id) values (1);
+select pg_temp.oy('mekan', 2, 'acik_floresan', true);
 reset role;
-select pg_temp.kontrol('mekan2.acik_floresan dogrulanmis',
-  (select durum from alanlar where nesne_turu='mekan' and nesne_id=2 and alan_adi='acik_floresan') = 'dogrulanmis');
+select pg_temp.kontrol('mekan2.acik_floresan tek Evet daha ile dogrulanmis', pg_temp.hal('mekan', 2, 'acik_floresan') = 'yok/dogrulanmis');
 
-\echo '--- 6. Çelişen bildirim doğrulanmış değeri silmez, 2 teyitle yer değiştirir'
-select pg_temp.kontrol('mekan4.baskin_isik başta dogal/dogrulanmis (seed itirazı)',
-  (select deger || '/' || durum from alanlar where nesne_turu='mekan' and nesne_id=4 and alan_adi='baskin_isik') = 'dogal/dogrulanmis');
+\echo '--- 6. Doğrulanmış değerle çelişen düzenleme hemen görünür, teyitsiz olur; önceki değer saklanır'
 set role authenticated;
-set request.jwt.claim.sub = '44444444-4444-4444-8444-444444444444';
-insert into bildirimler (nesne_turu, nesne_id, alan_adi, deger) values ('mekan', 1, 'baskin_isik', 'led');
+select pg_temp.ben(4);
+select pg_temp.duzenle('mekan', 1, 'baskin_isik', 'led');
 reset role;
-select pg_temp.kontrol('çelişen bildirim mekan1.baskin_isik değerini değiştirmedi',
-  (select deger || '/' || durum from alanlar where nesne_turu='mekan' and nesne_id=1 and alan_adi='baskin_isik') = 'dogal/dogrulanmis');
+select pg_temp.kontrol('mekan1.baskin_isik = led/teyitsiz; önceki doğrulanmış = dogal',
+  pg_temp.hal('mekan', 1, 'baskin_isik') = 'led/teyitsiz'
+  and (select onceki_deger = 'dogal' and onceki_tarih is not null from alanlar where nesne_turu='mekan' and nesne_id=1 and alan_adi='baskin_isik'));
 set role authenticated;
-set request.jwt.claim.sub = '55555555-5555-4555-8555-555555555555';
-insert into teyitler (bildirim_id) select id from bekleyen_bildirimler() where nesne_id = 1 and alan_adi = 'baskin_isik';
-set request.jwt.claim.sub = '66666666-6666-4666-8666-666666666666';
-insert into teyitler (bildirim_id) select id from bekleyen_bildirimler() where nesne_id = 1 and alan_adi = 'baskin_isik';
+select pg_temp.ben(5);
+select pg_temp.oy('mekan', 1, 'baskin_isik', true);
+select pg_temp.ben(6);
+select pg_temp.oy('mekan', 1, 'baskin_isik', true);
 reset role;
-select pg_temp.kontrol('2 teyitten sonra mekan1.baskin_isik = led/dogrulanmis',
-  (select deger || '/' || durum from alanlar where nesne_turu='mekan' and nesne_id=1 and alan_adi='baskin_isik') = 'led/dogrulanmis');
+select pg_temp.kontrol('2 Evet sonrası led/dogrulanmis; önceki bilgi temizlendi',
+  pg_temp.hal('mekan', 1, 'baskin_isik') = 'led/dogrulanmis'
+  and (select onceki_deger is null from alanlar where nesne_turu='mekan' and nesne_id=1 and alan_adi='baskin_isik'));
 
-\echo '--- 7. Doğrulanmış değerle aynı bildirim hemen sonuçlanır'
+\echo '--- 7. Aynı değeri seçmek düzenleme sayılmaz'
 set role authenticated;
-insert into bildirimler (nesne_turu, nesne_id, alan_adi, deger) values ('mekan', 1, 'oturma', 'seyrek');
+select pg_temp.kontrol('degisti = false', (alan_duzenle('mekan', 1, 'oturma', 'seyrek', pg_temp.surum('mekan', 1, 'oturma')) ->> 'degisti') = 'false');
 reset role;
-select pg_temp.kontrol('aynı değer → bildirim dogrulandi',
-  (select durum from bildirimler where nesne_id = 1 and alan_adi = 'oturma' order by id desc limit 1) = 'dogrulandi');
+select pg_temp.kontrol('durum ve geçmiş değişmedi', pg_temp.hal('mekan', 1, 'oturma') = 'seyrek/dogrulanmis'
+  and not exists (select 1 from duzenlemeler where nesne_turu='mekan' and nesne_id=1 and alan_adi='oturma'));
 
-\echo '--- 8. Gürültü bildirimi ölçüm zamanını kaydeder, cihazı boş bırakır'
+\echo '--- 8. Gürültü kategorisi zamanını kaydeder, cihazı boş bırakır; ışık ve giriş alanları'
 set role authenticated;
-insert into bildirimler (nesne_turu, nesne_id, alan_adi, deger) values ('mekan', 5, 'gurultu_yogun', 'orta');
+select pg_temp.ben(7);
+select pg_temp.duzenle('mekan', 5, 'gurultu_yogun', 'orta'), pg_temp.duzenle('mekan', 5, 'baskin_isik', 'los'),
+       pg_temp.duzenle('mekan', 5, 'acik_floresan', 'var'), pg_temp.duzenle('giris', 4, 'rampa_var', 'yok');
 reset role;
 select pg_temp.kontrol('olcum_zamani dolu, olcum_cihazi boş',
   (select olcum_zamani is not null and olcum_cihazi is null from alanlar where nesne_turu='mekan' and nesne_id=5 and alan_adi='gurultu_yogun'));
-
-\echo '--- 8b. Yeni kriterler: ondalık sayı, eski anahtarlar geçersiz'
-set role authenticated;
-insert into bildirimler (nesne_turu, nesne_id, alan_adi, deger) values ('giris', 4, 'esik_cm', '1.3');
-\echo '  beklenen hata (virgüllü sayı) ↓'
-insert into bildirimler (nesne_turu, nesne_id, alan_adi, deger) values ('giris', 4, 'esik_cm', '1,3');
-\echo '  beklenen hata (eski "isik" anahtarı artık yok) ↓'
-insert into bildirimler (nesne_turu, nesne_id, alan_adi, deger) values ('mekan', 4, 'isik', 'dogal');
-\echo '  beklenen hata (eski "rampa" anahtarı artık yok) ↓'
-insert into bildirimler (nesne_turu, nesne_id, alan_adi, deger) values ('giris', 4, 'rampa', 'uygun');
-reset role;
-select pg_temp.kontrol('giris4.esik_cm = 1.3 teyitsiz',
-  (select deger || '/' || durum from alanlar where nesne_turu='giris' and nesne_id=4 and alan_adi='esik_cm') = '1.3/teyitsiz');
+select pg_temp.kontrol('los, var, yok teyitsiz kaydedildi', pg_temp.hal('mekan', 5, 'baskin_isik') = 'los/teyitsiz'
+  and pg_temp.hal('mekan', 5, 'acik_floresan') = 'var/teyitsiz' and pg_temp.hal('giris', 4, 'rampa_var') = 'yok/teyitsiz');
 select pg_temp.kontrol('seed: doğrulanmış rampalı giriş, çalışmayan asansör ve bilgi olarak tekerlekli uygunluğu var',
   exists (select 1 from alanlar where nesne_turu='giris' and alan_adi='rampa_var' and deger='var' and durum='dogrulanmis')
   and exists (select 1 from alanlar where nesne_turu='mekan' and alan_adi='asansor_calisiyor' and deger='hayir')
   and exists (select 1 from alanlar where nesne_turu='mekan' and alan_adi='asansor_tekerlekli' and deger='uygun_degil'));
 select pg_temp.kontrol('seed: sayısal gürültü ölçümleri iPad + NIOSH ile kaydedilmiş (42 ve 49 dB)',
   (select string_agg(deger, ',' order by nesne_id) from alanlar where alan_adi='gurultu_yogun_db' and olcum_cihazi='ipad_niosh') = '42,49');
-
-\echo '--- 8c. 2026-11-27 kararları: kaldırılan alanlar, yeni ışık alanı, yalnızca ekip ölçümü'
-set role authenticated;
-set request.jwt.claim.sub = '77777777-7777-4777-8777-777777777777';
-\echo '  beklenen hata (rampa yalnızca var/yok) ↓'
-insert into bildirimler (nesne_turu, nesne_id, alan_adi, deger) values ('giris', 4, 'rampa_var', 'gerek_yok');
-\echo '  beklenen hata (rampa_durumu kaldırıldı) ↓'
-insert into bildirimler (nesne_turu, nesne_id, alan_adi, deger) values ('giris', 4, 'rampa_durumu', 'uygun');
-\echo '  beklenen hata (gun_isigi kaldırıldı) ↓'
-insert into bildirimler (nesne_turu, nesne_id, alan_adi, deger) values ('mekan', 5, 'gun_isigi', 'var');
-\echo '  beklenen hata (yapay_isik kaldırıldı) ↓'
-insert into bildirimler (nesne_turu, nesne_id, alan_adi, deger) values ('mekan', 5, 'yapay_isik', 'led');
-\echo '  beklenen hata (kullanıcı sayısal gürültü ölçümü bildiremez) ↓'
-insert into bildirimler (nesne_turu, nesne_id, alan_adi, deger) values ('mekan', 5, 'gurultu_yogun_db', '45');
-insert into bildirimler (nesne_turu, nesne_id, alan_adi, deger) values ('mekan', 5, 'baskin_isik', 'los');
-insert into bildirimler (nesne_turu, nesne_id, alan_adi, deger) values ('mekan', 5, 'acik_floresan', 'var');
-insert into bildirimler (nesne_turu, nesne_id, alan_adi, deger) values ('giris', 4, 'rampa_var', 'yok');
-reset role;
-select pg_temp.kontrol('kaldırılan alan/değer ve kullanıcı dB bildirimi kaydedilmedi',
-  not exists (select 1 from bildirimler where alan_adi in ('rampa_durumu', 'gun_isigi', 'yapay_isik', 'gurultu_yogun_db')
-                 or (alan_adi = 'rampa_var' and deger = 'gerek_yok')));
-select pg_temp.kontrol('mekan5.baskin_isik = los/teyitsiz',
-  (select deger || '/' || durum from alanlar where nesne_turu='mekan' and nesne_id=5 and alan_adi='baskin_isik') = 'los/teyitsiz');
-select pg_temp.kontrol('mekan5.acik_floresan = var/teyitsiz (alan aynen kaldı)',
-  (select deger || '/' || durum from alanlar where nesne_turu='mekan' and nesne_id=5 and alan_adi='acik_floresan') = 'var/teyitsiz');
-select pg_temp.kontrol('giris4.rampa_var = yok/teyitsiz',
-  (select deger || '/' || durum from alanlar where nesne_turu='giris' and nesne_id=4 and alan_adi='rampa_var') = 'yok/teyitsiz');
-select pg_temp.kontrol('seed: ölçüm cihazı kaydedilmiş',
-  (select count(*) from alanlar where olcum_cihazi is not null) > 0);
 
 \echo '--- 9. Ekip üyesi yazar, ekip olmayan yazamaz'
 insert into auth.users values ('99999999-9999-4999-8999-999999999999');
@@ -179,17 +152,16 @@ select pg_temp.kontrol('ekip iPad + NIOSH ile sayısal ölçüm girdi; tanımsı
 
 \echo '--- 10. Mekân silinince bağlı kayıtlar temizlenir'
 delete from mekanlar where id = 5;
-select pg_temp.kontrol('mekan5 alan/bildirim kalmadı',
+select pg_temp.kontrol('mekan5 alan/bildirim/düzenleme/oy kalmadı',
   not exists (select 1 from alanlar where nesne_turu='mekan' and nesne_id=5)
+  and not exists (select 1 from duzenlemeler where nesne_turu='mekan' and nesne_id=5)
+  and not exists (select 1 from oylar where nesne_turu='mekan' and nesne_id=5)
   and not exists (select 1 from bildirimler where nesne_turu='mekan' and nesne_id=5));
 
 -- =====================================================================
 -- 11. Kriter ve filtre tanımları (migration 20261204120000): bozulma koruması
 --     Mesajlar src/lib/tanimKorumasi.js / sabitler.js (METIN.koruma) ile birebir aynı olmalı.
 -- =====================================================================
--- Yardımcı: sorgu hata verirse hata mesajını, vermezse null döndürür.
-create or replace function pg_temp.hata(sorgu text) returns text language plpgsql as
-$$ begin execute sorgu; return null; exception when others then return sqlerrm; end $$;
 
 \echo '--- 11a. Başlangıç tanımları ve okuma'
 select pg_temp.kontrol('27 kriter, 8 filtre, tümü aktif; değişiklik kaydı boş',
@@ -280,11 +252,7 @@ select pg_temp.kontrol('arşivdeki kritere yeni değer yazılamaz',
 reset role;
 set role authenticated;
 set request.jwt.claim.sub = '12121212-1212-4212-8212-121212121212';
-select pg_temp.kontrol('arşivdeki kritere kullanıcı bildirimi yapılamaz',
-  pg_temp.hata($$insert into bildirimler (nesne_turu, nesne_id, alan_adi, deger) values ('giris', 2, 'kapi_tutamagi', 'yok')$$)
-  = '“Kapı tutamağı” kriteri arşivde; yeni değer yazılamaz.');
-select pg_temp.kontrol('yalnızca ekibin girdiği alan bildirilemez (yalniz_ekip)',
-  pg_temp.hata($$insert into bildirimler (nesne_turu, nesne_id, alan_adi, deger) values ('mekan', 1, 'gurultu_yogun_db', '45')$$) = 'Geçersiz değer.');
+select pg_temp.kontrol('arşivdeki kriteri kullanıcı düzenleyemez', pg_temp.duzenle('giris', 2, 'kapi_tutamagi', 'yok') = 'Geçersiz değer.');
 reset role;
 set role authenticated;
 set request.jwt.claim.sub = '99999999-9999-4999-8999-999999999999';
@@ -351,3 +319,222 @@ select pg_temp.kontrol('değişmeyen güncelleme kayda düşmez',
   and pg_temp.hata($$update kriter_tanimlari set etiket = etiket where anahtar = 'muzik'$$) is null
   and not exists (select 1 from degisiklik_kaydi where anahtar = 'muzik'));
 reset role;
+
+-- =====================================================================
+-- 12. Topluluk düzenlemesi (migration 20261219120000)
+-- =====================================================================
+\echo '--- 12a. RLS: kullanıcı kayıtları okuyamaz, değiştiremez; kimlik ve hata metni dışarı çıkmaz'
+set role authenticated;
+select pg_temp.ben(20);
+select pg_temp.duzenle('mekan', 3, 'muzik', 'var');
+select oy_ver('mekan', 1, 'baskin_isik', pg_temp.surum('mekan', 1, 'baskin_isik'), true, 'ziyaret', 1);
+select etiket_sec('cok_kalabalikti', 'mekan', 1, 1, true), anlik_oy_ver(1, 'kalabalik', 'cok');
+insert into hata_bildirimleri (nesne_turu, nesne_id, aciklama) values ('mekan', 3, 'GIZLI-METIN-456');
+select pg_temp.kontrol('oturum tablolarının hiçbirini okuyamaz (kendi kaydı dahil)',
+  (select count(*) from duzenlemeler) + (select count(*) from oylar) + (select count(*) from oy_gecmisi) + (select count(*) from anlik_oylar)
+  + (select count(*) from etiket_kayitlari) + (select count(*) from oturum_guven) + (select count(*) from hata_bildirimleri)
+  + (select count(*) from bildirimler) + (select count(*) from teyitler) = 0);
+select pg_temp.kontrol('doğrudan ekleme reddedilir (6 tablo)',
+  pg_temp.hata($$insert into duzenlemeler (nesne_turu, nesne_id, alan_adi, islem) values ('mekan', 1, 'muzik', 'duzenle')$$) like '%row-level security%'
+  and pg_temp.hata($$insert into oylar (nesne_turu, nesne_id, alan_adi, surum, evet, anonim_id) values ('mekan', 1, 'muzik', 1, true, auth.uid())$$) like '%row-level security%'
+  and pg_temp.hata($$insert into anlik_oylar (mekan_id, tur, deger) values (1, 'gurultu', 'orta')$$) like '%row-level security%'
+  and pg_temp.hata($$insert into etiket_tanimlari (anahtar, etiket, nesne) values ('deneme', 'D', 'mekan')$$) like '%row-level security%'
+  and pg_temp.hata($$insert into bildirimler (nesne_turu, nesne_id, alan_adi, deger) values ('mekan', 1, 'muzik', 'var')$$) like '%row-level security%'
+  and pg_temp.hata($$insert into teyitler (bildirim_id) values (1)$$) like '%row-level security%');
+update duzenlemeler set anonim_id = null; delete from oylar; update oturum_guven set puan = 100; update etiket_tanimlari set etiket = 'X';
+update hata_bildirimleri set aciklama = 'X'; delete from hata_bildirimleri;
+select pg_temp.kontrol('iç fonksiyonlar çağrılamaz',
+  pg_temp.hata($$select alan_yaz('mekan', 1, 'muzik', '{"deger":"var","durum":"dogrulanmis"}', 9, 'ekip', null, true, null)$$) like 'permission denied%'
+  and pg_temp.hata($$select oy_yaz('mekan', 1, 'muzik', 1, true, 'dogru_mu', null, auth.uid())$$) like 'permission denied%'
+  and pg_temp.hata($$select oylari_degerlendir('mekan', 1, 'muzik', 'evet', auth.uid())$$) like 'permission denied%'
+  and pg_temp.hata($$select guven_degistir(auth.uid(), 5)$$) like 'permission denied%'
+  and pg_temp.hata($$select oturum_kodu(auth.uid())$$) like 'permission denied%'
+  and pg_temp.hata($$select eski_bildirimleri_tasi()$$) like 'permission denied%');
+select pg_temp.kontrol('ekip fonksiyonları kullanıcıya kapalı',
+  pg_temp.hata($$select * from topluluk_kaydi_listesi()$$) = 'Bu işlem için yetkiniz yok.'
+  and pg_temp.hata($$select topluluk_geri_al('oy', 1)$$) = 'Bu işlem için yetkiniz yok.'
+  and pg_temp.hata($$select oturumu_geri_al('abc')$$) = 'Bu işlem için yetkiniz yok.');
+set role anon;
+select pg_temp.kontrol('herkese açık çıktılarda oturum kimliği ve hata metni yok',
+  (topluluk_ozeti()::text || (select coalesce(string_agg(a::text, ''), '') from alanlar a) || (select coalesce(string_agg(b::text, ''), '') from bekleyen_bildirimler() b)
+   || (select string_agg(e::text, '') from etiket_tanimlari e)) !~ '(-[0-9a-f]{4}-[0-9a-f]{12}|GIZLI-METIN)');
+select pg_temp.kontrol('anon hiçbir kayıt tablosunu okuyamaz',
+  (select count(*) from duzenlemeler) + (select count(*) from oylar) + (select count(*) from anlik_oylar) + (select count(*) from etiket_kayitlari)
+  + (select count(*) from oturum_guven) + (select count(*) from hata_bildirimleri) = 0);
+reset role;
+select pg_temp.kontrol('kullanıcının UPDATE / DELETE denemeleri etkisiz',
+  exists (select 1 from duzenlemeler where anonim_id is not null) and exists (select 1 from oylar)
+  and not exists (select 1 from etiket_tanimlari where etiket = 'X')
+  and (select count(*) from hata_bildirimleri where aciklama like 'GIZLI-METIN%') = 2);
+set role authenticated;
+set request.jwt.claim.sub = '99999999-9999-4999-8999-999999999999';
+select pg_temp.kontrol('ekip hata metinlerini okur', (select count(*) from hata_bildirimleri where aciklama like 'GIZLI-METIN%') = 2);
+
+\echo '--- 12b. 2 Hayır: doğrulanmış bilgi düşer, kayıtta "dustu"; itiraz geri çekilince döner'
+select pg_temp.ben(21);
+select pg_temp.oy('mekan', 1, 'oturma', false);
+select pg_temp.kontrol('1 Hayır değiştirmez', pg_temp.hal('mekan', 1, 'oturma') = 'seyrek/dogrulanmis');
+select pg_temp.ben(22);
+select pg_temp.oy('mekan', 1, 'oturma', false);
+select pg_temp.kontrol('2 Hayır → teyitsiz (değer aynı)', pg_temp.hal('mekan', 1, 'oturma') = 'seyrek/teyitsiz');
+set request.jwt.claim.sub = '99999999-9999-4999-8999-999999999999';
+select pg_temp.kontrol('düşüş panelde ayrı işlem olarak görünür',
+  (select islem from topluluk_kaydi_listesi('mekan', 1) where tur = 'duzenleme' and alan_adi = 'oturma' order by id desc limit 1) = 'dustu');
+select pg_temp.ben(22);
+select pg_temp.oy('mekan', 1, 'oturma', true);
+select pg_temp.kontrol('oyunu değiştirince doğrulanmışlık döner', pg_temp.hal('mekan', 1, 'oturma') = 'seyrek/dogrulanmis');
+select pg_temp.oy('mekan', 1, 'oturma', false);
+select pg_temp.ben(23);
+select pg_temp.oy('mekan', 1, 'oturma', true);
+select pg_temp.ben(24);
+select pg_temp.oy('mekan', 1, 'oturma', true);
+select pg_temp.kontrol('tartışmalıyken 2 Evet yetmez (2–2)', pg_temp.hal('mekan', 1, 'oturma') = 'seyrek/teyitsiz');
+select pg_temp.ben(25);
+select pg_temp.oy('mekan', 1, 'oturma', true);
+select pg_temp.kontrol('Evet > Hayır olunca doğrulanır (3–2)', pg_temp.hal('mekan', 1, 'oturma') = 'seyrek/dogrulanmis');
+
+\echo '--- 12c. Geri al: eski değer, durum ve oylar döner'
+select pg_temp.ben(26);
+select pg_temp.duzenle('mekan', 1, 'oturma', 'sik');
+reset role;
+select id as duzenleme_id from duzenlemeler where islem = 'duzenle' order by id desc limit 1 \gset
+set role authenticated;
+select pg_temp.ben(27);
+select pg_temp.kontrol('başkasının düzenlemesi geri alınamaz', pg_temp.hata(format('select duzenleme_geri_al(%s)', :duzenleme_id)) like 'Bu değişiklik artık%');
+select pg_temp.ben(26);
+select duzenleme_geri_al(:duzenleme_id);
+select pg_temp.kontrol('seyrek/dogrulanmis döndü, önceki bilgi satırı yok', pg_temp.hal('mekan', 1, 'oturma') = 'seyrek/dogrulanmis'
+  and (select onceki_deger is null from alanlar where nesne_turu='mekan' and nesne_id=1 and alan_adi='oturma'));
+select pg_temp.kontrol('oylar da döndü (3 Evet, 2 Hayır)',
+  (select x ->> 'evet' || (x ->> 'hayir') from jsonb_array_elements(topluluk_ozeti() -> 'alanlar') x
+    where x ->> 'nesne_turu' = 'mekan' and x ->> 'nesne_id' = '1' and x ->> 'alan_adi' = 'oturma') = '32');
+select pg_temp.kontrol('ikinci kez geri alınamaz', pg_temp.hata(format('select duzenleme_geri_al(%s)', :duzenleme_id)) like 'Bu değişiklik artık%');
+select pg_temp.duzenle('mekan', 1, 'oturma', 'sik');
+reset role;
+update duzenlemeler set tarih = now() - interval '31 seconds' where id = (select max(id) from duzenlemeler);
+select max(id) as duzenleme_id from duzenlemeler \gset
+set role authenticated;
+select pg_temp.kontrol('30 saniyeden sonra geri alınamaz', pg_temp.hata(format('select duzenleme_geri_al(%s)', :duzenleme_id)) like 'Bu değişiklik artık%');
+select pg_temp.kontrol('eski sürümle gelen düzenleme ve oy reddedilir',
+  pg_temp.hata($$select alan_duzenle('mekan', 1, 'oturma', 'orta', 1)$$) like 'Bu bilgi az önce değişti%'
+  and pg_temp.hata($$select oy_ver('mekan', 1, 'oturma', 1, true)$$) like 'Bu bilgi az önce değişti%');
+select pg_temp.ben(28);
+select pg_temp.duzenle('mekan', 1, 'oturma', 'seyrek');
+select pg_temp.kontrol('biri eski doğrulanmış değere çevirse de teyitsiz kalır', pg_temp.hal('mekan', 1, 'oturma') = 'seyrek/teyitsiz');
+
+\echo '--- 12d. Ekip: geri al önceki değer ve durumu geri yükler, kayda geçer; toplu geri al'
+set request.jwt.claim.sub = '99999999-9999-4999-8999-999999999999';
+select pg_temp.kontrol('üzerine yazılmış eski düzenleme önce geri alınamaz',
+  pg_temp.hata(format('select topluluk_geri_al(''duzenleme'', %s)', :duzenleme_id)) like 'Bu bilgi sonradan%');
+select topluluk_geri_al('duzenleme', (select max(id) from topluluk_kaydi_listesi('mekan', 1) where islem = 'duzenle' and alan_adi = 'oturma'));
+select topluluk_geri_al('duzenleme', :duzenleme_id);
+select pg_temp.kontrol('seyrek/dogrulanmis geri geldi', pg_temp.hal('mekan', 1, 'oturma') = 'seyrek/dogrulanmis');
+select pg_temp.kontrol('geri alma kendisi kayda geçti', (select islem from topluluk_kaydi_listesi('mekan', 1) where alan_adi = 'oturma' order by tarih desc, id desc limit 1) = 'ekip_geri_al');
+select pg_temp.kontrol('listede uuid yok, 8 haneli kod var; oturuma göre süzülür',
+  (select bool_and(l::text !~ '-[0-9a-f]{4}-[0-9a-f]{12}') from topluluk_kaydi_listesi() l)
+  and (select bool_and(oturum ~ '^[0-9a-f]{8}$') from topluluk_kaydi_listesi() where oturum is not null)
+  and (select count(distinct l.oturum) from topluluk_kaydi_listesi(null, null, (select oturum from topluluk_kaydi_listesi() where oturum is not null limit 1)) l) = 1);
+select pg_temp.ben(30);
+select pg_temp.duzenle('mekan', 2, 'sessiz_alan', case when pg_temp.hal('mekan', 2, 'sessiz_alan') like 'var%' then 'yok' else 'var' end),
+       pg_temp.duzenle('mekan', 2, 'mobilya_duzeni', case when pg_temp.hal('mekan', 2, 'mobilya_duzeni') like 'acik%' then 'sik_dizilmis' else 'acik' end),
+       pg_temp.oy('mekan', 1, 'oturma', false), etiket_sec('cok_gurultuluydu', 'mekan', 2, 2, true);
+reset role;
+select oturum_kodu(auth.uid()) as kod \gset
+select coalesce(eski ->> 'deger', '') as eski_sessiz, eski ->> 'durum' as eski_sessiz_durum from duzenlemeler where alan_adi = 'sessiz_alan' and islem = 'duzenle' order by id desc limit 1 \gset
+set role authenticated;
+set request.jwt.claim.sub = '99999999-9999-4999-8999-999999999999';
+select pg_temp.kontrol('oturumun hepsi geri alındı: 2 düzenleme, 1 oy, 1 etiket', oturumu_geri_al(:'kod') = '{"duzenleme": 2, "atlanan": 0, "oy": 1, "etiket": 1}'::jsonb);
+select pg_temp.kontrol('önceki değer ve durum döndü',
+  (select coalesce(deger, '') || '/' || durum from alanlar where nesne_turu='mekan' and nesne_id=2 and alan_adi='sessiz_alan') = :'eski_sessiz' || '/' || :'eski_sessiz_durum');
+
+\echo '--- 12e. Hız sınırı: 10 düzenleme, 30 oy; güven puanı düşükse 3 ve 10'
+select pg_temp.ben(40);
+select pg_temp.kontrol('ilk 10 düzenleme geçer, 11. reddedilir',
+  (select count(*) filter (where h is null) = 10 and max(h) = 'Çok hızlı gidiyorsun, biraz sonra tekrar dene.' from (
+     select pg_temp.duzenle('mekan', 4, 'muzik', case when pg_temp.hal('mekan', 4, 'muzik') like 'var%' then 'yok' else 'var' end) as h from generate_series(1, 11)) x));
+select pg_temp.ben(41);
+select pg_temp.kontrol('30 anlık oy geçer (yenisi eskisinin yerine), 31. reddedilir',
+  (select count(*) filter (where h is null) = 30 and max(h) like 'Çok hızlı%' from (
+     select pg_temp.hata(format('select anlik_oy_ver(1, ''gurultu'', %L)', (array['sessiz','orta'])[1 + i % 2])) as h from generate_series(1, 31) i) x));
+select pg_temp.kontrol('yerine geçen oy bir kişi sayılır',
+  (select sum((x ->> 'kisi')::int) from jsonb_array_elements(topluluk_ozeti() -> 'anlik') x where x ->> 'mekan_id' = '1' and x ->> 'tur' = 'gurultu') = 1);
+select pg_temp.ben(30);
+select pg_temp.kontrol('geri alınan oturumda sınır sıkılaşır (puan −4)',
+  pg_temp.duzenle('mekan', 2, 'sessiz_alan', case when pg_temp.hal('mekan', 2, 'sessiz_alan') like 'var%' then 'yok' else 'var' end) is null
+  and pg_temp.duzenle('mekan', 2, 'sessiz_alan', case when pg_temp.hal('mekan', 2, 'sessiz_alan') like 'var%' then 'yok' else 'var' end) like 'Çok hızlı%');
+
+\echo '--- 12f. Ekip ölçümü olan mekânda yoğun saat gürültüsü kapalı; "Şu an nasıl?" açık ve alanlara dokunmaz'
+select pg_temp.ben(50);
+select nesne_id as olculu from alanlar where alan_adi = 'gurultu_yogun_db' and deger is not null order by nesne_id limit 1 \gset
+select pg_temp.kontrol('kategori düzenlenemez ve oylanamaz',
+  pg_temp.duzenle('mekan', :olculu, 'gurultu_yogun', 'gurultulu') like 'Bu mekânın gürültüsünü ekip ölçtü%'
+  and coalesce(pg_temp.oy('mekan', :olculu, 'gurultu_yogun', false), '') <> '');
+select md5(string_agg(a::text, '' order by id)) as once from alanlar a \gset
+select anlik_oy_ver(:olculu, 'gurultu', 'gurultulu', 'ses_olcumu'), anlik_oy_ver(:olculu, 'kalabalik', 'cok');
+select pg_temp.kontrol('anlık oy kaydedildi, alanlar tablosu değişmedi',
+  (select md5(string_agg(a::text, '' order by id)) from alanlar a) = :'once'
+  and exists (select 1 from jsonb_array_elements(topluluk_ozeti() -> 'anlik') x where x ->> 'mekan_id' = :'olculu' and x ->> 'deger' = 'gurultulu' and x ->> 'benim' = 'true'));
+select pg_temp.kontrol('dB ya da serbest değer kabul edilmez',
+  pg_temp.hata(format('select anlik_oy_ver(%s, ''gurultu'', ''62'')', :olculu)) like '%check constraint%');
+
+\echo '--- 12g. Anlık oy: 2 saatten eskisi görünmez; kimlik 24 saat sonra silinir'
+reset role;
+update anlik_oylar set tarih = now() - interval '3 hours' where mekan_id = :olculu and tur = 'gurultu';
+update anlik_oylar set tarih = now() - interval '25 hours' where mekan_id = :olculu and tur = 'kalabalik';
+set role anon;
+select pg_temp.kontrol('eski oylar özette yok', not exists (select 1 from jsonb_array_elements(topluluk_ozeti() -> 'anlik') x where x ->> 'mekan_id' = :'olculu'));
+reset role;
+select pg_temp.kontrol('25 saatlik oyun kimliği silindi, oy duruyor; 3 saatlik oyun kimliği duruyor',
+  (select bool_and(anonim_id is null) from anlik_oylar where mekan_id = :olculu and tur = 'kalabalik')
+  and (select bool_and(anonim_id is not null) from anlik_oylar where mekan_id = :olculu and tur = 'gurultu'));
+
+\echo '--- 12h. Etiketler: bağlı kritere Hayır; 24 saatte bir; vazgeçme; 7 gün; ekip yönetir, silinmez'
+select nesne_id as asansorlu from alanlar where alan_adi = 'asansor_calisiyor' and deger = 'evet' and durum = 'dogrulanmis' order by nesne_id limit 1 \gset
+set role authenticated;
+select pg_temp.ben(60);
+select etiket_sec('asansor_calismiyordu', 'mekan', :asansorlu, :asansorlu, true), etiket_sec('asansor_calismiyordu', 'mekan', :asansorlu, :asansorlu, true);
+select pg_temp.kontrol('tek etiket sayılır, 1 Hayır oyu oluştu',
+  (select x ->> 'kisi' from jsonb_array_elements(topluluk_ozeti() -> 'etiketler') x where x ->> 'etiket' = 'asansor_calismiyordu' and x ->> 'nesne_id' = :'asansorlu') = '1'
+  and (select x ->> 'hayir' from jsonb_array_elements(topluluk_ozeti() -> 'alanlar') x where x ->> 'alan_adi' = 'asansor_calisiyor' and x ->> 'nesne_id' = :'asansorlu') = '1');
+select pg_temp.ben(61);
+select etiket_sec('asansor_calismiyordu', 'mekan', :asansorlu, :asansorlu, true);
+select pg_temp.kontrol('2 kişi etiketleyince asansör bilgisi doğrulanmışlıktan düşer', pg_temp.hal('mekan', :asansorlu, 'asansor_calisiyor') = 'evet/teyitsiz');
+select etiket_sec('asansor_calismiyordu', 'mekan', :asansorlu, :asansorlu, false);
+select pg_temp.kontrol('vazgeçince geri gelir', pg_temp.hal('mekan', :asansorlu, 'asansor_calisiyor') = 'evet/dogrulanmis');
+select pg_temp.kontrol('başka binanın girişine etiket verilemez',
+  pg_temp.hata($$select etiket_sec('kapi_agirdi', 'giris', 1, (select id from mekanlar where bina_id = 2 limit 1), true)$$) = 'Bildirilen kayıt bulunamadı');
+select pg_temp.kontrol('30 günde geri bildirim veren kişi sayısı döner',
+  (select (x ->> 'kisi')::int >= 1 from jsonb_array_elements(topluluk_ozeti() -> 'geri_bildirim') x where x ->> 'mekan_id' = :'asansorlu'));
+reset role;
+update etiket_kayitlari set tarih = now() - interval '8 days' where etiket = 'asansor_calismiyordu';
+select pg_temp.kontrol('8 günlük etiket özette yok, kayıtta var',
+  not exists (select 1 from jsonb_array_elements(topluluk_ozeti() -> 'etiketler') x where x ->> 'etiket' = 'asansor_calismiyordu')
+  and exists (select 1 from etiket_kayitlari where etiket = 'asansor_calismiyordu'));
+set role authenticated;
+set request.jwt.claim.sub = '99999999-9999-4999-8999-999999999999';
+insert into etiket_tanimlari (anahtar, etiket, nesne, sira) values ('koku_vardi', 'Keskin koku vardı', 'mekan', 80);
+update etiket_tanimlari set aktif = false where anahtar = 'koku_vardi';
+select pg_temp.kontrol('ekip etiketi ekledi ve arşivledi; değişiklik kaydına düştü',
+  (select string_agg(islem, ',' order by id) from degisiklik_kaydi where tablo = 'etiket_tanimlari') = 'ekle,arsivle');
+select pg_temp.kontrol('itiraz edilen değer seçeneklerde olmalı',
+  pg_temp.hata($$insert into etiket_tanimlari (anahtar, etiket, nesne, bagli_alan, itiraz_deger) values ('x1', 'X', 'giris', 'kapi_acilma', 'zor')$$) like 'İtiraz edilen bilgi%');
+reset role;
+select pg_temp.kontrol('etiket silinemez', pg_temp.hata($$delete from etiket_tanimlari where anahtar = 'koku_vardi'$$) = 'Tanımlar silinmez; arşivleyin.');
+
+\echo '--- 12i. Panel: ekip yazınca doğrulanır, eski oylar geçersiz; bayrak panelden yönetilir'
+set role authenticated;
+select pg_temp.ben(70);
+select pg_temp.duzenle('mekan', 1, 'sessiz_alan', case when pg_temp.hal('mekan', 1, 'sessiz_alan') like 'var%' then 'yok' else 'var' end);
+set request.jwt.claim.sub = '99999999-9999-4999-8999-999999999999';
+update alanlar set deger = 'var', durum = 'dogrulanmis', kaynak = 'ekip' where nesne_turu='mekan' and nesne_id=1 and alan_adi='sessiz_alan';
+select pg_temp.kontrol('ekip yazması geçmişte "ekip", sürüm arttı, önceki bilgi temiz',
+  (select islem from topluluk_kaydi_listesi('mekan', 1) where alan_adi = 'sessiz_alan' order by id desc limit 1) = 'ekip'
+  and (select surum >= 2 and onceki_deger is null from alanlar where nesne_turu='mekan' and nesne_id=1 and alan_adi='sessiz_alan'));
+update kriter_tanimlari set kullanici_duzenleyebilir = false where anahtar = 'muzik';
+select pg_temp.kontrol('sayısal ya da yalnız ekip kriteri düzenlemeye açılamaz',
+  pg_temp.hata($$update kriter_tanimlari set kullanici_duzenleyebilir = true where anahtar = 'esik_cm'$$) like '%kriter_duzenleme_check%');
+select pg_temp.ben(71);
+select pg_temp.kontrol('kapatılan kriter düzenlenemez', pg_temp.duzenle('mekan', 1, 'muzik', 'var') = 'Bu bilgi buradan değiştirilemez.');
+reset role;
+select pg_temp.kontrol('teyitsiz ya da oylanmış hiçbir değer 2 Evet ya da ekip olmadan dogrulanmis olmadı',
+  not exists (select 1 from duzenlemeler where islem = 'duzenle' and yeni ->> 'durum' <> 'teyitsiz'));
