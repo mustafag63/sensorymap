@@ -25,7 +25,12 @@ for (const t of ['binalar', 'girisler', 'mekanlar', 'alanlar', 'bildirimler', 't
   const { count, error } = await sb.from(t).select('*', { count: 'exact', head: true })
   error ? yaz(false, `tablo ${t}`, error.message) : yaz(true, `tablo ${t}`, `${count ?? '?'} satır`)
 }
-for (const f of ['bekleyen_bildirimler', 'ekip_mi']) {
+// Topluluk düzenlemesi (migration 20261219120000). Yalnızca okuma ve reddedilmesi gereken denemeler.
+{
+  const { count, error } = await sb.from('etiket_tanimlari').select('*', { count: 'exact', head: true })
+  yaz(!error, 'tablo etiket_tanimlari', error ? error.message : `${count ?? '?'} satır`)
+}
+for (const f of ['bekleyen_bildirimler', 'ekip_mi', 'topluluk_ozeti']) {
   const { error } = await sb.rpc(f)
   yaz(!error, `fonksiyon ${f}()`, error?.message)
 }
@@ -34,6 +39,15 @@ yaz(!anonHata, 'anonymous sign-in', anonHata ? anonHata.message + ' (panelden a�
 if (anon?.session) {
   const { error } = await sb.from('alanlar').insert({ nesne_turu: 'bina', nesne_id: -1, alan_adi: 'kontrol', durum: 'dogrulanmis' })
   yaz(!!error, 'RLS: anonim kullanıcı alanlar tablosuna yazamıyor', error ? '' : 'YAZABİLDİ, RLS sorunlu!')
+  for (const t of ['duzenlemeler', 'oylar', 'oy_gecmisi', 'anlik_oylar', 'etiket_kayitlari', 'oturum_guven', 'hata_bildirimleri']) {
+    const { data, error } = await sb.from(t).select('*').limit(1)
+    yaz(!!error || data.length === 0, `RLS: anonim kullanıcı ${t} okuyamıyor`, error || data.length === 0 ? '' : 'OKUYABİLDİ, RLS sorunlu!')
+  }
+  for (const [f, p] of [['topluluk_kaydi_listesi', { p_nesne_turu: null, p_nesne_id: null, p_oturum: null, p_sinir: 1 }], ['topluluk_geri_al', { p_tur: 'duzenleme', p_id: -1 }], ['oturumu_geri_al', { p_oturum: 'yok' }]]) {
+    const { error } = await sb.rpc(f, p)
+    const dogru = !!error && error.code !== 'PGRST202'
+    yaz(dogru, `yetki: ${f} yalnızca ekibe`, dogru ? '' : error ? 'fonksiyon yok' : 'ÇALIŞTI, yetki sorunlu!')
+  }
   await sb.auth.signOut()
 }
 console.log(`\n${hata === 0 ? 'Bağlantı tamam.' : hata + ' sorun var.'}`)
