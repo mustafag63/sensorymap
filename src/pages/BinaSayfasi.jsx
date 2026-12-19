@@ -6,6 +6,8 @@ import { METIN } from '../sabitler.js'
 import DurumEkrani from '../components/DurumEkrani.jsx'
 import GeriBaglantisi from '../components/GeriBaglantisi.jsx'
 import Girisler from '../components/Girisler.jsx'
+import IlkKatkiNotu from '../components/kart/IlkKatkiNotu.jsx'
+import ToplulukSaglayici from '../components/kart/ToplulukSaglayici.jsx'
 import SonucSatiri from '../components/SonucSatiri.jsx'
 
 const B = METIN.bina
@@ -30,7 +32,8 @@ export default function BinaSayfasi() {
         </h1>
       )}
       {bina && (
-        <>
+        <ToplulukSaglayici key={bina.id}>
+          <IlkKatkiNotu />
           <section className="detay-bolum" aria-labelledby="bina-girisler">
             <h2 id="bina-girisler">{METIN.mekan.giris}</h2>
             <Girisler binaId={bina.id} dizin={dizin} acik />
@@ -45,7 +48,7 @@ export default function BinaSayfasi() {
               </ul>
             </section>
           )}
-        </>
+        </ToplulukSaglayici>
       )}
     </div>
   )

@@ -9,7 +9,7 @@ export function useTanimBaglami() {
     () => ({
       kriterler: dizin.tanim.tumKriterler,
       filtreler: dizin.tanim.tumFiltreler,
-      degerSayisi: degerSayaci(dizin.alanlar, dizin.bekleyenBildirimler),
+      degerSayisi: degerSayaci(dizin.alanlar),
       doluSayisi: degerSayaci(dizin.alanlar),
     }),
     [dizin],

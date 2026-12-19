@@ -12,10 +12,11 @@ function grupla(liste, anahtar) {
 
 /**
  * kriterTanimlari / filtreTanimlari (JS biçiminde) verilmezse kriterler.js varsayılanları kullanılır.
+ * topluluk: topluluk_ozeti() sonucu; null → katkı özellikleri kapalı (migration uygulanmamış).
  * tanimTablolari: false → veritabanında tanım tabloları yok (migration uygulanmamış); panel düzenlemeyi kapatır.
  */
 export function dizinOlustur({
-  binalar = [], girisler = [], mekanlar = [], alanlar = [], bekleyenBildirimler = [],
+  binalar = [], girisler = [], mekanlar = [], alanlar = [], topluluk = null, etiketTanimlari = [],
   kriterTanimlari, filtreTanimlari, tanimTablolari = true,
 }) {
   const tanim = kriterTanimlari ? tanimlarOlustur({ kriterler: kriterTanimlari, filtreler: filtreTanimlari ?? [] }) : VARSAYILAN_TANIMLAR
@@ -26,6 +27,8 @@ export function dizinOlustur({
   const binaGirisleri = grupla(girisler, 'bina_id')
   const binaMekanlari = grupla(mekanlar, 'bina_id')
 
+  const oyMap = new Map((topluluk?.alanlar ?? []).map((x) => [`${x.nesne_turu}:${x.nesne_id}:${x.alan_adi}`, x]))
+
   return {
     tanim,
     tanimTablolari,
@@ -33,7 +36,8 @@ export function dizinOlustur({
     binalar,
     girisler,
     mekanlar,
-    bekleyenBildirimler,
+    toplulukAcik: topluluk != null,
+    etiketTanimlari,
     giris: (id) => girisMap.get(id) ?? null,
     bina: (id) => binaMap.get(id) ?? null,
     mekan: (id) => mekanMap.get(id) ?? null,
@@ -41,8 +45,11 @@ export function dizinOlustur({
     alan: (nesne_turu, nesne_id, alan_adi) => alanMap.get(`${nesne_turu}:${nesne_id}:${alan_adi}`) ?? null,
     girisleri: (binaId) => binaGirisleri.get(binaId) ?? [],
     mekanlari: (binaId) => binaMekanlari.get(binaId) ?? [],
-    bekleyenler: (nesne_turu, nesne_id, alan_adi) =>
-      bekleyenBildirimler.filter((b) => b.nesne_turu === nesne_turu && b.nesne_id === nesne_id && b.alan_adi === alan_adi),
+    /** Görünen değere verilen oylar. benim: kendi oyum (true / false / null); kendi: değeri ben girdim. */
+    oylar: (nesne_turu, nesne_id, alan_adi) => oyMap.get(`${nesne_turu}:${nesne_id}:${alan_adi}`) ?? { evet: 0, hayir: 0, benim: null, kendi: false },
+    anlikOylar: (mekanId, tur) => (topluluk?.anlik ?? []).filter((x) => x.mekan_id === mekanId && x.tur === tur),
+    etiketSayilari: (nesne_turu, nesne_id) => (topluluk?.etiketler ?? []).filter((x) => x.nesne_turu === nesne_turu && x.nesne_id === nesne_id),
+    geriBildirimSayisi: (mekanId) => topluluk?.geri_bildirim?.find((x) => x.mekan_id === mekanId)?.kisi ?? 0,
   }
 }
 

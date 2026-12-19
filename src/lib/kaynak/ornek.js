@@ -1,12 +1,14 @@
 // Örnek veri kaynağı: Supabase bağlanana kadar her şey bellekte tutulur.
 // Kurallar supabase/migrations/*_durum_fonksiyonlari.sql ile aynıdır.
+// Topluluk düzenlemesi (düzenleme, oy, etiket, geri alma): ornekTopluluk.js ↔ migration 20261219120000.
 // Kriter/filtre tanımları ve koruma kuralları migration 20261204120000 ile aynıdır (tanimKorumasi.js).
 import { ornekVeri } from '../../data/ornekVeri.js'
 import { FILTRELER, KRITERLER } from '../../data/kriterler.js'
 import { METIN } from '../../sabitler.js'
 import { tanimlarOlustur } from '../tanimlar.js'
 import { filtreDenetle, islemTuru, kriterDenetle, degerSayaci } from '../tanimKorumasi.js'
-import { filtreSatirdan, filtreSatira, kriterSatirdan, kriterSatira } from '../tanimDonustur.js'
+import { etiketSatirdan, etiketSatira, filtreSatirdan, filtreSatira, kriterSatirdan, kriterSatira } from '../tanimDonustur.js'
+import { toplulukKur } from './ornekTopluluk.js'
 
 const db = structuredClone(ornekVeri)
 const sonId = Object.fromEntries(Object.entries(db).map(([t, satirlar]) => [t, Math.max(0, ...satirlar.map((s) => s.id))]))
@@ -56,79 +58,27 @@ function alanBul(nesne_turu, nesne_id, alan_adi) {
   return db.alanlar.find((a) => a.nesne_turu === nesne_turu && a.nesne_id === nesne_id && a.alan_adi === alan_adi)
 }
 
-function alanYaz(nesne_turu, nesne_id, alan_adi, degisiklik) {
-  let alan = alanBul(nesne_turu, nesne_id, alan_adi)
-  if (!alan) {
-    alan = { id: yeniId('alanlar'), nesne_turu, nesne_id, alan_adi, deger: null, durum: 'veri_yok', kaynak: null, olcum_zamani: null, olcum_cihazi: null }
-    db.alanlar.push(alan)
-  }
-  Object.assign(alan, degisiklik, { guncelleme: simdi() })
-}
-
-const gurultuMu = (alan_adi) => alan_adi.startsWith('gurultu_')
+const topluluk = toplulukKur({ db, yeniId: (t) => (sonId[t] = (sonId[t] ?? 0) + 1), anonimKimlik, hata, tanim, nesneVar, alanBul })
 
 export async function verileriGetir() {
-  const benim = anonimKimlik()
-  const bekleyenBildirimler = db.bildirimler
-    .filter((b) => b.durum === 'bekliyor')
-    .sort((x, y) => y.tarih.localeCompare(x.tarih))
-    .map(({ anonim_id, ...b }) => {
-      const teyitler = db.teyitler.filter((t) => t.bildirim_id === b.id)
-      return {
-        ...b,
-        teyit_sayisi: teyitler.length,
-        kendi: anonim_id === benim,
-        teyit_ettim: teyitler.some((t) => t.anonim_id === benim),
-      }
-    })
   return {
     binalar: kopya(db.binalar),
     girisler: kopya(db.girisler),
     mekanlar: kopya(db.mekanlar),
     alanlar: kopya(db.alanlar),
-    bekleyenBildirimler: kopya(bekleyenBildirimler),
+    topluluk: topluluk.ozet(),
+    etiketTanimlari: kopya(db.etiketTanimlari),
     kriterTanimlari: kopya(db.kriterTanimlari),
     filtreTanimlari: kopya(db.filtreTanimlari),
     tanimTablolari: true,
   }
 }
 
-export async function bildirimGonder({ nesne_turu, nesne_id, alan_adi, deger }) {
-  const t = tanim()
-  if (!t.gecerliDeger(nesne_turu, alan_adi, deger)) throw hata('gecersizDeger')
-  // Veritabanındaki bildirim_alan_kontrol() ile aynı: yalnızca ekibin girdiği alanlar (ör. dB) bildirilemez.
-  if (t.kriterBul(alan_adi)?.yalnizEkip) throw hata('gecersizDeger')
-  if (!nesneVar(nesne_turu, nesne_id)) throw hata('kayitYok')
-  const bildirim = { id: yeniId('bildirimler'), nesne_turu, nesne_id, alan_adi, deger, anonim_id: anonimKimlik(), tarih: simdi(), durum: 'bekliyor' }
-  db.bildirimler.push(bildirim)
-
-  const mevcut = alanBul(nesne_turu, nesne_id, alan_adi)
-  if (!mevcut || mevcut.durum !== 'dogrulanmis') {
-    alanYaz(nesne_turu, nesne_id, alan_adi, {
-      deger, durum: 'teyitsiz', kaynak: 'kullanici', olcum_zamani: gurultuMu(alan_adi) ? bildirim.tarih : null, olcum_cihazi: null,
-    })
-  } else if (mevcut.deger === deger) {
-    bildirim.durum = 'dogrulandi'
-  }
-  // Doğrulanmış ve farklı: alan değişmez (itiraz).
-}
-
-export async function teyitEt(bildirimId) {
-  const benim = anonimKimlik()
-  const b = db.bildirimler.find((x) => x.id === bildirimId)
-  if (!b) throw hata('kayitYok')
-  if (b.anonim_id === benim) throw hata('kendiTeyit')
-  if (db.teyitler.some((t) => t.bildirim_id === b.id && t.anonim_id === benim)) throw hata('ikinciTeyit')
-  if (b.durum !== 'bekliyor') throw hata('sonuclanmis')
-  db.teyitler.push({ id: yeniId('teyitler'), bildirim_id: b.id, anonim_id: benim, tarih: simdi() })
-
-  if (db.teyitler.filter((t) => t.bildirim_id === b.id).length >= 2) {
-    b.durum = 'dogrulandi'
-    alanYaz(b.nesne_turu, b.nesne_id, b.alan_adi, {
-      deger: b.deger, durum: 'dogrulanmis', kaynak: 'kullanici', olcum_zamani: gurultuMu(b.alan_adi) ? b.tarih : null, olcum_cihazi: null,
-    })
-  }
-}
+export const alanDuzenle = async (x) => topluluk.alanDuzenle(x)
+export const duzenlemeGeriAl = async (id) => topluluk.duzenlemeGeriAl(id)
+export const oyVer = async (x) => topluluk.oyVer(x)
+export const anlikOyVer = async (x) => topluluk.anlikOyVer(x)
+export const etiketSec = async (x) => topluluk.etiketSec(x)
 
 export async function hataBildir({ nesne_turu, nesne_id, aciklama }) {
   const metin = (aciklama ?? '').trim()
@@ -169,6 +119,7 @@ function nesneyiTemizle(nesne_turu, nesne_id) {
   const bildirimIdleri = new Set(db.bildirimler.filter(bu).map((b) => b.id))
   db.teyitler = db.teyitler.filter((t) => !bildirimIdleri.has(t.bildirim_id))
   for (const t of ['alanlar', 'bildirimler', 'hata_bildirimleri']) db[t] = db[t].filter((x) => !bu(x))
+  topluluk.temizle(bu)
 }
 
 export async function kayitSil(tablo, id) {
@@ -191,7 +142,7 @@ export async function alanKaydet({ nesne_turu, nesne_id, alan_adi, deger, yerind
   const k = t.kriterBulTum(alan_adi)
   if (k && k.aktif === false) throw new Error(METIN.koruma.arsivliDeger(k.etiket))
   if (!bos && !t.gecerliDeger(nesne_turu, alan_adi, deger)) throw hata('gecersizDeger')
-  alanYaz(nesne_turu, nesne_id, alan_adi, {
+  topluluk.panelYaz({ nesne_turu, nesne_id, alan_adi }, {
     deger: bos ? null : deger,
     durum: bos ? 'veri_yok' : yerinde ? 'dogrulanmis' : 'teyitsiz',
     kaynak: bos ? null : 'ekip',
@@ -261,7 +212,27 @@ export async function tanimlariSirala(tur, siralar) {
   }
 }
 
-/** Son değişiklikler (yeniden eskiye). tablo: 'kriter_tanimlari' | 'filtre_tanimlari' | undefined (hepsi). */
+/** Etiket ekler ({ yeni: true }) ya da günceller; silme yok (etiket_tanim_kontrol ile aynı kurallar). */
+export async function etiketKaydet(etiket, { yeni: ekle = false } = {}) {
+  const yeni = etiketSatirdan(etiketSatira(etiket))
+  const E = METIN.panel.etiketler.hata
+  const mevcut = db.etiketTanimlari.find((e) => e.anahtar === yeni.anahtar) ?? null
+  if (ekle && mevcut) throw new Error(METIN.koruma.anahtarVar(yeni.anahtar))
+  if (!ekle && !mevcut) throw hata('kayitYok')
+  if (mevcut && mevcut.nesne !== yeni.nesne) throw new Error(E.degismez)
+  if (yeni.etiket.length < 1 || yeni.etiket.length > 60) throw new Error(E.uzunluk)
+  const k = yeni.itiraz && tanim().kriterBul(yeni.itiraz.alan)
+  if (yeni.itiraz && yeni.aktif && !(k?.nesne === yeni.nesne && k.secenekler?.some((s) => s.deger === yeni.itiraz.deger))) throw new Error(E.itiraz)
+  kaydet('etiket_tanimlari', db.etiketTanimlari, mevcut, yeni)
+  return kopya(yeni)
+}
+
+// ---- Topluluk kaydı (paneldeki "Son değişiklikler") ----
+export const toplulukKaydi = async (x) => kopya(topluluk.kayitListesi(x))
+export const toplulukGeriAl = async (tur, id) => topluluk.geriAl(tur, id)
+export const oturumuGeriAl = async (kod) => topluluk.oturumuGeriAl(kod)
+
+/** Son değişiklikler (yeniden eskiye). tablo: 'kriter_tanimlari' | 'filtre_tanimlari' | 'etiket_tanimlari' | undefined (hepsi). */
 export async function degisiklikleriGetir({ tablo, sinir = 20 } = {}) {
   return kopya(
     db.degisiklikKaydi

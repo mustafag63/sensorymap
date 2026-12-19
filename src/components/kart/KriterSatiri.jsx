@@ -5,6 +5,7 @@ import { degerKaynagi } from '../../lib/kartOzeti.js'
 import { gorunenDeger } from '../../lib/gorunenDeger.js'
 import { METIN, kisaTarih, tarihMetni } from '../../sabitler.js'
 import OzellikSatiri from '../OzellikSatiri.jsx'
+import SatirKatkisi from './SatirKatkisi.jsx'
 
 /** Değerin kaynağı: kim, ne zaman ("Ekip yerinde kontrol etti · 3 Ara"). */
 export function Kaynak({ alan }) {
@@ -13,10 +14,11 @@ export function Kaynak({ alan }) {
 }
 
 /**
- * Bir kriterin etiketi, değeri, güvenilirliği, kaynağı ve (varsa) uyarısı. children: doğrulama/itiraz alanı.
+ * Bir kriterin etiketi, değeri, güvenilirliği, kaynağı, (varsa) uyarısı ve katkı eylemleri (SatirKatkisi).
+ * yer: satırın sayfadaki bölümü ('giris' | 'kat' | 'ortam' | 'tum' | 'bekleyen'); ek: etiketin yanındaki ad (ör. giriş).
  * notlar: METIN.kart.gurultuNot anahtarları (yoğun saat gürültüsü için ±3 dB notları).
  */
-export default function KriterSatiri({ kriter, alan, notlar = [], children }) {
+export default function KriterSatiri({ kriter, alan, yer, nesne_turu, nesne_id, ek = null, notlar = [] }) {
   const { tanim } = useVeri().dizin
   const { degerMetni } = tanim
   const sinir = sinirDisi(kriter, alan?.deger)
@@ -25,7 +27,7 @@ export default function KriterSatiri({ kriter, alan, notlar = [], children }) {
   return (
     <OzellikSatiri
       ozellik={kriter.anahtar}
-      etiket={kriter.etiket}
+      etiket={ek ? `${kriter.etiket} (${ek})` : kriter.etiket}
       deger={alan?.deger != null ? gorunenDeger(tanim, kriter.anahtar, alan.deger) : null}
       durum={durumu(alan)}
       uzun={kriter.tip === 'metin'}
@@ -38,7 +40,6 @@ export default function KriterSatiri({ kriter, alan, notlar = [], children }) {
             : METIN.kart.sinirFazla(degerMetni(kriter.anahtar, String(sinir.enFazla)))}
         </p>
       )}
-      <Kaynak alan={alan} />
       {notlar.map((n) => (
         <p key={n} className="kriter-not">
           {METIN.kart.gurultuNot[n]}
@@ -50,7 +51,9 @@ export default function KriterSatiri({ kriter, alan, notlar = [], children }) {
           {cihaz && ` · ${METIN.kart.olcumCihazi}: ${cihaz}`}
         </p>
       )}
-      {children}
+      <SatirKatkisi yer={yer} nesne_turu={nesne_turu} nesne_id={nesne_id} kriter={kriter}>
+        <Kaynak alan={alan} />
+      </SatirKatkisi>
     </OzellikSatiri>
   )
 }

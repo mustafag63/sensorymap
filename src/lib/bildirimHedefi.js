@@ -1,12 +1,13 @@
-// "Bu bilgiyi biliyorum" (K-3): eksik bir ihtiyaç için bildirim formunda önceden seçilecek hedef ve kriter.
-// Yalnızca formu doldurmaya yardım eder; ihtiyacın durumu yine eslesme.js'ten gelir.
+// "Bu bilgiyi biliyorum" (K-3): eksik bir ihtiyaç için seçimi açılacak satır (nesne ve kriter).
+// Yalnızca doğru satırı bulur; ihtiyacın durumu yine eslesme.js'ten gelir.
 import { girisleriSirala } from './girisSirasi.js'
+import { duzenlenebilirMi } from './topluluk.js'
 
-// Filtrenin koşullarındaki alanlar, tanım sırasıyla ve tekrarsız. 'kat' mekân sütunudur, bildirilmez;
-// yalnızca ekibin girdiği alanlar (ör. sayısal ölçüm) formda listelenmez.
-function bildirilebilirAlanlar(filtre, tanim) {
+// Filtrenin koşullarındaki alanlardan kullanıcının düzenleyebildikleri, tanım sırasıyla ve tekrarsız.
+// 'kat' mekân sütunudur; ekip ölçümü olan mekânda yoğun saat gürültüsü de kapalıdır.
+function bildirilebilirAlanlar(filtre, nesne_id, dizin) {
   const alanlar = [...new Set(filtre.kosullar.flat().map((k) => k.alan))]
-  return alanlar.filter((a) => a !== 'kat' && tanim.kriterBul(a) && !tanim.kriterBul(a).yalnizEkip)
+  return alanlar.filter((a) => duzenlenebilirMi(dizin.tanim.kriterBul(a), filtre.seviye, nesne_id, dizin))
 }
 
 const dogrulanmis = (a) => a?.durum === 'dogrulanmis'
@@ -17,7 +18,7 @@ const dogrulanmis = (a) => a?.durum === 'dogrulanmis'
  * alanı; hepsi doğrulanmışsa ilk alan. Bildirilebilir alan ya da giriş yoksa null.
  */
 export function eksikBilgiHedefi(filtre, mekan, dizin) {
-  const alanlar = bildirilebilirAlanlar(filtre, dizin.tanim)
+  const alanlar = bildirilebilirAlanlar(filtre, mekan.id, dizin)
   if (alanlar.length === 0) return null
   if (filtre.seviye === 'mekan') {
     const alan = alanlar.find((a) => !dogrulanmis(dizin.alan('mekan', mekan.id, a))) ?? alanlar[0]

@@ -6,7 +6,8 @@ import DurumRozeti from '../DurumRozeti.jsx'
 // "Ortam sesini ölç" bölümü: Ali Buğrahan'ın ses modülünden (repo kökü, ali-buton.jsx) uyarlandı.
 // Bölüm, karttaki "Ortam sesini ölç" düğmesine basılınca açılır; açıklama izin istenmeden önce
 // görünür, mikrofon ancak "Ölçümü başlat" ile açılır.
-// - Ses kaydedilmez, hiçbir yere gönderilmez, veritabanına yazılmaz; sonuç yalnızca bu kartta görünür.
+// - Ses kaydedilmez ve hiçbir yere gönderilmez. Sonuç yalnızca bu sayfada görünür; kullanıcı ayrıca
+//   "Oyuma ekle" derse yalnızca kategori ("Şu an nasıl?" oyu olarak) kaydedilir.
 // - Sonuç yalnızca kategori (Sessiz / Orta / Gürültülü) ve 47–53 için "sınıra yakın" notu; sayı yok.
 // - Mikrofon akışı ölçüm bitince, iptalde, hata/izin reddinde, sekme gizlenince, sayfadan
 //   çıkınca ve kart kapanınca kapatılır.
@@ -85,7 +86,9 @@ function analyserBagla(baglam, cikis, k, parca) {
 
 // kayitli: karttaki yoğun saat gürültüsü ({ deger, durum } | null). Ölçüm sonucu bununla yan yana
 // gösterilir; ikisi de yalnızca kategoridir (dB yok).
-export default function SesOlcumu({ kayitli = null }) {
+// oyaEkle(kategori): ölçülen kategoriyi anlık oya ekler (katkı kapalıysa null).
+export default function SesOlcumu({ kayitli = null, oyaEkle = null }) {
+  const [eklendi, setEklendi] = useState(false)
   const [durum, setDurum] = useState('bos') // bos | olcuyor | bitti | hata
   const [saniye, setSaniye] = useState(0)
   const [sonuc, setSonuc] = useState(null)
@@ -116,6 +119,7 @@ export default function SesOlcumu({ kayitli = null }) {
   async function baslat() {
     if (durum === 'olcuyor') return
     setSonuc(null)
+    setEklendi(false)
     const Baglam = AudioBaglami()
     if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia || !Baglam) {
       setDurum('hata')
@@ -252,6 +256,14 @@ export default function SesOlcumu({ kayitli = null }) {
           </>
         )}
       </div>
+      {durum === 'bitti' && sonuc && oyaEkle && !eklendi && (
+        <div className="oya-ekle">
+          <p className="ipucu">{S.oyaEkleAciklama(S.kategoriler[sonuc.kategori])}</p>
+          <button type="button" className="dugme dugme-ikincil" onClick={async () => setEklendi((await oyaEkle(sonuc.kategori)) !== null)}>
+            {S.oyaEkle}
+          </button>
+        </div>
+      )}
     </section>
   )
 }

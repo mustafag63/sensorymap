@@ -5,7 +5,10 @@ import { METIN, kisaTarih } from '../../sabitler.js'
 import Ikon from '../Ikon.jsx'
 import OzellikSatiri from '../OzellikSatiri.jsx'
 import KriterSatiri, { Kaynak } from './KriterSatiri.jsx'
+import { ORTAM_KRITERLERI } from '../../lib/detayBolumleri.js'
+import SatirKatkisi, { KatkiMesaji } from './SatirKatkisi.jsx'
 import SesOlcumu from './SesOlcumu.jsx'
+import SuAn, { Simdi, useAnlikOy } from './SuAn.jsx'
 
 const O = METIN.mekan
 
@@ -15,33 +18,39 @@ export default function Ortam({ mekan, dizin }) {
   const oku = (a) => dizin.alan('mekan', mekan.id, a)
   const { yogun, sakin } = gurultuZamanlari(mekan, dizin)
   const db = oku('gurultu_yogun_db')
+  const anlikOy = useAnlikOy(mekan.id)
+  const katki = (a) => ({ yer: 'ortam', nesne_turu: 'mekan', nesne_id: mekan.id, kriter: dizin.tanim.kriterBul(a) })
   return (
     <section className="detay-bolum" aria-labelledby="detay-ortam">
       <h2 id="detay-ortam">{O.ortam}</h2>
       <ul className="kriter-listesi">
         <OzellikSatiri ozellik="gurultu_yogun" etiket={O.gurultuYogun} deger={yogun && gurultuMetni(yogun)} durum={yogun?.durum}>
           {/* Doğrulanmış ölçüm varsa kaynak ölçümdür; yalnızca tarihi yazılır, sayı yazılmaz. */}
-          {yogun && <Kaynak alan={db?.durum === 'dogrulanmis' ? db : oku('gurultu_yogun')} />}
+          <SatirKatkisi {...katki('gurultu_yogun')}>{yogun && <Kaynak alan={db?.durum === 'dogrulanmis' ? db : oku('gurultu_yogun')} />}</SatirKatkisi>
           {yogun && db?.olcum_zamani && <p className="kriter-kaynak">{O.olcumTarihi(kisaTarih(db.olcum_zamani))}</p>}
+          <Simdi mekanId={mekan.id} tur="gurultu" />
         </OzellikSatiri>
         {sakin && (
           <OzellikSatiri ozellik="gurultu_sakin" etiket={O.gurultuSakin} deger={gurultuMetni(sakin)} durum={sakin.durum}>
-            <Kaynak alan={oku('gurultu_sakin')} />
+            <SatirKatkisi {...katki('gurultu_sakin')}>
+              <Kaynak alan={oku('gurultu_sakin')} />
+            </SatirKatkisi>
           </OzellikSatiri>
         )}
-        {['baskin_isik', 'acik_floresan', 'oturma']
-          .map((a) => dizin.tanim.kriterBul(a))
+        {ORTAM_KRITERLERI.map((a) => dizin.tanim.kriterBul(a))
           .filter(Boolean)
           .map((k) => (
-            <KriterSatiri key={k.anahtar} kriter={k} alan={oku(k.anahtar)} />
+            <KriterSatiri key={k.anahtar} alan={oku(k.anahtar)} {...katki(k.anahtar)} />
           ))}
       </ul>
+      {dizin.toplulukAcik && <SuAn mekanId={mekan.id} />}
       {/* Bölüm kapanınca bileşen kaldırılır ve mikrofon kapanır. */}
       <button type="button" className="dugme dugme-ikincil" aria-expanded={olcum} aria-controls="ses-bolumu" onClick={() => setOlcum(!olcum)}>
         <Ikon ad="ses" boyut={20} />
         {METIN.kart.ses.olc}
       </button>
-      <div id="ses-bolumu">{olcum && <SesOlcumu kayitli={yogun} />}</div>
+      <div id="ses-bolumu">{olcum && <SesOlcumu kayitli={yogun} oyaEkle={dizin.toplulukAcik ? (kategori) => anlikOy('gurultu', kategori, 'ses_olcumu', 'ses') : null} />}</div>
+      <KatkiMesaji satir="ses" />
     </section>
   )
 }

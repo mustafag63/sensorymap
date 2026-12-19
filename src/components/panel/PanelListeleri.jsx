@@ -70,38 +70,3 @@ export function HataListesi() {
     </>
   )
 }
-
-export function BekleyenListesi() {
-  const { dizin } = useVeri()
-  const liste = dizin.bekleyenBildirimler
-  if (liste.length === 0) return <p>{METIN.panel.bekleyenYok}</p>
-  const s = METIN.panel.sutun
-  return (
-    <div className="tablo-kapsayici">
-      <table className="panel-tablosu">
-        <thead>
-          <tr>
-            <th scope="col">{s.kayit}</th>
-            <th scope="col">{s.kriter}</th>
-            <th scope="col">{s.deger}</th>
-            <th scope="col">{s.tarih}</th>
-            <th scope="col">{s.teyit}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {liste.map((b) => (
-            <tr key={b.id}>
-              <td>
-                <NesneLinki dizin={dizin} nesne_turu={b.nesne_turu} nesne_id={b.nesne_id} />
-              </td>
-              <td>{dizin.tanim.kriterBulTum(b.alan_adi)?.etiket ?? b.alan_adi}</td>
-              <td>{dizin.tanim.degerMetni(b.alan_adi, b.deger)}</td>
-              <td>{tarihMetni(b.tarih)}</td>
-              <td>{METIN.panel.teyit(b.teyit_sayisi)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  )
-}

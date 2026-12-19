@@ -79,6 +79,7 @@ const YOLLAR = {
   uyari: <path d="M12 3 2 20h20zM12 10v5M12 17.5v.5" />,
   ok: <path d="m9 6 6 6-6 6" />,
   geri: <path d="M19 12H5M11 6l-6 6 6 6" />,
+  kalem: <path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" />,
   kapat: <path d="M6 6l12 12M18 6 6 18" />,
 }
 

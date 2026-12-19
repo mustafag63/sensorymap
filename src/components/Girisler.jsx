@@ -1,13 +1,14 @@
 import { girisleriSirala } from '../lib/girisSirasi.js'
 import { yolTarifiAdresi } from '../lib/kartOzeti.js'
+import { GIRIS_KRITERLERI } from '../lib/detayBolumleri.js'
+import { useTopluluk } from '../lib/toplulukBaglami.js'
 import { KONUMLAR_YAKLASIK, METIN } from '../sabitler.js'
 import Ikon from './Ikon.jsx'
 import Katlanir from './Katlanir.jsx'
+import { SonEtiketler } from './kart/Etiketler.jsx'
 import KriterSatiri from './kart/KriterSatiri.jsx'
 
 const B = METIN.bina
-// Her giriş için gösterilen bilgiler (veri yoksa "Bilgi yok").
-const GIRIS_KRITERLERI = ['basamaksiz', 'rampa_var', 'esik_cm', 'kapi_genisligi_cm']
 
 function GirisBlogu({ giris, onerilen = false, dizin }) {
   const adres = yolTarifiAdresi(giris)
@@ -21,9 +22,10 @@ function GirisBlogu({ giris, onerilen = false, dizin }) {
         {GIRIS_KRITERLERI.map((a) => dizin.tanim.kriterBul(a))
           .filter(Boolean)
           .map((k) => (
-            <KriterSatiri key={k.anahtar} kriter={k} alan={dizin.alan('giris', giris.id, k.anahtar)} />
+            <KriterSatiri key={k.anahtar} kriter={k} alan={dizin.alan('giris', giris.id, k.anahtar)} yer="giris" nesne_turu="giris" nesne_id={giris.id} />
           ))}
       </ul>
+      <SonEtiketler nesne_turu="giris" nesne_id={giris.id} />
       {adres && (
         <a className="yol-tarifi" href={adres} target="_blank" rel="noopener noreferrer">
           <Ikon ad="konum" boyut={20} />
@@ -48,6 +50,10 @@ export default function Girisler({ binaId, dizin, acik = false }) {
   const sirali = girisleriSirala(dizin.girisleri(binaId), dizin)
   const onerilen = sirali.find((x) => x.onerilen)?.giris ?? null
   const digerleri = sirali.filter((x) => x.giris !== onerilen).map((x) => x.giris)
+  // Katlı bir girişin satırı düzenleniyorsa ya da mesajı varsa bölüm açılır.
+  const t = useTopluluk()
+  const konu = t?.acik ?? t?.bildirim?.satir
+  const zorla = digerleri.some((g) => konu?.startsWith(`giris|giris|${g.id}|`))
   const baslik = onerilen ? B.digerGirisler(digerleri.length) : B.girisler(digerleri.length)
   const bloklar = digerleri.map((g) => <GirisBlogu key={g.id} giris={g} dizin={dizin} />)
 
@@ -61,7 +67,7 @@ export default function Girisler({ binaId, dizin, acik = false }) {
             {bloklar}
           </div>
         ) : (
-          <Katlanir baslik={baslik} sinif="diger-girisler">
+          <Katlanir baslik={baslik} sinif="diger-girisler" zorla={zorla}>
             {bloklar}
           </Katlanir>
         ))}

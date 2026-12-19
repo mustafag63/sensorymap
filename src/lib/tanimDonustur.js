@@ -22,6 +22,7 @@ export function kriterSatirdan(r) {
     yalnizEkip: !!r.yalniz_ekip,
     kartta: r.kartta !== false,
     temel: !!r.temel,
+    duzenlenebilir: !!r.kullanici_duzenleyebilir,
     aktif: r.aktif !== false,
     sira: r.sira ?? 0,
   }
@@ -45,6 +46,7 @@ export function kriterSatira(k) {
     yalniz_ekip: !!k.yalnizEkip,
     kartta: k.kartta !== false,
     temel: !!k.temel,
+    kullanici_duzenleyebilir: !!k.duzenlenebilir,
     aktif: k.aktif !== false,
     sira: k.sira ?? 0,
   }
@@ -73,5 +75,29 @@ export function filtreSatira(f) {
     olcum: f.olcum ? { alan: f.olcum.alan, en_fazla: f.olcum.enFazla, kapsayici: !!f.olcum.kapsayici } : null,
     aktif: f.aktif !== false,
     sira: f.sira ?? 0,
+  }
+}
+
+// etiket_tanimlari ("Bir şey mi fark ettin?" etiketleri)
+export function etiketSatirdan(r) {
+  return {
+    anahtar: r.anahtar,
+    etiket: r.etiket,
+    nesne: r.nesne,
+    itiraz: r.bagli_alan ? { alan: r.bagli_alan, deger: r.itiraz_deger } : null,
+    aktif: r.aktif !== false,
+    sira: r.sira ?? 0,
+  }
+}
+
+export function etiketSatira(e) {
+  return {
+    anahtar: e.anahtar,
+    etiket: e.etiket.trim(),
+    nesne: e.nesne,
+    bagli_alan: e.itiraz?.alan ?? null,
+    itiraz_deger: e.itiraz?.deger ?? null,
+    aktif: e.aktif !== false,
+    sira: e.sira ?? 0,
   }
 }

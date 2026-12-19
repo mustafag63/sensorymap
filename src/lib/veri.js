@@ -12,10 +12,13 @@ function kaynak() {
 const ilet = (ad) => async (...args) => (await kaynak())[ad](...args)
 
 // Herkese açık
-/** @returns {Promise<{binalar, girisler, mekanlar, alanlar, bekleyenBildirimler, kriterTanimlari?, filtreTanimlari?, tanimTablolari}>} */
+/** @returns {Promise<{binalar, girisler, mekanlar, alanlar, topluluk, etiketTanimlari, kriterTanimlari?, filtreTanimlari?, tanimTablolari}>} */
 export const verileriGetir = ilet('verileriGetir')
-export const bildirimGonder = ilet('bildirimGonder') // ({ nesne_turu, nesne_id, alan_adi, deger })
-export const teyitEt = ilet('teyitEt') // (bildirimId)
+export const alanDuzenle = ilet('alanDuzenle') // ({ nesne_turu, nesne_id, alan_adi, deger, surum }) → { degisti, id, surum }
+export const duzenlemeGeriAl = ilet('duzenlemeGeriAl') // (id)
+export const oyVer = ilet('oyVer') // ({ nesne_turu, nesne_id, alan_adi, surum, evet, kaynak, mekan_id })
+export const anlikOyVer = ilet('anlikOyVer') // ({ mekan_id, tur: 'gurultu'|'kalabalik', deger, kaynak })
+export const etiketSec = ilet('etiketSec') // ({ etiket, nesne_turu, nesne_id, mekan_id, secili })
 export const hataBildir = ilet('hataBildir') // ({ nesne_turu, nesne_id, aciklama })
 
 // Ekip paneli
@@ -28,6 +31,10 @@ export const kayitSil = ilet('kayitSil') // (tablo, id) — bina silinince giri�
 export const alanKaydet = ilet('alanKaydet') // ({ nesne_turu, nesne_id, alan_adi, deger, yerinde, olcum_zamani, olcum_cihazi })
 export const hataBildirimleriGetir = ilet('hataBildirimleriGetir')
 export const hataCozuldu = ilet('hataCozuldu') // (id)
+export const toplulukKaydi = ilet('toplulukKaydi') // ({ nesne_turu, nesne_id, oturum, sinir }) → "Son değişiklikler"
+export const toplulukGeriAl = ilet('toplulukGeriAl') // ('duzenleme' | 'oy' | 'etiket', id)
+export const oturumuGeriAl = ilet('oturumuGeriAl') // (oturum kodu) → { duzenleme, atlanan, oy, etiket }
+export const etiketKaydet = ilet('etiketKaydet') // (etiket, { yeni }) → etiket
 
 // Kriter ve filtre tanımları (ekip paneli). Silme yok; arşivleme aktif: false ile.
 export const kriterKaydet = ilet('kriterKaydet') // (kriter, { yeni }) → kriter

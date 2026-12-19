@@ -1,26 +1,17 @@
 import { useRef, useState } from 'react'
 import { METIN } from '../../sabitler.js'
-import BekleyenDogrulamalar from './BekleyenDogrulamalar.jsx'
-import BildirimFormu from './BildirimFormu.jsx'
 import HataFormu from './HataFormu.jsx'
 
-const K = METIN.katki
-
-/**
- * Sayfanın sonundaki katkı eylemleri (K-3): bilgisi eksik ihtiyaçlar için "Bu bilgiyi biliyorum",
- * doğrulanmayı bekleyen bilgiler (katlı değil), bilgi ekle / düzelt, hatalı bilgi bildir, bağlantıyı kopyala.
- * form: null | 'bildirim' | 'hata'. formHedefi: formu belirli bir kriterle açar; form kapanınca odak
- * açan düğmeye (formHedefi.donus) döner.
- */
-export default function Katkilar({ mekan, girisler, dizin, eksikIhtiyaclar, biliyorum, form, setForm, formHedefi, setFormHedefi }) {
+/** Sayfanın en altı: bağlantıyı kopyala ve küçük "Hatalı bilgi bildir" bağlantısı (tek serbest metin; yalnız ekip okur). */
+export default function Katkilar({ mekan }) {
+  const [form, setForm] = useState(false)
   const [mesaj, setMesaj] = useState('')
   const [kopyaAdres, setKopyaAdres] = useState(null) // pano kullanılamazsa elle kopyalamak için
-  const dugmeler = { bildirim: useRef(null), hata: useRef(null) }
+  const hataDugmesi = useRef(null)
 
   // Paylaşılabilir bağlantı: ihtiyaç seçimi olmadan, yalnızca mekân.
   const baglantiKopyala = async () => {
     const adres = `${window.location.origin}/mekan/${mekan.id}`
-    setForm(null)
     try {
       await navigator.clipboard.writeText(adres)
       setKopyaAdres(null)
@@ -30,57 +21,30 @@ export default function Katkilar({ mekan, girisler, dizin, eksikIhtiyaclar, bili
       setMesaj(METIN.kart.baglantiElle)
     }
   }
-  const ac = (hangisi) => {
-    setMesaj('')
-    setFormHedefi(null)
-    setForm(form === hangisi ? null : hangisi)
-  }
   const kapat = (sonuc) => {
-    const acan = formHedefi?.donus
-    const yedek = dugmeler[form]
-    setForm(null)
-    setFormHedefi(null)
+    setForm(false)
     setMesaj(sonuc ?? '')
-    requestAnimationFrame(() => (acan?.isConnected ? acan : yedek?.current)?.focus())
+    requestAnimationFrame(() => hataDugmesi.current?.focus())
   }
-  const dugme = (hangisi, metin) => (
-    <button ref={dugmeler[hangisi]} type="button" className="dugme dugme-ikincil" aria-expanded={form === hangisi} aria-controls="katki-formu-alani" onClick={() => ac(hangisi)}>
-      {metin}
-    </button>
-  )
 
   return (
-    <section className="detay-bolum katkilar" aria-labelledby="detay-katki">
-      <h2 id="detay-katki">{K.baslik}</h2>
-      {eksikIhtiyaclar.length > 0 && (
-        <ul className="eksik-ihtiyaclar" aria-label={K.eksikler}>
-          {eksikIhtiyaclar.map((f) => (
-            <li key={f.anahtar} data-ihtiyac={f.anahtar}>
-              <span>{f.etiket}</span>
-              <button type="button" className="dugme dugme-ikincil dugme-kucuk biliyorum" onClick={(e) => biliyorum(f, e.currentTarget)}>
-                <span>
-                  {K.biliyorum}
-                  <span className="visually-hidden">: {f.etiket}</span>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      <BekleyenDogrulamalar
-        mekan={mekan}
-        girisler={girisler}
-        dizin={dizin}
-        duzelt={(hedef) => {
-          setFormHedefi(hedef)
-          setForm('bildirim')
-        }}
-      />
+    <footer className="detay-bolum sayfa-sonu">
       <div className="eylem-dugmeleri">
-        {dugme('bildirim', METIN.kart.bilgiEkleDuzelt)}
-        {dugme('hata', METIN.kart.hataBildir)}
-        <button type="button" className="dugme dugme-ikincil" onClick={baglantiKopyala}>
+        <button type="button" className="metin-dugmesi" onClick={baglantiKopyala}>
           {METIN.kart.baglantiKopyala}
+        </button>
+        <button
+          ref={hataDugmesi}
+          type="button"
+          className="metin-dugmesi hata-bildir"
+          aria-expanded={form}
+          aria-controls="hata-formu-alani"
+          onClick={() => {
+            setMesaj('')
+            setForm(!form)
+          }}
+        >
+          {METIN.kart.hataBildir}
         </button>
       </div>
       <p className="basari-mesaji" role="status">
@@ -89,18 +53,7 @@ export default function Katkilar({ mekan, girisler, dizin, eksikIhtiyaclar, bili
       {kopyaAdres && (
         <input className="kopya-adres" type="text" readOnly value={kopyaAdres} aria-label={METIN.kart.baglantiKopyala} onFocus={(e) => e.target.select()} />
       )}
-      <div id="katki-formu-alani">
-        {form === 'bildirim' && (
-          <BildirimFormu
-            key={formHedefi ? `${formHedefi.nesne_turu}:${formHedefi.nesne_id}:${formHedefi.alan}` : 'serbest'}
-            mekan={mekan}
-            girisler={girisler}
-            kapat={kapat}
-            onSecim={formHedefi}
-          />
-        )}
-        {form === 'hata' && <HataFormu mekan={mekan} kapat={kapat} />}
-      </div>
-    </section>
+      <div id="hata-formu-alani">{form && <HataFormu mekan={mekan} kapat={kapat} />}</div>
+    </footer>
   )
 }

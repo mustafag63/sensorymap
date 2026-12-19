@@ -37,7 +37,7 @@ const ASANSOR_VARSA = { alan: 'asansor_var', degerler: ['var'] }
 // nesne: 'giris' | 'mekan'; grup: 'fiziksel' | 'duyusal'; tip: 'secim' | 'sayi' | 'metin'
 // uygun: { enAz } ya da { enFazla } → kartta sınır dışı değere uyarı.
 // bagli: üst alan bu değerlerden biri değilse (ör. rampa yok) kartta gizlenir.
-// yalnizEkip: kullanıcı bildirim formunda listelenmez (veritabanı da reddeder).
+// yalnizEkip: yalnızca ekip girer; kullanıcı düzenleyemez ve oylayamaz (veritabanı da reddeder).
 // kartta: false → değer kartta satır olarak gösterilmez (ör. dB sayısı; SPEC §7 "sayı değil aralık").
 const KRITER_LISTESI = [
   // §2.1 Giriş kriterleri (fiziksel)
@@ -153,12 +153,21 @@ export const TEMEL_KRITERLER = [
   'asansor_var', 'asansor_calisiyor', 'gurultu_yogun', 'gurultu_yogun_db', 'baskin_isik', 'acik_floresan', 'oturma',
 ]
 
+// Kullanıcının mekân sayfasında tek dokunuşla değiştirebildiği kriterler (yalnızca seçenekliler; sayılar,
+// saatler ve giriş türü kapalı). Canlıda kriter_tanimlari.kullanici_duzenleyebilir, panelden yönetilir.
+export const DUZENLENEBILIR_KRITERLER = [
+  'basamaksiz', 'rampa_var', 'kapi_tipi', 'kapi_acilma',
+  'asansor_var', 'asansor_calisiyor', 'asansor_tekerlekli', 'erisilebilir_wc', 'gurultu_yogun', 'gurultu_sakin',
+  'muzik', 'baskin_isik', 'acik_floresan', 'oturma', 'mobilya_duzeni', 'sessiz_alan', 'alternatif_oturma',
+]
+
 // Tanım tablolarının sütunlarına karşılık gelen tam biçim (aktif, sıra, temel …).
 // sira 10'ar artar; araya ekleme ve yer değiştirme kolay olsun.
 export const KRITERLER = KRITER_LISTESI.map((k, i) => ({
   aciklama: null, birim: null, uygun: null, bagli: null, olcum: false, yalnizEkip: false, kartta: true, secenekler: null,
   ...k,
   temel: TEMEL_KRITERLER.includes(k.anahtar),
+  duzenlenebilir: DUZENLENEBILIR_KRITERLER.includes(k.anahtar),
   aktif: true,
   sira: (i + 1) * 10,
 }))

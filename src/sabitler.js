@@ -68,9 +68,9 @@ export const PUAN_DURUMLARI = {
 // kartta yol tarifinin altındaki "konum yaklaşık" notu kalkar.
 export const KONUMLAR_YAKLASIK = true
 
-// GEÇİCİ: canlı veritabanında test amaçlı örnek veri var (supabase/kontrol/ornek-veri-ekle.sql).
-// Örnek veri silinince (ornek-veri-sil.sql) false yapın; sitenin üstündeki uyarı kalkar.
-export const ORNEK_VERI_UYARISI = true
+// Canlıdaki test amaçlı örnek veri uyarısı. Örnek veri, bu sürüm yayına çıkmadan ÖNCE silinir
+// (docs/topluluk-canliya-gecis.md, 2. adım); yeniden eklenirse true yapın.
+export const ORNEK_VERI_UYARISI = false
 
 // Arayüz metinlerinin tamamı tek dosyada: src/metin/tr.js (SPEC §7). Buradan da dışa verilir.
 export { METIN }

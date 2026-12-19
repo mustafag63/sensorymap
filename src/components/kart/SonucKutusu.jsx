@@ -44,9 +44,11 @@ export default function SonucKutusu({ mekan, dizin, eslesme, bilgiEkle }) {
       {!dogrulanmisBilgiVar(mekan, dizin) && (
         <p>
           {METIN.kart.dogrulanmisYok}{' '}
-          <button type="button" className="metin-dugmesi" onClick={bilgiEkle}>
-            {METIN.kart.bilgiEkle}
-          </button>
+          {bilgiEkle && (
+            <button type="button" className="metin-dugmesi" onClick={bilgiEkle}>
+              {METIN.kart.bilgiEkle}
+            </button>
+          )}
         </p>
       )}
     </section>
