@@ -133,10 +133,13 @@ Gürültü filtresi yoğun saat değerini kullanır (temkinli tercih). Sakin saa
 
 ## 5. Sayfalar ve arayüz
 
+> 2026-12-19: güncel ekran düzeni `docs/KARARLAR.md` "Arayüz yeniden tasarımı (2026-12)" bölümünde; aşağıdaki kart, yan panel ve rozet ayrıntıları ilk şartnamedir.
+
 | Yol | İçerik |
 | --- | --- |
 | `/` | İhtiyaç seçimi + sonuç listesi (varsayılan) / harita |
-| `/mekan/:id` | Mekân kartı (paylaşılabilir link; mobilde tam ekran) |
+| `/mekan/:id` | Mekân sayfası (paylaşılabilir link) |
+| `/bina/:id` | Bina sayfası: girişler ve mekânlar |
 | `/gizlilik` | Gizlilik metni (Sena Nur'dan gelecek; şimdilik yer tutucu) |
 | `/hakkinda` | Proje, sınırlılıklar ("tıbbi araç değildir", "telefon desibelmetre değildir") |
 | `/panel` | Ekip paneli (giriş gerekli) |

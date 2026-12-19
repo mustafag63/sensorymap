@@ -32,8 +32,10 @@ npm run lint         # oxlint
 npm test             # Vitest birim testleri
 npm run seed         # src/data/ornekVeri.js → supabase/seed.sql
 npm run pilot        # src/data/pilotVeri.js → supabase/pilot.sql (gerçek pilot listesi)
-npm run ekran        # dev sunucusu açıkken: docs/ekran/ ekran görüntüleri
+npm run ekran        # dev sunucusu açıkken: docs/ekran/sonra/ ekran görüntüleri
 npm run klavye       # dev sunucusu açıkken: yalnızca klavyeyle tam akış testi
+npm run kabul        # dev sunucusu açıkken: taşma ve axe denetimi
+npm run kontrast     # token renklerinin kontrastı
 ```
 
 `ekran` ve `klavye` betikleri varsayılan olarak `http://127.0.0.1:5199` adresine bağlanır; başka port için `SM_URL=http://127.0.0.1:5173 npm run ekran`.
@@ -87,9 +89,11 @@ Kuralları Supabase dışında, yerel bir Postgres 15'te denemek için `supabase
 │   │   └── dizin.js       # veriden arama yapısı
 │   ├── components/        # harita, kart, panel, filtre, liste bileşenleri
 │   ├── pages/             # sayfa bileşenleri
-│   ├── sabitler.js        # durum etiketleri ve tüm arayüz metinleri
+│   ├── sabitler.js        # durum etiketleri, sabitler
+│   ├── metin/tr.js        # tüm arayüz metinleri
 │   ├── config.js          # CAMPUS_CENTER, zoom, tile ayarları
-│   └── index.css
+│   ├── stil/              # tokenlar.css (renk, yazı, boşluk) ve ekran stilleri
+│   └── index.css          # stil dosyalarını içe aktarır
 ├── supabase/
 │   ├── migrations/        # şema, durum trigger'ları, RLS
 │   ├── seed.sql           # örnek veri (otomatik üretilir)
@@ -103,7 +107,7 @@ Kuralları Supabase dışında, yerel bir Postgres 15'te denemek için `supabase
 WCAG 2.2 AA temel alınır:
 - Durumlar renk + ikon + metinle gösterilir; metin kontrastı ≥ 4.5:1.
 - Tüm kontroller klavyeyle kullanılabilir; odak her zaman görünür; dokunma hedefleri ≥ 44 px.
-- Harita için liste alternatifi var; kart açılınca odak karta taşınır, Esc ile kapanır.
+- Harita için liste alternatifi var; yeni sayfada odak başlığa geçer, geri dönünce eski yerine gelir; haritadaki alt sayfa Esc ile kapanır.
 - `prefers-reduced-motion` desteklenir; her sayfanın anlamlı bir başlığı vardır.
 
 Arayüzde tanı bazlı ve klinik ifadeler kullanılmaz; mekânlar ortam özellikleriyle tanımlanır (ör. "sessiz ortam").

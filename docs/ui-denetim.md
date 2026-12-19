@@ -25,8 +25,8 @@
 | Token'lar | `stil/tokenlar.css` (yeri aynı, değerler yeni); `index.css` parçalara ayrılır; `scripts/kontrast.mjs` |
 | Sözlük | `metin/tr.js`, `sabitler.js` |
 | Kabuk | `Duzen`, `Header`, `Altbilgi`; `GirisBandi` silinir |
-| Bul ekranı | `HaritaSayfasi` → `BulSayfasi`; `IhtiyacSecici`; yeni `SecimCubugu`, `SonucSatiri`, `DurumIkonu`; `SonucListesi` |
-| Detay | yeni `pages/MekanSayfasi`, `OzellikSatiri`, `KonumOnizleme`; `kart/` içinden `SesOlcumu`, `BildirimFormu`, `HataFormu`, `TeyitAlani` kalır; `MekanKarti`, `KartOzeti`, `KartPratik`, `PanelKabugu` silinir |
+| Bul ekranı | `HaritaSayfasi` → `BulSayfasi`; `IhtiyacSecici`; yeni `SecimCubugu`, `SonucSatiri`, `SonucRozeti`; `SonucListesi` |
+| Detay | yeni `pages/MekanSayfasi`, `pages/BinaSayfasi`, `Girisler`, `OzellikSatiri`, `KonumOnizleme`, `kart/SonucKutusu`, `kart/Ortam`, `kart/Katkilar`; `kart/` içinden `SesOlcumu`, `BildirimFormu`, `HataFormu`, `TeyitAlani` kalır; `MekanKarti`, `KartOzeti`, `KartPratik`, `PanelKabugu` silinir |
 | Harita | `harita/*`, yeni `AltSayfa` (bottom sheet) |
 | Testler / betikler | `ekranKurallari.test.jsx`, `duyusalMod.test.jsx`; `klavye`, `kabul`, `ekran` betikleri |
 | Dokunulmaz | `eslesme.js`, `girisSirasi.js`, `ihtiyac.js` mantığı, `lib/kaynak/*`, `supabase/**`, panelin işlevi |
@@ -45,3 +45,56 @@
 | Kenarlık `#D9DDE3` / `#FFFFFF` | **1,36** (kontrol kenarı için 3:1 gerekir) |
 
 Kenarlık rengi yalnızca kart ve ayraçta kullanılacak; düğme ve form alanları daha koyu ayrı bir token alacak (≥ 3:1).
+
+## Uygulanan token'ların kontrastı (`npm run kontrast`, 2026-12-19)
+
+Metin için hedef ≥ 6,9 (önceki arayüzün düzeyi; AA 4,5 ister), kontrol kenarı için ≥ 3.
+
+| Tema | Çift | Oran |
+|---|---|---|
+| açık | `metin` / `zemin` | 15.45 |
+| açık | `metin` / `yuzey` | 16.56 |
+| açık | `ikincil` / `zemin` | 7.05 |
+| açık | `ikincil` / `yuzey` | 7.56 |
+| açık | `vurgu` / `zemin` | 7.10 |
+| açık | `vurgu` / `yuzey` | 7.62 |
+| açık | `vurgu-ustu` / `vurgu` | 7.62 |
+| açık | `vurgu-ustu` / `vurgu-koyu` | 10.17 |
+| açık | `metin` / `vurgu-zemin` | 14.20 |
+| açık | `uygun-metin` / `uygun-zemin` | 6.93 |
+| açık | `eksik-metin` / `eksik-zemin` | 7.54 |
+| açık | `degil-metin` / `degil-zemin` | 7.90 |
+| açık | `dogrulandi` / `yuzey` | 7.87 |
+| açık | `dogrulanmadi` / `yuzey` | 8.27 |
+| açık | `bilgi-yok` / `yuzey` | 7.91 |
+| açık | `bilgi-yok` / `zemin` | 7.38 |
+| açık | `uyari-metin` / `uyari-zemin` | 7.54 |
+| açık | `hata` / `yuzey` | 9.03 |
+| açık | `hata` / `hata-zemin` | 7.90 |
+| açık | `kenar` / `yuzey` | 4.74 |
+| açık | `kenar` / `zemin` | 4.42 |
+| açık | `uyari-kenar` / `uyari-zemin` | 4.21 |
+| açık | `vurgu` / `vurgu-zemin` | 6.53 |
+| koyu | `metin` / `zemin` | 15.64 |
+| koyu | `metin` / `yuzey` | 14.10 |
+| koyu | `ikincil` / `zemin` | 9.91 |
+| koyu | `ikincil` / `yuzey` | 8.93 |
+| koyu | `vurgu` / `zemin` | 9.64 |
+| koyu | `vurgu` / `yuzey` | 8.69 |
+| koyu | `vurgu-ustu` / `vurgu` | 8.69 |
+| koyu | `vurgu-ustu` / `vurgu-koyu` | 11.07 |
+| koyu | `metin` / `vurgu-zemin` | 11.50 |
+| koyu | `uygun-metin` / `uygun-zemin` | 8.78 |
+| koyu | `eksik-metin` / `eksik-zemin` | 9.98 |
+| koyu | `degil-metin` / `degil-zemin` | 8.28 |
+| koyu | `dogrulandi` / `yuzey` | 9.38 |
+| koyu | `dogrulanmadi` / `yuzey` | 10.63 |
+| koyu | `bilgi-yok` / `yuzey` | 8.93 |
+| koyu | `bilgi-yok` / `zemin` | 9.91 |
+| koyu | `uyari-metin` / `uyari-zemin` | 9.98 |
+| koyu | `hata` / `yuzey` | 8.27 |
+| koyu | `hata` / `hata-zemin` | 8.28 |
+| koyu | `kenar` / `yuzey` | 5.39 |
+| koyu | `kenar` / `zemin` | 5.98 |
+| koyu | `uyari-kenar` / `uyari-zemin` | 9.98 |
+| koyu | `vurgu` / `vurgu-zemin` | 7.09 |
