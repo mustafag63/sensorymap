@@ -2,7 +2,26 @@
 
 Bütün adımları Mustafa çalıştırır. Sırayı bozma: **yedek → örnek veriyi sil → migration → kontrol → merge.**
 
-**4. ve 6. adımı arka arkaya yap.** Migration'dan sonra eski arayüzün "Bilgi ekle" ve "Bu bilgiyi doğrula" düğmeleri hata verir (eski tablolara yazma kapanır); gezinme ve panel çalışır. Yeni arayüz ise migration'dan önce de açılır, yalnızca düzenleme, oy ve etiket görünmez.
+**4. ve 6. adımı arka arkaya yap.** Migration ile merge arasında eski site açık kalır ve bozuk görünmez. Canlıdaki kod, iki migration uygulanmış yerel veritabanıyla denendi (19 Aralık):
+
+| | Arada ne olur |
+|---|---|
+| Ana sayfa, ihtiyaç seçimi, harita, mekân ve bina sayfaları | Çalışır |
+| Hatalı bilgi bildir, panelden değer girme | Çalışır |
+| "Bilgi ekle / düzelt" ve "Bu bilgiyi doğrula" | **Hata verir, kaydetmez** (eski tablolara yazma kapanır) |
+| Görünüş | Tür bazı yerlerde küçük harfle "spor" / "koridor" yazar; kartta "Mekân türü" satırı çıkar |
+
+Veri kaybı olmaz. Arada panelde Kriterler sekmesini kullanma. Merge'den sonra da açık kalmış eski sekmeler yenilenene kadar aynı hatayı verir.
+
+## Önce telefonda dene (canlıya dokunmadan)
+
+```bash
+VITE_SUPABASE_URL= VITE_SUPABASE_ANON_KEY= npm run dev -- --host
+```
+
+Baştaki iki boş değer **şart**: yalnızca `npm run dev -- --host` `.env`'i okur ve canlı veritabanına bağlanır. Doğru açıldıysa altbilgide "Örnek veri modu" yazar. Telefon aynı Wi-Fi'deyken *Network* adresini aç; Mac izin sorarsa gelen bağlantılara izin ver. Kampüs ağı cihazların birbirini görmesini engelleyebilir; o zaman telefonun erişim noktasını kullan.
+
+Bu yolla "Ortam sesini ölç" ve bağlantı kopyalama denenemez: tarayıcı ikisini de https ister. Canlıda dene.
 
 ## Hazırlık
 

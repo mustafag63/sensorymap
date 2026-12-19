@@ -54,6 +54,11 @@ describe('mekân türü', () => {
     expect(turuUyar(d2.mekan(1), 'ders', d2)).toBe(true)
     expect(turuUyar(d2.mekan(1), 'farketmez', d2)).toBeNull()
   })
+  it('Yemek yemekhaneyi ve kafeyi, Kahve yalnızca kafeyi öne alır', () => {
+    const d = kur([[1, 'Y', 'yemekhane'], [2, 'K', 'kafe'], [3, 'A', 'kutuphane']], [])
+    expect(amacaGore(d.mekanlar, 'yemek', d).uyan.map((m) => m.ad)).toEqual(['K', 'Y'])
+    expect(amacaGore(d.mekanlar, 'kahve', d).uyan.map((m) => m.ad)).toEqual(['K'])
+  })
   it('ihtiyaç yokken: türü uyanlar önce, ikisi de ada göre', () => {
     const d = kur([[1, 'Z', 'kafe'], [2, 'A', 'kutuphane'], [3, 'B', 'kafe']], [])
     const g = amacaGore(d.mekanlar, 'kahve', d)

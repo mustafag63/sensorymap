@@ -2,7 +2,7 @@
 // Yalnızca sıralamada kullanılır; Uygun / Bilgi eksik / Uygun değil kararını etkilemez.
 export const AMACLAR = [
   { anahtar: 'ders', ikon: 'kitap', turler: ['kutuphane', 'calisma_salonu'] },
-  { anahtar: 'yemek', ikon: 'yemek', turler: ['yemekhane'] },
+  { anahtar: 'yemek', ikon: 'yemek', turler: ['yemekhane', 'kafe'] },
   { anahtar: 'kahve', ikon: 'fincan', turler: ['kafe'] },
   { anahtar: 'spor', ikon: 'agirlik', turler: ['spor'] },
   { anahtar: 'farketmez', ikon: 'nokta', turler: [] },
