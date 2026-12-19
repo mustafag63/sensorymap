@@ -1,65 +1,56 @@
 /*
- * SensoryMap tasarım token'ları — tek kaynak (docs/UX-TASARIM-YONLERI.md, karma yön, 2026-12-17).
- * B'nin iskeleti (plakalar, giriş levhası, 48–56 px hedefler, 18 px yazı) + A'nın sakin yüzeyi
- * (gölge yok, tek vurgu rengi, yumuşak zemin). Kontrastlar yorumlarda; hepsi WCAG 2.2 AA, metin ≈ 7:1+.
+ * SensoryMap tasarım token'ları — tek kaynak (docs/KARARLAR.md, "Arayüz yeniden tasarımı (2026-12)").
+ * Bütün metin çiftleri ≥ 6,9:1, kontrol kenarları ≥ 3:1: `npm run kontrast` denetler.
  *
  * İki durum katmanı (UX-INCELEME K-1):
- *  - Güvenilirlik (Doğrulandı / Doğrulanmadı / Bilgi yok): dolgusuz metin etiketi + kendi ikonu, ✓ yok.
- *  - Uygunluk (Uygun / Bilgi eksik / Uygun değil): plaka. Gri tonlamada koyu dolu / açık kesikli /
- *    beyaz düz çerçeve olarak ayrışır; şekil (daire / kesikli daire / kare) ve metin de taşır.
+ *  - Güvenilirlik (Doğrulandı / Doğrulanmadı / Bilgi yok): dolgusuz etiket + kendi ikonu, ✓ yok.
+ *  - Uygunluk (Uygun / Bilgi eksik / Uygun değil): plaka; şekil ve metin de taşır, ✓ yalnızca Uygun.
  */
 :root {
   color-scheme: light;
 
   /* Yüzeyler */
-  --zemin: #f3f5f4;
+  --zemin: #f6f7f9;
   --yuzey: #ffffff;
-  --metin: #121a17; /* zemin 16,2:1 · yüzey 17,7:1 */
-  --ikincil: #3b4641; /* zemin 9,0:1 · yüzey 9,8:1 */
-  --cizgi: #cdd3d0; /* yalnızca süs çizgisi */
-  --kenar: #5e6a64; /* kontrol kenarı: zemin 5,2:1 (≥ 3:1) */
+  --metin: #1b1f24;
+  --ikincil: #4b5563;
+  --cizgi: #d9dde3; /* yalnızca kart kenarı ve ayraç (süs) */
+  --kenar: #6b7480; /* düğme ve alan kenarı: ≥ 3:1 (WCAG 1.4.11) */
 
-  /* Tek vurgu: lacivert (marka, bağlantı, seçili, giriş levhası) */
-  --vurgu: #1f3a5f; /* zemin 10,5:1 */
-  --vurgu-ustu: #ffffff; /* vurgu üstünde 11,5:1 */
-  --vurgu-zemin: #e4ebf3; /* üstünde vurgu 9,6:1 */
-  --vurgu-koyu: #162b47;
+  /* Tek ana renk: koyu petrol */
+  --vurgu: #0b5c6b;
+  --vurgu-ustu: #ffffff;
+  --vurgu-zemin: #e3f0f2;
+  --vurgu-koyu: #084854;
 
-  /* Odak: iki tonlu halka (açık ve koyu zeminde görünür) */
-  --odak-ic: #121a17;
-  --odak-dis: #ffbf47;
-
-  /* Uygunluk plakaları */
-  --uygun-dolgu: #0f5a2a;
-  --uygun-ustu: #ffffff; /* 8,4:1 */
-  --eksik-dolgu: #fff1c7;
-  --eksik-metin: #4d3800; /* 9,9:1 */
-  --eksik-kenar: #6b4e00;
-  --degil-dolgu: #ffffff;
-  --degil-metin: #8a1c1c; /* 9,3:1 */
-  --degil-kenar: #8a1c1c;
+  /* Uygunluk: metin + açık zemin + kenar; şekil (daire / kesikli daire / kare) da ayırır (K-1) */
+  --uygun-metin: #155e2b;
+  --uygun-zemin: #e6f4ea;
+  --eksik-metin: #704500;
+  --eksik-zemin: #fff4d6;
+  --degil-metin: #8f1a12;
+  --degil-zemin: #fdecea;
 
   /* Güvenilirlik etiketleri (dolgusuz) */
-  --dogrulandi: #1e5b33; /* yüzey 8,1:1 · zemin 7,4:1 */
-  --dogrulanmadi: #6b4e00; /* yüzey 7,7:1 · zemin 7,1:1 */
-  --bilgi-yok: #4b5563; /* zemin 6,9:1 */
+  --dogrulandi: #155e2b;
+  --dogrulanmadi: #704500;
+  --bilgi-yok: #4a525d;
 
   /* Uyarı ve hata */
-  --uyari-zemin: #fff1c7;
-  --uyari-metin: #4d3800;
-  --uyari-kenar: #8a6d00;
-  --hata: #8b1a1a;
-  --hata-zemin: #fdf1f1; /* 8,4:1 */
+  --uyari-zemin: #fff4d6;
+  --uyari-metin: #704500;
+  --uyari-kenar: #a06a00;
+  --hata: #8f1a12;
+  --hata-zemin: #fdecea;
   --perde: rgb(0 0 0 / 45%);
 
-  /* Yazı: sistem fontu (0 TL). Taban 18 px, oran ≈ 1,25. */
+  /* Yazı: sistem fontu (0 TL). Taban 18 px, oran ≈ 1,25 (az görenler için 18'in altına inmez, B-08). */
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', sans-serif;
   --y-mini: 0.875rem; /* 14 — yalnızca harita etiketleri */
   --y-kucuk: 0.9375rem; /* 15 */
   --y-govde: 1.125rem; /* 18 */
   --y-orta: 1.375rem; /* 22 */
   --y-buyuk: 1.75rem; /* 28 */
-  --y-dev: 2.25rem; /* 36 */
   --satir: 1.5;
   --agir-normal: 400;
   --agir-orta: 600;
@@ -75,8 +66,9 @@
   --b7: 3rem;
 
   /* Köşe ve çizgi; gölge yok */
-  --r-kucuk: 6px; /* kontrol, plaka, levha */
-  --r-yuzey: 12px; /* satır, kart, panel */
+  --r-kucuk: 8px; /* düğme, alan, çip */
+  --r-yuzey: 12px; /* kart, sayfa bölümü */
+  --r-tam: 999px; /* rozet */
   --cizgi-ince: 1px;
   --cizgi-kalin: 2px;
 
@@ -85,35 +77,32 @@
   --hedef-buyuk: 56px;
 
   --icerik-genislik: 75rem;
-  --panel-genislik: 26rem;
+  --metin-genislik: 46rem;
 }
 
 /* Koyu tema */
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --zemin: #121614;
-    --yuzey: #1b201e;
-    --metin: #eceeed; /* yüzey 14,3:1 */
-    --ikincil: #b9c2bd; /* 9,1:1 */
-    --cizgi: #34403b;
-    --kenar: #8c9893; /* 5,5:1 */
-    --vurgu: #9dbce6; /* 8,5:1 */
-    --vurgu-ustu: #0e1a2b; /* 9,0:1 */
-    --vurgu-zemin: #1f2d40;
-    --vurgu-koyu: #c3d6f0;
-    --odak-ic: #eceeed;
-    --uygun-dolgu: #8fd3a3;
-    --uygun-ustu: #0b2414; /* 9,4:1 */
-    --eksik-dolgu: #2b2414;
-    --eksik-metin: #f2cc6b; /* 10,0:1 */
-    --eksik-kenar: #f2cc6b;
-    --degil-dolgu: #1b201e;
-    --degil-metin: #f4a3a0; /* 8,3:1 */
-    --degil-kenar: #f4a3a0;
+    --zemin: #12161a;
+    --yuzey: #1b2026;
+    --metin: #eceef1;
+    --ikincil: #b9c0c9;
+    --cizgi: #343b44;
+    --kenar: #8b95a1;
+    --vurgu: #7fc8d6;
+    --vurgu-ustu: #06232a;
+    --vurgu-zemin: #17333a;
+    --vurgu-koyu: #a9dde7;
+    --uygun-metin: #8fd3a3;
+    --uygun-zemin: #16291d;
+    --eksik-metin: #f2cc6b;
+    --eksik-zemin: #2b2414;
+    --degil-metin: #f4a3a0;
+    --degil-zemin: #2e1a1a;
     --dogrulandi: #8fd3a3;
     --dogrulanmadi: #f2cc6b;
-    --bilgi-yok: #b9c2bd;
+    --bilgi-yok: #b9c0c9;
     --uyari-zemin: #2b2414;
     --uyari-metin: #f2cc6b;
     --uyari-kenar: #f2cc6b;
@@ -138,15 +127,10 @@
 :root[data-duyusal='acik'] {
   --vurgu-zemin: var(--zemin);
   --cizgi: var(--kenar);
-  --uygun-dolgu: #2e4f3b; /* beyazla 9,1:1 */
-  --eksik-dolgu: var(--yuzey);
+  --uygun-zemin: var(--yuzey);
+  --eksik-zemin: var(--yuzey);
+  --degil-zemin: var(--yuzey);
   --uyari-zemin: var(--yuzey);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root[data-duyusal='acik'] {
-    --uygun-dolgu: #7fae8f; /* koyu yazıyla */
-  }
 }
 
 /* Animasyon ve geçiş: az hareket tercihi her zaman, duyusal mod ayrıca kapatır */

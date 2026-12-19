@@ -22,7 +22,7 @@
 
 | Adım | Dosyalar |
 |---|---|
-| Token'lar | `stil/tokenlar.css` → `styles/tokens.css`; `index.css` parçalara ayrılır; `scripts/kontrast.mjs` |
+| Token'lar | `stil/tokenlar.css` (yeri aynı, değerler yeni); `index.css` parçalara ayrılır; `scripts/kontrast.mjs` |
 | Sözlük | `metin/tr.js`, `sabitler.js` |
 | Kabuk | `Duzen`, `Header`, `Altbilgi`; `GirisBandi` silinir |
 | Bul ekranı | `HaritaSayfasi` → `BulSayfasi`; `IhtiyacSecici`; yeni `SecimCubugu`, `SonucSatiri`, `DurumIkonu`; `SonucListesi` |

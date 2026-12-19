@@ -13,6 +13,7 @@
     "ekran": "node scripts/ekran-goruntuleri.mjs",
     "klavye": "node scripts/klavye-akisi.mjs",
     "kabul": "node scripts/kabul.mjs",
+    "kontrast": "node scripts/kontrast.mjs",
     "pilot": "node scripts/pilot-olustur.mjs",
     "tanim-sql": "node scripts/tanim-sql-olustur.mjs",
     "filtre-karsilastir": "node scripts/filtre-karsilastir.mjs"
