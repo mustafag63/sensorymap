@@ -271,33 +271,37 @@ describe('katkı eylemleri mekân sayfasında görünür (K-3)', () => {
     for (const b of biliyorumDugmeleri(kap)) expect(b.closest('[hidden]')).toBeNull()
   })
 
-  it('"Bu bilgiyi biliyorum" formu eksik kriter seçili açar; odak değer alanında', async () => {
+  it('"Bu bilgiyi biliyorum" ilgili satırın seçimini açar; odak ilk seçenekte', async () => {
     const kap = await ciz('/mekan/1?f=basamaksiz')
     const dugme = biliyorumDugmeleri(kap)[0]
     expect(dugme.textContent).toMatch(new RegExp(`^${METIN.katki.biliyorum}`))
     await act(async () => dugme.click())
-    const form = kap.querySelector('.katki-formu')
-    const [hedef, kriter] = form.querySelectorAll('select')
-    expect(hedef.value).toBe('giris:11')
-    expect(kriter.value).toBe('basamaksiz')
-    expect(document.activeElement.id).toMatch(/-deger$/)
+    const secim = kap.querySelector('[aria-labelledby="detay-giris"] .secenek-secimi')
+    expect(secim.getAttribute('aria-label')).toBe(METIN.topluluk.sec('Basamaksız giriş'))
+    expect(secim.closest('[hidden]')).toBeNull()
+    expect(document.activeElement).toBe(secim.querySelector('button'))
   })
 
-  it('doğrudan adres (?bildir=) formu aynı seçimle açar', async () => {
+  it('doğrudan adres (?bildir=) aynı seçimi açar', async () => {
     const kap = await ciz('/mekan/1?f=basamaksiz&bildir=basamaksiz')
-    const [hedef, kriter] = kap.querySelectorAll('.katki-formu select')
-    expect([hedef.value, kriter.value]).toEqual(['giris:11', 'basamaksiz'])
+    expect(kap.querySelectorAll('.secenek-secimi')).toHaveLength(1)
+    expect(kap.querySelector('[aria-labelledby="detay-giris"] .secenek-secimi')).not.toBeNull()
   })
 
-  it('doğrulanmayı bekleyen bilgi katlı bölüme inmeden görünür: "Bu bilgiyi doğrula" ve "Farklı, düzelt"', async () => {
+  it('doğrulanmamış bilgi katlı bölüme inmeden, "Bu bilgi doğru mu?" ile görünür', async () => {
     const kap = await ciz('/mekan/1')
-    const bolum = kap.querySelector('.bekleyenler')
+    const satir = kap.querySelector('[aria-labelledby="detay-ortam"] [data-ozellik="acik_floresan"]') ?? kap.querySelector('[data-ozellik="acik_floresan"]')
+    expect(satir.closest('[hidden]')).toBeNull()
+    expect(satir.textContent).toContain(METIN.topluluk.dogruMu)
+  })
+
+  it('yalnızca katlı bölümde duran kullanıcı bilgisi "bekleyen diğer bilgiler"de açıkta görünür', async () => {
+    const veri = structuredClone(SENTETIK)
+    veri.alanlar.push({ nesne_turu: 'mekan', nesne_id: 1, alan_adi: 'muzik', deger: 'yok', durum: 'teyitsiz', kaynak: 'kullanici', guncelleme: '2026-12-03T10:00:00Z', surum: 1 })
+    acik = await sayfaCiz(dizinOlustur(veri), '/mekan/1')
+    const bolum = acik.kap.querySelector('.bekleyenler')
     expect(bolum.closest('[hidden]')).toBeNull()
-    expect(bolum.textContent).toContain(METIN.kart.teyitEt)
-    const duzelt = [...bolum.querySelectorAll('button')].find((b) => b.textContent.startsWith(METIN.katki.duzelt))
-    await act(async () => duzelt.click())
-    const [hedef, kriter] = kap.querySelectorAll('.katki-formu select')
-    expect([hedef.value, kriter.value]).toEqual(['mekan:1', 'acik_floresan'])
+    expect(bolum.querySelector('[data-ozellik="muzik"]').textContent).toContain(METIN.topluluk.dogruMu)
   })
 })
 

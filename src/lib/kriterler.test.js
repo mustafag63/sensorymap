@@ -221,3 +221,27 @@ describe('gürültü ölçümü: aralık ve ±3 dB yakınlığı', () => {
     expect(gurultuNotlari(alan('sessiz'), alan('45', 'teyitsiz'))).toEqual(['olcum_teyitsiz'])
   })
 })
+
+describe('topluluk tanımları migration ile aynı', async () => {
+  const { readFileSync } = await import('node:fs')
+  const { DUZENLENEBILIR_KRITERLER } = await import('../data/kriterler.js')
+  const { ETIKETLER } = await import('../data/etiketler.js')
+  const { METIN } = await import('../sabitler.js')
+  const sql = readFileSync('supabase/migrations/20261219120000_topluluk.sql', 'utf8')
+
+  it('düzenlenebilir kriter listesi', () => {
+    const blok = sql.match(/set kullanici_duzenleyebilir = true[\s\S]*?anahtar in \(([\s\S]*?)\)/i)[1]
+    expect([...blok.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]).sort()).toEqual([...DUZENLENEBILIR_KRITERLER].sort())
+  })
+  it('etiketler', () => {
+    for (const e of ETIKETLER) {
+      const itiraz = e.itiraz ? `'${e.itiraz.alan}', '${e.itiraz.deger}'` : 'null, null'
+      expect(sql.replace(/\s+/g, ' ').replace(/',\s*'/g, "', '")).toContain(`'${e.anahtar}', '${e.etiket}', '${e.nesne}', ${itiraz}`)
+    }
+  })
+  it('hata metinleri', () => {
+    const h = METIN.hatalar
+    for (const m of [h.cokHizli, h.duzenlemeKapali, h.ekipOlctu, h.azOnceDegisti, h.geriAlinamaz, h.kendiBilgin, h.zatenGeriAlindi, h.sonradanDegisti, h.kayitGeriAlinamaz])
+      expect(sql, m).toContain(m)
+  })
+})

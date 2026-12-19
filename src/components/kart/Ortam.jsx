@@ -5,10 +5,11 @@ import { METIN, kisaTarih } from '../../sabitler.js'
 import Ikon from '../Ikon.jsx'
 import OzellikSatiri from '../OzellikSatiri.jsx'
 import KriterSatiri, { Kaynak } from './KriterSatiri.jsx'
+import { useAnlikOy } from '../../lib/useAnlikOy.js'
 import { ORTAM_KRITERLERI } from '../../lib/detayBolumleri.js'
 import SatirKatkisi, { KatkiMesaji } from './SatirKatkisi.jsx'
 import SesOlcumu from './SesOlcumu.jsx'
-import SuAn, { Simdi, useAnlikOy } from './SuAn.jsx'
+import SuAn, { Simdi } from './SuAn.jsx'
 
 const O = METIN.mekan
 

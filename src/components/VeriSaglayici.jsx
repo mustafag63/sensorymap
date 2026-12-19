@@ -15,16 +15,18 @@ export default function VeriSaglayici({ children }) {
   }, [])
 
   // Üst üste binen isteklerde yalnızca sonuncunun cevabı yazılır.
-  const yenile = useCallback(async () => {
+  const yenile = useCallback(() => {
     const no = ++istekNo.current
-    try {
-      const v = await verileriGetir()
-      if (no !== istekNo.current) return
-      yaz(v)
-      setHata(null)
-    } catch (e) {
-      if (no === istekNo.current) setHata(e)
-    }
+    return verileriGetir().then(
+      (v) => {
+        if (no !== istekNo.current) return
+        yaz(v)
+        setHata(null)
+      },
+      (e) => {
+        if (no === istekNo.current) setHata(e)
+      },
+    )
   }, [yaz])
 
   useEffect(() => {

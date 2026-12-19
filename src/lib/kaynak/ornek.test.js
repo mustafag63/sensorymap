@@ -14,59 +14,93 @@ const kullanici = (n) => {
 
 const kaynak = await import('./ornek.js')
 const alan = async (nt, id, ad) => (await kaynak.verileriGetir()).alanlar.find((a) => a.nesne_turu === nt && a.nesne_id === id && a.alan_adi === ad)
-const bekleyen = async (nt, id, ad) => (await kaynak.verileriGetir()).bekleyenBildirimler.find((b) => b.nesne_turu === nt && b.nesne_id === id && b.alan_adi === ad)
+const oylar = async (nt, id, ad) => (await kaynak.verileriGetir()).topluluk.alanlar.find((a) => a.nesne_turu === nt && a.nesne_id === id && a.alan_adi === ad)
+const yer = (nesne_turu, nesne_id, alan_adi) => ({ nesne_turu, nesne_id, alan_adi })
+const surumu = async (y) => (await alan(y.nesne_turu, y.nesne_id, y.alan_adi))?.surum ?? 0
+const duzenle = async (y, deger) => kaynak.alanDuzenle({ ...y, deger, surum: await surumu(y) })
+const oyla = async (y, evet, ek = {}) => kaynak.oyVer({ ...y, evet, surum: await surumu(y), ...ek })
+const kayit = async (islem) => (await kaynak.toplulukKaydi({ sinir: 500 })).find((k) => k.islem === islem)
 
-describe('örnek kaynak: bildirim ve teyit kuralları', () => {
+describe('örnek kaynak: düzenleme ve oy kuralları', () => {
   beforeEach(() => kullanici(1))
+  const OTURMA = yer('mekan', 5, 'oturma')
+  const ISIK = yer('mekan', 1, 'baskin_isik')
 
-  it('veri olmayan alana bildirim → teyitsiz', async () => {
-    await kaynak.bildirimGonder({ nesne_turu: 'mekan', nesne_id: 5, alan_adi: 'oturma', deger: 'seyrek' })
-    expect(await alan('mekan', 5, 'oturma')).toMatchObject({ deger: 'seyrek', durum: 'teyitsiz', kaynak: 'kullanici' })
-    expect((await bekleyen('mekan', 5, 'oturma')).kendi).toBe(true)
+  it('boş alanı düzenlemek → teyitsiz; herkese görünür, sahibi kendisi', async () => {
+    expect(await duzenle(OTURMA, 'seyrek')).toMatchObject({ degisti: true, surum: 1 })
+    expect(await alan('mekan', 5, 'oturma')).toMatchObject({ deger: 'seyrek', durum: 'teyitsiz', kaynak: 'kullanici', onceki_deger: null })
+    expect(await oylar('mekan', 5, 'oturma')).toMatchObject({ evet: 0, hayir: 0, kendi: true })
   })
 
-  it('kişi kendi bildirimini teyit edemez', async () => {
-    const b = await bekleyen('mekan', 5, 'oturma')
-    await expect(kaynak.teyitEt(b.id)).rejects.toThrow(/Kendi bildiriminizi/)
+  it('kişi kendi düzenlemesini doğrulayamaz', async () => {
+    await expect(oyla(OTURMA, true)).rejects.toThrow(/Kendi eklediğin/)
   })
 
-  it('aynı kişi iki kez teyit edemez; 2 bağımsız teyit → doğrulanmış', async () => {
-    const b = await bekleyen('mekan', 5, 'oturma')
+  it('aynı kişinin ikinci oyu sayılmaz; 2 bağımsız Evet → doğrulanmış', async () => {
     kullanici(2)
-    await kaynak.teyitEt(b.id)
-    await expect(kaynak.teyitEt(b.id)).rejects.toThrow(/zaten doğruladınız/)
+    await oyla(OTURMA, true)
+    await oyla(OTURMA, true)
+    expect(await oylar('mekan', 5, 'oturma')).toMatchObject({ evet: 1, benim: true, kendi: false })
     expect((await alan('mekan', 5, 'oturma')).durum).toBe('teyitsiz')
     kullanici(3)
-    await kaynak.teyitEt(b.id)
+    await oyla(OTURMA, true)
     expect((await alan('mekan', 5, 'oturma')).durum).toBe('dogrulanmis')
-    expect(await bekleyen('mekan', 5, 'oturma')).toBeUndefined()
   })
 
-  it('doğrulanmış değerle çelişen bildirim değeri silmez, 2 teyitle yer değiştirir', async () => {
-    await kaynak.bildirimGonder({ nesne_turu: 'mekan', nesne_id: 1, alan_adi: 'baskin_isik', deger: 'led' })
-    expect(await alan('mekan', 1, 'baskin_isik')).toMatchObject({ deger: 'dogal', durum: 'dogrulanmis' })
-    const b = await bekleyen('mekan', 1, 'baskin_isik')
+  it('doğrulanmış değeri değiştirmek onu Doğrulanmadı yapar, önceki değer saklanır; 2 Evet kesinleştirir', async () => {
+    await duzenle(ISIK, 'led')
+    expect(await alan('mekan', 1, 'baskin_isik')).toMatchObject({ deger: 'led', durum: 'teyitsiz', onceki_deger: 'dogal' })
     kullanici(4)
-    await kaynak.teyitEt(b.id)
+    await oyla(ISIK, true)
     kullanici(5)
-    await kaynak.teyitEt(b.id)
-    expect(await alan('mekan', 1, 'baskin_isik')).toMatchObject({ deger: 'led', durum: 'dogrulanmis' })
+    await oyla(ISIK, true)
+    expect(await alan('mekan', 1, 'baskin_isik')).toMatchObject({ deger: 'led', durum: 'dogrulanmis', onceki_deger: null })
   })
 
-  it('doğrulanmış değerle aynı bildirim hemen sonuçlanır', async () => {
-    await kaynak.bildirimGonder({ nesne_turu: 'mekan', nesne_id: 1, alan_adi: 'oturma', deger: 'seyrek' })
-    expect(await bekleyen('mekan', 1, 'oturma')).toBeUndefined()
+  it('aynı değeri seçmek düzenleme sayılmaz', async () => {
+    const once = await alan('mekan', 1, 'oturma')
+    expect(await duzenle(yer('mekan', 1, 'oturma'), once.deger)).toMatchObject({ degisti: false })
+    expect(await alan('mekan', 1, 'oturma')).toEqual(once)
   })
 
-  it('gürültü bildirimi ölçüm zamanını kaydeder, cihazı boş bırakır', async () => {
-    await kaynak.bildirimGonder({ nesne_turu: 'mekan', nesne_id: 5, alan_adi: 'gurultu_yogun', deger: 'orta' })
+  it('2 Hayır doğrulanmış değeri düşürür (kayıtta işaretli); biri vazgeçince geri gelir', async () => {
+    kullanici(6)
+    await oyla(OTURMA, false)
+    expect((await alan('mekan', 5, 'oturma')).durum).toBe('dogrulanmis')
+    kullanici(7)
+    await oyla(OTURMA, false)
+    expect(await alan('mekan', 5, 'oturma')).toMatchObject({ deger: 'seyrek', durum: 'teyitsiz' })
+    expect(await kayit('dustu')).toMatchObject({ nesne_id: 5, alan_adi: 'oturma', geri_alinabilir: true })
+    await oyla(OTURMA, true)
+    expect((await alan('mekan', 5, 'oturma')).durum).toBe('dogrulanmis')
+  })
+
+  it('Geri al önceki değeri ve durumu getirir; başkası geri alamaz, ikinci kez alınamaz', async () => {
+    const y = yer('mekan', 1, 'oturma')
+    const once = await alan('mekan', 1, 'oturma')
+    const { id } = await duzenle(y, once.deger === 'sik' ? 'seyrek' : 'sik')
+    kullanici(2)
+    await expect(kaynak.duzenlemeGeriAl(id)).rejects.toThrow(/geri alınamaz/)
+    kullanici(1)
+    await kaynak.duzenlemeGeriAl(id)
+    expect(await alan('mekan', 1, 'oturma')).toMatchObject({ deger: once.deger, durum: once.durum, onceki_deger: null })
+    await expect(kaynak.duzenlemeGeriAl(id)).rejects.toThrow(/geri alınamaz/)
+  })
+
+  it('eski sürüme düzenleme ve oy reddedilir', async () => {
+    await expect(kaynak.alanDuzenle({ ...ISIK, deger: 'dogal', surum: 1 })).rejects.toThrow(/az önce değişti/)
+    await expect(kaynak.oyVer({ ...ISIK, evet: true, surum: 1 })).rejects.toThrow(/az önce değişti/)
+  })
+
+  it('gürültü düzenlemesi ölçüm zamanını kaydeder, cihazı boş bırakır', async () => {
+    await duzenle(yer('mekan', 5, 'gurultu_yogun'), 'orta')
     expect(await alan('mekan', 5, 'gurultu_yogun')).toMatchObject({ olcum_cihazi: null })
     expect((await alan('mekan', 5, 'gurultu_yogun')).olcum_zamani).toBeTruthy()
   })
 
   it('geçersiz değer ve olmayan kayıt reddedilir', async () => {
-    await expect(kaynak.bildirimGonder({ nesne_turu: 'mekan', nesne_id: 5, alan_adi: 'oturma', deger: 'kalabalik' })).rejects.toThrow()
-    await expect(kaynak.bildirimGonder({ nesne_turu: 'mekan', nesne_id: 999, alan_adi: 'oturma', deger: 'seyrek' })).rejects.toThrow()
+    await expect(duzenle(OTURMA, 'kalabalik')).rejects.toThrow()
+    await expect(duzenle(yer('mekan', 999, 'oturma'), 'seyrek')).rejects.toThrow()
     await expect(kaynak.hataBildir({ nesne_turu: 'mekan', nesne_id: 1, aciklama: '   ' })).rejects.toThrow()
   })
 
@@ -78,26 +112,77 @@ describe('örnek kaynak: bildirim ve teyit kuralları', () => {
   })
 
   it('kaldırılan alan ve değerler reddedilir (2026-11-27)', async () => {
-    await expect(kaynak.bildirimGonder({ nesne_turu: 'giris', nesne_id: 4, alan_adi: 'rampa_durumu', deger: 'uygun' })).rejects.toThrow()
-    await expect(kaynak.bildirimGonder({ nesne_turu: 'giris', nesne_id: 4, alan_adi: 'rampa_var', deger: 'gerek_yok' })).rejects.toThrow()
-    await expect(kaynak.bildirimGonder({ nesne_turu: 'mekan', nesne_id: 5, alan_adi: 'gun_isigi', deger: 'var' })).rejects.toThrow()
+    await expect(duzenle(yer('giris', 4, 'rampa_durumu'), 'uygun')).rejects.toThrow()
+    await expect(duzenle(yer('giris', 4, 'rampa_var'), 'gerek_yok')).rejects.toThrow()
+    await expect(duzenle(yer('mekan', 5, 'gun_isigi'), 'var')).rejects.toThrow()
   })
 
-  it('kullanıcı sayısal gürültü ölçümü bildiremez; ekip iPad + NIOSH ile girebilir', async () => {
-    await expect(kaynak.bildirimGonder({ nesne_turu: 'mekan', nesne_id: 5, alan_adi: 'gurultu_yogun_db', deger: '45' })).rejects.toThrow()
+  it('sayısal alanlar düzenlemeye kapalı', async () => {
+    await expect(duzenle(yer('giris', 4, 'kapi_genisligi_cm'), '90')).rejects.toThrow(/buradan değiştirilemez/)
+    await expect(duzenle(yer('mekan', 5, 'gurultu_yogun_db'), '45')).rejects.toThrow()
+  })
+
+  it('ekip dB ölçünce yoğun saat gürültüsü düzenlenemez ve oylanamaz; "Şu an nasıl?" açık kalır', async () => {
     await kaynak.alanKaydet({ nesne_turu: 'mekan', nesne_id: 5, alan_adi: 'gurultu_yogun_db', deger: '46.5', yerinde: true, olcum_zamani: '2026-11-27T12:00:00.000Z', olcum_cihazi: 'ipad_niosh' })
     expect(await alan('mekan', 5, 'gurultu_yogun_db')).toMatchObject({ deger: '46.5', durum: 'dogrulanmis', olcum_cihazi: 'ipad_niosh' })
+    await expect(duzenle(yer('mekan', 5, 'gurultu_yogun'), 'sessiz')).rejects.toThrow(/ekip ölçtü/)
+    kullanici(2)
+    await expect(oyla(yer('mekan', 5, 'gurultu_yogun'), true)).rejects.toThrow(/ekip ölçtü/)
+    await expect(oyla(yer('mekan', 5, 'gurultu_yogun_db'), true)).rejects.toThrow(/ekip ölçtü/)
+    await kaynak.anlikOyVer({ mekan_id: 5, tur: 'gurultu', deger: 'gurultulu' })
+    const { topluluk } = await kaynak.verileriGetir()
+    expect(topluluk.anlik).toContainEqual(expect.objectContaining({ mekan_id: 5, tur: 'gurultu', deger: 'gurultulu', kisi: 1, benim: true }))
   })
 
-  it('açıkta floresan bildirimi kabul edilir', async () => {
-    await kaynak.bildirimGonder({ nesne_turu: 'mekan', nesne_id: 5, alan_adi: 'acik_floresan', deger: 'var' })
-    expect(await alan('mekan', 5, 'acik_floresan')).toMatchObject({ deger: 'var', durum: 'teyitsiz' })
+  it('anlık oy kişi başına bir; 2 saat sonra görünmez; kayıtlı bilgiyi değiştirmez', async () => {
+    const once = (await kaynak.verileriGetir()).alanlar
+    await kaynak.anlikOyVer({ mekan_id: 2, tur: 'kalabalik', deger: 'az' })
+    await kaynak.anlikOyVer({ mekan_id: 2, tur: 'kalabalik', deger: 'cok' })
+    const son = await kaynak.verileriGetir()
+    expect(son.topluluk.anlik.filter((x) => x.mekan_id === 2)).toEqual([expect.objectContaining({ deger: 'cok', kisi: 1 })])
+    expect(son.alanlar).toEqual(once)
+    vi.useFakeTimers({ now: Date.now() + 2 * 3600 * 1000 + 1000 })
+    expect((await kaynak.verileriGetir()).topluluk.anlik).toEqual([])
+    vi.useRealTimers()
+    await expect(kaynak.anlikOyVer({ mekan_id: 2, tur: 'gurultu', deger: '52' })).rejects.toThrow()
   })
 
-  it('bekleyen bildirimler anonim_id içermez', async () => {
-    const { bekleyenBildirimler } = await kaynak.verileriGetir()
-    expect(bekleyenBildirimler.length).toBeGreaterThan(0)
-    for (const b of bekleyenBildirimler) expect(b).not.toHaveProperty('anonim_id')
+  it('etiket eklenir ve kalkar; karşılığı olan etiket itiraz oyu sayılır', async () => {
+    const A = yer('mekan', 5, 'asansor_calisiyor')
+    await kaynak.alanKaydet({ ...A, deger: 'evet', yerinde: true })
+    kullanici(2)
+    const istek = { etiket: 'asansor_calismiyordu', nesne_turu: 'mekan', nesne_id: 5, mekan_id: 5 }
+    await kaynak.etiketSec({ ...istek, secili: true })
+    expect(await oylar('mekan', 5, 'asansor_calisiyor')).toMatchObject({ hayir: 1, benim: false })
+    expect((await kaynak.verileriGetir()).topluluk.etiketler).toContainEqual({ etiket: 'asansor_calismiyordu', nesne_turu: 'mekan', nesne_id: 5, kisi: 1, benim: true })
+    await kaynak.etiketSec({ ...istek, secili: false })
+    expect(await oylar('mekan', 5, 'asansor_calisiyor')).toBeUndefined()
+    await expect(kaynak.etiketSec({ ...istek, etiket: 'yok_boyle', secili: true })).rejects.toThrow()
+  })
+
+  it('hız sınırı: 10 dakikada 10 düzenleme', async () => {
+    kullanici(20)
+    const y = yer('mekan', 4, 'sessiz_alan')
+    for (let i = 0; i < 10; i++) await duzenle(y, i % 2 ? 'var' : 'yok')
+    await expect(duzenle(y, 'yok')).rejects.toThrow('Çok hızlı gidiyorsun, biraz sonra tekrar dene.')
+  })
+
+  it('panel: tek geri al önceki değeri getirir ve kayda geçer; oturumun tümü geri alınır', async () => {
+    const y = yer('mekan', 4, 'sessiz_alan')
+    const satir = (await kaynak.toplulukKaydi({ nesne_turu: 'mekan', nesne_id: 4 })).find((k) => k.geri_alinabilir)
+    expect(satir.eski.deger).toBe('yok')
+    await kaynak.toplulukGeriAl('duzenleme', satir.id)
+    expect((await alan('mekan', 4, 'sessiz_alan')).deger).toBe('yok')
+    expect(await kayit('ekip_geri_al')).toMatchObject({ nesne_id: 4, oturum: null })
+    expect(await kaynak.oturumuGeriAl(satir.oturum)).toMatchObject({ duzenleme: 9, atlanan: 0 })
+    expect((await alan(y.nesne_turu, y.nesne_id, y.alan_adi)).deger).toBeNull()
+  })
+
+  it('özet ve kayıt listesi anonim kimlik içermez', async () => {
+    const { topluluk } = await kaynak.verileriGetir()
+    expect(topluluk.alanlar.length).toBeGreaterThan(0)
+    const metin = JSON.stringify([topluluk, await kaynak.toplulukKaydi({ sinir: 500 })])
+    expect(metin).not.toMatch(/anonim_id|00000000-0000-4000/)
   })
 
   it('localStorage erişimi hata verirse bellekte kimlikle çalışmaya devam eder', async () => {
@@ -110,7 +195,7 @@ describe('örnek kaynak: bildirim ve teyit kuralları', () => {
       },
     })
     await expect(kaynak.verileriGetir()).resolves.toBeTruthy()
-    await expect(kaynak.bildirimGonder({ nesne_turu: 'mekan', nesne_id: 5, alan_adi: 'muzik', deger: 'yok' })).resolves.toBeUndefined()
+    await expect(duzenle(yer('mekan', 5, 'muzik'), 'yok')).resolves.toMatchObject({ degisti: true })
   })
 })
 

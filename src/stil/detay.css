@@ -256,24 +256,8 @@
   list-style: none;
 }
 
-.bekleyen-metin {
-  margin: 0;
-}
-
 .olgu-etiket {
   font-weight: var(--agir-orta);
-}
-
-.bekleyen-eylemler {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--b2) var(--b3);
-  margin-top: var(--b1);
-}
-
-.bekleyen-eylemler .teyit-alani {
-  margin: 0;
 }
 
 .kopya-adres {
@@ -281,30 +265,163 @@
   margin-top: var(--b2);
 }
 
-/* ---------- Katkı: teyit, itiraz, formlar ---------- */
-.teyit-alani {
+/* ---------- Topluluk: satırda düzenleme, Evet / Hayır, anlık oy, etiketler (hepsi ikincil görünüm) ---------- */
+.kriter-alt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--b3);
+}
+
+.kriter-alt .kriter-kaynak {
+  margin: 0;
+}
+
+.duzenle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--b1);
+  margin-left: auto;
+}
+
+.secenekler {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--b2);
+}
+
+.secenek {
+  min-width: var(--hedef);
+  min-height: var(--hedef);
+  padding: var(--b1) var(--b3);
+  border: var(--cizgi-ince) solid var(--kenar);
+  border-radius: var(--r-kucuk);
+  background: var(--yuzey);
+  color: var(--metin);
+  font: inherit;
+  cursor: pointer;
+}
+
+.secenek:hover {
+  border-color: var(--vurgu);
+}
+
+/* Seçili: dolu zemin ve kalın yazı (yalnızca renk değil). */
+.secenek[aria-pressed='true'] {
+  border-color: var(--vurgu);
+  background: var(--vurgu);
+  color: var(--vurgu-ustu);
+  font-weight: var(--agir-orta);
+}
+
+.secenek-secimi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--b2) var(--b3);
+  margin-top: var(--b2);
+}
+
+.evet-hayir {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--b1) var(--b3);
+  margin-top: var(--b2);
+}
+
+.kriter-satiri .evet-hayir {
+  color: var(--ikincil);
+  font-size: var(--y-kucuk);
+}
+
+.katki-mesaji {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--b1) var(--b3);
-  margin-top: var(--b1);
+  margin: var(--b2) 0 0;
 }
 
-.itiraz {
-  margin-top: var(--b2);
-  padding: var(--b2) var(--b2);
-  border-left: 4px solid var(--uyari-kenar);
-  background: var(--uyari-zemin);
+.ilk-katki-notu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--b3);
+  margin: var(--b4) 0 0;
+  color: var(--ikincil);
+  font-size: var(--y-kucuk);
 }
 
-.itiraz-baslik {
+.simdi-satiri,
+.son-etiketler {
+  margin: var(--b2) 0 0;
+  padding-left: var(--b3);
+  border-left: 4px solid var(--cizgi);
+}
+
+.su-an {
+  margin-top: var(--b4);
+}
+
+.su-an h3 {
   margin: 0;
-  font-weight: var(--agir-kalin);
-  color: var(--uyari-metin);
+  font-size: var(--y-govde);
 }
 
-.itiraz .kriter-not {
-  color: var(--uyari-metin);
+.su-an-satiri {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--b1) var(--b3);
+  margin-top: var(--b2);
+}
+
+.su-an-ad {
+  min-width: 6rem;
+}
+
+.su-an-satiri .simdi-satiri {
+  flex-basis: 100%;
+  margin-top: 0;
+}
+
+.ziyaret-listesi {
+  margin: 0 0 var(--b2);
+  padding: 0;
+  list-style: none;
+}
+
+.ziyaret-satiri {
+  padding: var(--b2) 0;
+  border-bottom: var(--cizgi-ince) solid var(--cizgi);
+}
+
+.ziyaret-satiri p {
+  margin: 0;
+}
+
+.ziyaret-satiri .evet-hayir {
+  margin: 0;
+}
+
+.hangi-giris {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--b2) var(--b3);
+  margin-top: var(--b3);
+}
+
+.oya-ekle {
+  margin-top: var(--b3);
+}
+
+.hata-bildir {
+  font-size: var(--y-kucuk);
 }
 
 .eylem-dugmeleri,

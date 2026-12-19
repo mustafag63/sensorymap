@@ -1,6 +1,5 @@
-import { anlikOyVer } from '../../lib/veri.js'
-import { anlikOyYamasi, simdiki } from '../../lib/topluluk.js'
-import { useTopluluk } from '../../lib/toplulukBaglami.js'
+import { simdiki } from '../../lib/topluluk.js'
+import { useAnlikOy } from '../../lib/useAnlikOy.js'
 import { useVeri } from '../../lib/veriBaglami.js'
 import { METIN } from '../../sabitler.js'
 import { KatkiMesaji } from './SatirKatkisi.jsx'
@@ -12,17 +11,6 @@ export function Simdi({ mekanId, tur }) {
   const { dizin } = useVeri()
   const s = dizin.toplulukAcik && simdiki(mekanId, tur, dizin)
   return s ? <p className="simdi-satiri">{A.simdi(A.turler[tur].degerler[s.deger], s.kisi)}</p> : null
-}
-
-/** Anlık oy gönderen işlev: "Şu an nasıl?" düğmeleri ve ses ölçümündeki "Oyuma ekle" kullanır. */
-export function useAnlikOy(mekanId) {
-  const { calistir } = useTopluluk()
-  return (tur, deger, kaynak = 'elle', satir = 'suan') =>
-    calistir(satir, {
-      yama: anlikOyYamasi(mekanId, tur, deger),
-      gonder: () => anlikOyVer({ mekan_id: mekanId, tur, deger, kaynak }),
-      metin: A.kaydedildi(A.turler[tur].degerler[deger]),
-    })
 }
 
 /** "Şu an nasıl?": gürültü ve kalabalık için anlık oy. Kayıtlı bilgiyi ve eşleşmeyi değiştirmez. */

@@ -8,6 +8,8 @@ import KayitListesi from '../components/panel/KayitListesi.jsx'
 import KriterYonetimi from '../components/panel/KriterYonetimi.jsx'
 import FiltreYonetimi from '../components/panel/FiltreYonetimi.jsx'
 import PanelHaritasi from '../components/panel/PanelHaritasi.jsx'
+import EtiketYonetimi from '../components/panel/EtiketYonetimi.jsx'
+import ToplulukKaydi from '../components/panel/ToplulukKaydi.jsx'
 import { HataListesi } from '../components/panel/PanelListeleri.jsx'
 
 // Hesaplar Supabase'de elle açılır; kayıt formu yoktur (SPEC §5.4).
@@ -272,7 +274,7 @@ function SifreFormu() {
 }
 
 // Örnek veri modunda hesap olmadığı için şifre bölümü gösterilmez.
-const BOLUMLER = ['kayitlar', 'kriterler', 'filtreler', 'hatalar', ...(ornekVeriModu ? [] : ['sifre'])]
+const BOLUMLER = ['kayitlar', 'kriterler', 'filtreler', 'etiketler', 'degisiklikler', 'hatalar', ...(ornekVeriModu ? [] : ['sifre'])]
 const sekmeAdi = (b) => (b === 'sifre' ? METIN.panel.sifreDegisimi.sekme : METIN.panel.sekmeler[b])
 
 export default function PanelSayfasi() {
@@ -340,6 +342,8 @@ export default function PanelSayfasi() {
             {bolum === 'kayitlar' && <KayitDuzenleyici koru={koru} kirliBildir={kirliBildir} />}
             {bolum === 'kriterler' && <KriterYonetimi koru={koru} kirliBildir={kirliBildir} />}
             {bolum === 'filtreler' && <FiltreYonetimi koru={koru} kirliBildir={kirliBildir} />}
+            {bolum === 'etiketler' && <EtiketYonetimi koru={koru} kirliBildir={kirliBildir} />}
+            {bolum === 'degisiklikler' && <ToplulukKaydi />}
             {bolum === 'hatalar' && <HataListesi />}
             {bolum === 'sifre' && <SifreFormu />}
           </section>

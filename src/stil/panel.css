@@ -883,3 +883,27 @@
   max-width: 22rem;
   margin: 0;
 }
+
+/* ---------- Son değişiklikler (topluluk kaydı) ---------- */
+.rozet-dusus {
+  margin-left: var(--b2);
+  border-color: var(--uyari-kenar);
+  background: var(--uyari-zemin);
+  color: var(--uyari-metin);
+}
+
+[data-islem='dustu'] {
+  padding-left: var(--b3) !important;
+  border-left: 4px solid var(--uyari-kenar);
+}
+
+.topluluk-kaydi .degisiklik-listesi .ikincil {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--b3);
+}
+
+.oturum-suzgeci p {
+  margin: 0 0 var(--b2);
+}

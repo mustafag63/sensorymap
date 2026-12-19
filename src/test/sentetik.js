@@ -1,4 +1,5 @@
 // Ekran testleri için sentetik veri: her kural durumundan bir örnek (gerçek kampüs verisi değil).
+import { ETIKETLER } from '../data/etiketler.js'
 import { dizinOlustur } from '../lib/dizin.js'
 
 const D = 'dogrulanmis'
@@ -44,10 +45,12 @@ export const SENTETIK = {
     ['mekan', 3, 'gurultu_yogun_db', DB.m3, T],
     ['mekan', 3, 'oturma', 'seyrek', D],
   ].map(alan),
-  // Bir kişinin bildirdiği, doğrulanmayı bekleyen değer (mekân 1, açıkta floresan: yok).
-  bekleyenBildirimler: [
-    { id: 501, nesne_turu: 'mekan', nesne_id: 1, alan_adi: 'acik_floresan', deger: 'yok', teyit_sayisi: 1, kendi: false, teyit_ettim: false },
-  ],
+  // Bir kişi "doğru" demiş, doğrulanmayı bekleyen değer (mekân 1, açıkta floresan: yok).
+  topluluk: {
+    alanlar: [{ nesne_turu: 'mekan', nesne_id: 1, alan_adi: 'acik_floresan', evet: 1, hayir: 0, benim: null, kendi: false }],
+    anlik: [], etiketler: [], geri_bildirim: [],
+  },
+  etiketTanimlari: ETIKETLER,
 }
 
 export const dizin = () => dizinOlustur(structuredClone(SENTETIK))

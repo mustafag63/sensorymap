@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { eksikBilgiHedefi } from './bildirimHedefi.js'
-import { dizin } from '../test/sentetik.js'
+import { dizinOlustur } from './dizin.js'
+import { SENTETIK, dizin } from '../test/sentetik.js'
 
 const d = dizin()
 const filtre = (a) => d.tanim.filtreBul(a)
@@ -14,9 +15,12 @@ describe('eksikBilgiHedefi', () => {
     expect(eksikBilgiHedefi(filtre('asansor'), d.mekan(2), d)).toEqual({ nesne_turu: 'mekan', nesne_id: 2, alan: 'asansor_var' })
   })
 
-  it('ölçümlü filtre: yalnızca ekibin girdiği sayısal alan önerilmez, kategori önerilir', () => {
-    const h = eksikBilgiHedefi(filtre('sessiz'), d.mekan(3), d)
-    expect(h.alan).toBe('gurultu_yogun')
+  it('ölçümlü filtre: ekip ölçümü yoksa kategori önerilir; ölçüm varsa kullanıcıya kapalı olduğundan null', () => {
+    const olcumsuz = structuredClone(SENTETIK)
+    olcumsuz.alanlar = olcumsuz.alanlar.filter((a) => a.alan_adi !== 'gurultu_yogun_db')
+    const d2 = dizinOlustur(olcumsuz)
+    expect(eksikBilgiHedefi(filtre('sessiz'), d2.mekan(3), d2).alan).toBe('gurultu_yogun')
+    expect(eksikBilgiHedefi(filtre('sessiz'), d.mekan(3), d)).toBeNull()
   })
 
   it('girişi olmayan binada null', () => {

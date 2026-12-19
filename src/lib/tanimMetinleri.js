@@ -45,6 +45,7 @@ function alanDegeri(ad, deger, tablo, tanim) {
   if (ad === 'seviye') return t.nesne[deger] ?? deger
   if (ad === 'secenekler') return deger.map((s) => s.etiket).join(', ')
   if (ad === 'uygun') return [deger.enAz != null && `≥ ${deger.enAz}`, deger.enFazla != null && `≤ ${deger.enFazla}`].filter(Boolean).join(', ')
+  if (ad === 'itiraz') return kosulMetni({ alan: deger.alan, degerler: [deger.deger] }, tanim)
   if (ad === 'bagli') return `${tanim.kriterBulTum(deger.alan)?.etiket ?? deger.alan}: ${deger.degerler.join(', ')}`
   if (ad === 'kosullar' && tablo === 'filtre_tanimlari') return filtreCumlesi({ kosullar: deger }, tanim)
   if (ad === 'olcum' && typeof deger === 'object') return `${tanim.kriterBulTum(deger.alan)?.etiket ?? deger.alan} ${deger.kapsayici ? '≤' : '<'} ${deger.enFazla}`

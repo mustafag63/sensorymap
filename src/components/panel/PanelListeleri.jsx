@@ -9,7 +9,7 @@ function nesneAdi(dizin, nesne_turu, nesne_id) {
   return n?.ad ?? `${nesne_turu} #${nesne_id}`
 }
 
-function NesneLinki({ dizin, nesne_turu, nesne_id }) {
+export function NesneLinki({ dizin, nesne_turu, nesne_id }) {
   const ad = nesneAdi(dizin, nesne_turu, nesne_id)
   if (nesne_turu !== 'mekan' || !dizin.mekan(nesne_id)) return ad
   return <Link to={`/mekan/${nesne_id}`}>{ad}</Link>

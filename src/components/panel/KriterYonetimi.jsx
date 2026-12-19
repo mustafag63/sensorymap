@@ -15,7 +15,7 @@ function bosKriter(sira) {
   return {
     anahtar: '', nesne: 'mekan', grup: 'fiziksel', etiket: '', aciklama: '', tip: 'secim',
     secenekler: [{ deger: 'var', etiket: 'Var' }, { deger: 'yok', etiket: 'Yok' }],
-    birim: '', uygun: null, bagli: null, olcum: false, yalnizEkip: false, kartta: true, temel: false, aktif: true, sira,
+    birim: '', uygun: null, bagli: null, olcum: false, yalnizEkip: false, duzenlenebilir: false, kartta: true, temel: false, aktif: true, sira,
   }
 }
 
@@ -32,6 +32,7 @@ function temizle(t) {
     birim: t.tip === 'sayi' ? t.birim?.trim() || null : null,
     uygun: t.tip === 'sayi' && (enAz != null || enFazla != null) ? { ...(enAz != null && { enAz }), ...(enFazla != null && { enFazla }) } : null,
     bagli: t.bagli?.alan ? t.bagli : null,
+    duzenlenebilir: t.duzenlenebilir && t.tip === 'secim' && !t.yalnizEkip,
   }
 }
 
@@ -241,6 +242,15 @@ function KriterFormu({ mevcut, kapat, kirliBildir }) {
         <input type="checkbox" checked={t.temel} onChange={(e) => degis({ temel: e.target.checked })} />
         {T.temelSec}
       </label>
+      <label className="onay-kutusu">
+        <input
+          type="checkbox"
+          checked={t.duzenlenebilir && t.tip === 'secim' && !t.yalnizEkip}
+          disabled={t.tip !== 'secim' || t.yalnizEkip}
+          onChange={(e) => degis({ duzenlenebilir: e.target.checked })}
+        />
+        {T.duzenlenebilir}
+      </label>
 
       <details className="gelismis-ayarlar" open={!!(t.bagli || t.olcum || t.yalnizEkip) || undefined}>
         <summary>{T.gelismis}</summary>
@@ -340,6 +350,7 @@ function KriterSatiri({ k, liste, i, duzenle, mesajVer, yazilabilir }) {
         <span className="tanim-rozetleri">
           <span className="rozet rozet-tip">{T.tip[k.tip]}</span>
           {k.temel && <span className="rozet rozet-temel">{T.temel}</span>}
+          {k.duzenlenebilir && <span className="rozet rozet-tip">{T.duzenlenebilirRozet}</span>}
           {k.sistem && <span className="rozet rozet-sistem"><span aria-hidden="true">🔒 </span>{T.sistem}</span>}
         </span>
       </div>

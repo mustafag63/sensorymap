@@ -1,15 +1,17 @@
 import { METIN } from '../sabitler.js'
+import { turnstileAcik } from '../lib/turnstile.js'
 import { useSayfaBasligi } from '../lib/useSayfaBasligi.js'
 
 // Gizlilik metni (sabitler.js → METIN.gizlilik). Onam formu burada yayımlanmaz.
 export default function GizlilikSayfasi() {
   const g = METIN.gizlilik
+  const bolumler = turnstileAcik ? [...g.bolumler, METIN.gizlilikTurnstile] : g.bolumler
   useSayfaBasligi(g.baslik)
   return (
     <div className="metin-sayfasi">
       <h1>{g.baslik}</h1>
       <p className="gizlilik-ozet">{g.ozet}</p>
-      {g.bolumler.map((b, i) => (
+      {bolumler.map((b, i) => (
         <section key={b.baslik} aria-labelledby={`gizlilik-${i}`}>
           <h2 id={`gizlilik-${i}`}>{b.baslik}</h2>
           {b.metin && <p>{b.metin}</p>}

@@ -35,10 +35,10 @@ export default function ToplulukSaglayici({ mekanId = null, ilkSatir = null, chi
 
   // Sekmeye dönünce başkalarının katkıları görünsün.
   useEffect(() => {
-    let son = Date.now()
+    const son = { an: Date.now() }
     const don = () => {
-      if (document.visibilityState !== 'visible' || Date.now() - son < YENILEME_ARASI_MS) return
-      son = Date.now()
+      if (document.visibilityState !== 'visible' || Date.now() - son.an < YENILEME_ARASI_MS) return
+      son.an = Date.now()
       yenile()
     }
     document.addEventListener('visibilitychange', don)

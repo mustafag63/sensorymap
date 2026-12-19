@@ -17,7 +17,7 @@ export async function sayfaCiz(dizin, yol, baglam = {}) {
   const kok = createRoot(kap)
   await act(async () => {
     kok.render(
-      <VeriBaglami.Provider value={{ dizin, yukleniyor: false, hata: null, yenile() {}, ...baglam }}>
+      <VeriBaglami.Provider value={{ dizin, yukleniyor: false, hata: null, yenile() {}, katki: ({ gonder }) => gonder(), ...baglam }}>
         <MemoryRouter initialEntries={[yol]}>
           <Routes>
             <Route path="/" element={<BulSayfasi />} />
