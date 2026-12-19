@@ -468,7 +468,8 @@ select pg_temp.ben(50);
 select nesne_id as olculu from alanlar where alan_adi = 'gurultu_yogun_db' and deger is not null order by nesne_id limit 1 \gset
 select pg_temp.kontrol('kategori düzenlenemez ve oylanamaz',
   pg_temp.duzenle('mekan', :olculu, 'gurultu_yogun', 'gurultulu') like 'Bu mekânın gürültüsünü ekip ölçtü%'
-  and coalesce(pg_temp.oy('mekan', :olculu, 'gurultu_yogun', false), '') <> '');
+  and pg_temp.oy('mekan', :olculu, 'gurultu_yogun', false) like 'Bu mekânın gürültüsünü ekip ölçtü%'
+  and pg_temp.oy('mekan', :olculu, 'gurultu_yogun_db', false) like 'Bu mekânın gürültüsünü ekip ölçtü%');
 select md5(string_agg(a::text, '' order by id)) as once from alanlar a \gset
 select anlik_oy_ver(:olculu, 'gurultu', 'gurultulu', 'ses_olcumu'), anlik_oy_ver(:olculu, 'kalabalik', 'cok');
 select pg_temp.kontrol('anlık oy kaydedildi, alanlar tablosu değişmedi',

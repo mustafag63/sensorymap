@@ -573,9 +573,13 @@ begin
   if not found or a.deger is null or not public.gecerli_kriter_anahtari(p_nesne_turu, p_alan) then
     raise exception 'Bildirilen kayıt bulunamadı';
   end if;
-  if a.surum <> coalesce(p_surum, 0)
-     or (p_alan = 'gurultu_yogun' and exists (  -- görünen değer ölçümden geliyor: oy ölçüme verilir
+  -- Yalnız ekibin girdiği ölçüm (dB) ve onun belirlediği yoğun saat kategorisi oylanamaz.
+  if exists (select 1 from public.kriter_tanimlari where anahtar = p_alan and yalniz_ekip)
+     or (p_alan = 'gurultu_yogun' and exists (
            select 1 from public.alanlar where nesne_turu = p_nesne_turu and nesne_id = p_nesne_id and alan_adi = 'gurultu_yogun_db' and deger is not null)) then
+    raise exception 'Bu mekânın gürültüsünü ekip ölçtü; buradan değiştirilemez.' using errcode = 'check_violation';
+  end if;
+  if a.surum <> coalesce(p_surum, 0) then
     raise exception 'Bu bilgi az önce değişti. Güncel hâline bakıp tekrar dene.' using errcode = 'P0001';
   end if;
   if public.alan_sahibi(p_nesne_turu, p_nesne_id, p_alan) = ben then
