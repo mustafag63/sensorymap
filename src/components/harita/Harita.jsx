@@ -4,6 +4,7 @@ import { MapContainer, TileLayer, ZoomControl, useMap, useMapEvents } from 'reac
 import 'leaflet/dist/leaflet.css'
 import { CAMPUS_CENTER, DEFAULT_ZOOM, TILE_URL, TILE_ATTRIBUTION } from '../../config.js'
 import { DETAY_ZOOM, METIN } from '../../sabitler.js'
+import { TekerYakinlastirma } from '../../lib/tekerYakinlastirma.js'
 import AltSayfa from './AltSayfa.jsx'
 import BinaIsaretcisi from './BinaIsaretcisi.jsx'
 import MekanIsaretcisi from './MekanIsaretcisi.jsx'
@@ -111,6 +112,7 @@ export default function Harita({ dizin, sonuclar, gorunur = null, vurgulu = null
       <div className="harita-kutu">
         <div className="harita-kapsayici" role="region" aria-label={METIN.harita.bolgeEtiketi}>
           <MapContainer
+            scrollWheelZoom={false}
             ref={setMap}
             center={ilk.center}
             zoom={ilk.zoom}
@@ -122,6 +124,7 @@ export default function Harita({ dizin, sonuclar, gorunur = null, vurgulu = null
             fadeAnimation={false}
             markerZoomAnimation={false}
           >
+            <TekerYakinlastirma />
             <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} maxZoom={19} />
             <ZoomControl position="topleft" zoomInTitle={METIN.harita.yakinlastir} zoomOutTitle={METIN.harita.uzaklastir} />
             <KaydirmasizOdak />

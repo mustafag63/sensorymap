@@ -5,6 +5,7 @@ import L from 'leaflet'
 import KaydirmadanOdak from './KaydirmadanOdak.jsx'
 import { CAMPUS_CENTER, TILE_ATTRIBUTION, TILE_URL } from '../../config.js'
 import { DETAY_ZOOM, METIN } from '../../sabitler.js'
+import { TekerYakinlastirma } from '../../lib/tekerYakinlastirma.js'
 
 const yuvarla = (x) => Math.round(x * 1e6) / 1e6
 const kac = (s) =>
@@ -38,7 +39,8 @@ export default function KonumSecici({ enlem, boylam, sec, digerleri = [], merkez
         {METIN.panel.konumIpucu} {digerleri.length > 0 && METIN.panel.konumDigerleri}
       </p>
       <div className="konum-haritasi">
-        <MapContainer center={var_ ? [enlem, boylam] : (merkez ?? CAMPUS_CENTER)} zoom={DETAY_ZOOM} className="campus-map" keyboard>
+        <MapContainer scrollWheelZoom={false} center={var_ ? [enlem, boylam] : (merkez ?? CAMPUS_CENTER)} zoom={DETAY_ZOOM} className="campus-map" keyboard>
+          <TekerYakinlastirma />
           <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} maxZoom={19} />
           <TiklaKoy sec={sec} />
           <KaydirmadanOdak />

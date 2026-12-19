@@ -5,6 +5,7 @@ import L from 'leaflet'
 import KaydirmadanOdak from './KaydirmadanOdak.jsx'
 import { CAMPUS_CENTER, TILE_ATTRIBUTION, TILE_URL } from '../../config.js'
 import { DETAY_ZOOM, METIN } from '../../sabitler.js'
+import { TekerYakinlastirma } from '../../lib/tekerYakinlastirma.js'
 import { useVeri } from '../../lib/veriBaglami.js'
 
 const kac = (s) =>
@@ -75,7 +76,8 @@ export default function PanelHaritasi({ secim, sec }) {
         {METIN.panel.tumunuGoster}
       </label>
       <div className="panel-haritasi-kutu" role="region" aria-label={METIN.panel.haritaEtiketi}>
-        <MapContainer center={CAMPUS_CENTER} zoom={DETAY_ZOOM - 1} className="campus-map" keyboard>
+        <MapContainer scrollWheelZoom={false} center={CAMPUS_CENTER} zoom={DETAY_ZOOM - 1} className="campus-map" keyboard>
+          <TekerYakinlastirma />
           <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} maxZoom={19} />
           <SeciliyeGit konum={seciliKonum} />
           <KaydirmadanOdak />
