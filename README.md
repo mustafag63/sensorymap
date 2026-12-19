@@ -32,7 +32,7 @@ npm run lint         # oxlint
 npm test             # Vitest birim testleri
 npm run seed         # src/data/ornekVeri.js → supabase/seed.sql
 npm run pilot        # src/data/pilotVeri.js → supabase/pilot.sql (gerçek pilot listesi)
-npm run ekran        # dev sunucusu açıkken: docs/ekran/gorsel-sonra/ (diğerleri: -- topluluk, -- genel)
+npm run ekran        # dev sunucusu açıkken: docs/ekran/sonraki/ (diğerleri: -- gorsel-sonra, -- topluluk, -- genel)
 npm run klavye       # dev sunucusu açıkken: yalnızca klavyeyle tam akış testi
 npm run kabul        # dev sunucusu açıkken: taşma ve axe denetimi
 npm run kontrast     # token renklerinin kontrastı
@@ -49,7 +49,7 @@ npm run kontrast     # token renklerinin kontrastı
    1. `supabase/migrations/20261106120000_sema.sql`
    2. `supabase/migrations/20261106120100_durum_fonksiyonlari.sql`
    3. `supabase/migrations/20261106120200_rls.sql`
-   4. Sonraki migration'lar, dosya adı sırasıyla (`20261127…`–`20261219120000_topluluk.sql`; canlıya geçiş adımları: [docs/topluluk-canliya-gecis.md](docs/topluluk-canliya-gecis.md)).
+   4. Sonraki migration'lar, dosya adı sırasıyla (`20261127…`–`20261219180000_aralik_ve_tur.sql`; canlıya geçiş adımları: [docs/topluluk-canliya-gecis.md](docs/topluluk-canliya-gecis.md)).
    5. **Pilot verisi:** `supabase/pilot.sql` (9 bina, 14 giriş, 15 mekân; konumlar tahmini, panelden düzeltilir). Yalnızca boş veritabanına yüklenir, kayıt varsa durur; hiçbir şey silmez.
    6. (İsteğe bağlı, yalnızca deneme için) `supabase/seed.sql`: "ÖRNEK" etiketli test verisi. **Gerçek veri girildikten sonra çalıştırmayın**, tabloları siler.
 3. **Anonymous sign-in'i aç:** Authentication → Sign In / Providers → *Allow anonymous sign-ins* açık. Kötüye kullanıma karşı Supabase'in önerdiği CAPTCHA korumasını da açmak iyi olur.

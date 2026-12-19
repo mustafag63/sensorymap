@@ -43,9 +43,12 @@ Bu dalda yapıldı: `src/sabitler.js` → `ORNEK_VERI_UYARISI = false`. Merge il
 ```bash
 psql "$DB_URL" -Atf supabase/kontrol/veri-dokumu.sql > ~/sensorymap-yedek/once.json
 psql "$DB_URL" -v ON_ERROR_STOP=1 -1 -f supabase/migrations/20261219120000_topluluk.sql
+psql "$DB_URL" -v ON_ERROR_STOP=1 -1 -f supabase/migrations/20261219180000_aralik_ve_tur.sql
 ```
 
-`-1`: hata olursa hiçbir şey uygulanmaz. Çıktıda şu satırlardan birini ara:
+İkisi de gerekli, bu sırayla. İkincisi sayısal bilgileri hazır aralıklarla düzenlemeye açar, `mekan_turu` kriterini ekler ve pilot mekânlarda `diger` olan türleri düzeltir (Antrenman salonu → spor, koridorlar → koridor).
+
+`-1`: hata olursa o dosyadan hiçbir şey uygulanmaz. İlkinin çıktısında şu satırlardan birini ara:
 - `pg_cron: saatlik kimlik temizliği kuruldu.` → tamam.
 - `pg_cron yok` ya da `pg_cron kurulamadı` → Supabase → Database → Extensions → `pg_cron`'u aç, sonra SQL Editor'de:
   ```sql
@@ -66,10 +69,12 @@ Beklenen: "Tüm sonuçlar migration öncesiyle birebir aynı." ve "Bağlantı ta
 
 ## 6. Merge
 
-`topluluk` dalı `ui-yeniden`'i de içerir. `main`'e alınca Vercel otomatik yayınlar. Sonra canlıda:
+`topluluk` dalı `ui-yeniden` ve `gorsel-dil`'i de içerir. `main`'e alınca Vercel otomatik yayınlar. Sonra canlıda:
 1. Telefonda bir bilgiyi değiştir → "Doğrulanmadı" görünmeli → "Geri al".
 2. Panele gir → "Son değişiklikler"de ikisi de görünmeli.
 3. Sitenin üstündeki örnek veri uyarısı kalkmış olmalı.
+4. Gizli pencerede ana sayfayı aç → "Nasıl bir yer arıyorsun?" görünmeli; seçip yenileyince "Senin için: …" satırı gelmeli.
+5. Bir kapıda eşiğe dokun → üç seçenek açılmalı; denemeni "Geri al".
 
 ## Anonim oturum sınırını yükselt
 
@@ -91,9 +96,14 @@ Sıra önemli: 3, 2'den önce yapılırsa yeni katkılar **ve ekip girişi** dur
 
 ## Geri alma
 
+Ters sırayla; yalnızca ikincisini geri almak yeterliyse ilk satırda dur:
+
 ```bash
+psql "$DB_URL" -v ON_ERROR_STOP=1 -1 -f supabase/geri-al/20261219180000_aralik_ve_tur_geri_al.sql
 psql "$DB_URL" -v ON_ERROR_STOP=1 -1 -f supabase/geri-al/20261219120000_topluluk_geri_al.sql
 ```
+
+İlki: kullanıcıların seçtiği aralıklar önceki doğrulanmış sayıya döner, sayı yoksa silinir; değiştirdikleri mekân türleri silinir. İkincisi:
 
 Alan değerleri olduğu gibi kalır; topluluk kayıtları (düzenleme geçmişi, oylar, etiketler) **silinir**. Önce yeni bir yedek al. Yeni arayüz migration'sız da salt okunur çalışır; eski "Bilgi ekle" formunu geri getirmek için Vercel'de önceki yayına dön.
 

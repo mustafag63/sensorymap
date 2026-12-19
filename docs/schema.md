@@ -33,7 +33,7 @@ filtre_tanimlari  (anahtar PK, etiket, aciklama, seviye ['giris'|'mekan'], kosul
 degisiklik_kaydi  (id, tablo, anahtar, islem ['ekle'|'guncelle'|'arsivle'|'geri_al'], eski jsonb, yeni jsonb, kullanici_id, tarih)
 ```
 
-- `mekanlar.tur`: `kutuphane`, `yemekhane`, `calisma_salonu`, `kafe`, `diger`.
+- `mekanlar.tur`: ekibin kayıt açarken seçtiği tür (`kutuphane`, `yemekhane`, `calisma_salonu`, `kafe`, `spor`, `koridor`, `diger`). `alanlar`'da `mekan_turu` satırı varsa o geçerlidir. Seçenekler `kriter_tanimlari`'ndan yönetilir.
 - `mekanlar.kat`: 0 giriş katıdır. Kat ekip tarafından girilir ve eşleşmede doğrulanmış sayılır.
 - `alanlar` içinde satırın olmaması `veri_yok` ile aynı anlama gelir.
 - `durum = veri_yok` ⇔ `deger is null` (CHECK).
@@ -103,6 +103,8 @@ Nergis Zeynep'in kesin listesine göre (SPEC §2). Sayılar metin olarak, en faz
 | Kullanıcı geri alır (30 sn içinde, başka işlem yoksa) ya da ekip geri alır | önceki değer **ve** durum geri gelir; geri alma da kayda geçer |
 
 Topluluk tabloları: `duzenlemeler` (geçmiş: eski ve yeni satır), `oylar` (alan + sürüm + kişi başına bir), `oy_gecmisi`, `anlik_oylar` ("Şu an nasıl?"; kimlik 24 saat sonra silinir), `etiket_tanimlari`, `etiket_kayitlari`, `oturum_guven`. Ek sütunlar: `alanlar.surum / onceki_deger / onceki_tarih`, `kriter_tanimlari.kullanici_duzenleyebilir`.
+
+Aralıklar (`20261219180000_aralik_ve_tur.sql`): `kriter_tanimlari.hazir_secenekler` (jsonb dizi), sayı ve metin kriterlerinde kullanıcının seçebileceği değerlerdir. Sayıda aralık `alanlar.deger`'e `<=1.3`, `>1.3`, `>=90`, `<90` biçiminde yazılır; `gecerli_kriter()` yalnızca tanımda olan aralığı kabul eder. Kesin sayıyı yalnızca ekip yazar. `aralik_kapsar()` ekip sayısının seçilen aralıkta olup olmadığına bakar.
 
 Fonksiyonlar (`security definer`, `search_path = ''`):
 - **Herkes (anonim oturum):** `alan_duzenle`, `duzenleme_geri_al`, `oy_ver`, `anlik_oy_ver`, `etiket_sec`. Düzenleme ve oy, görülen `surum`'u da gönderir; değer bu arada değiştiyse reddedilir.

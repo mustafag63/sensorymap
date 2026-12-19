@@ -154,8 +154,8 @@ Gürültü filtresi yoğun saat değerini kullanır (temkinli tercih). Sakin saa
 ### 5.2 İhtiyaç seçimi (filtreler)
 - Filtreler "ihtiyaç" olarak iki grupta (Fiziksel erişim / Duyusal ortam) büyük aç/kapa düğmeleri; ikon + ad + sade açıklama; `aria-pressed` ile durum (2026-12-11, bkz. `docs/KARARLAR.md`).
 - Seçili ihtiyaç sayısı ve "Seçimi temizle".
-- Seçim URL'de saklanır (`?f=basamaksiz,sessiz`), paylaşılabilir.
-- Varsayılan görünüm Liste; harita `?g=harita`. Liste satırında durum rozeti, "2 / 3 ihtiyaç doğrulandı" ve ihtiyaç başına ✓ / ? / ✗.
+- Seçim yalnızca cihazda saklanır (`localStorage`); ilk girişte üç adımlı karşılama, sonra özet satırı ve "Değiştir" (2026-12-19). `?f=basamaksiz,sessiz` bağlantıları çalışır ve saklı seçimden önceliklidir.
+- Varsayılan görünüm Liste; harita `?g=harita`. Liste satırında durum rozeti ve tek "neden" satırı ("Sessiz ✓ · Asansör bilgisi yok"). Bölüm içi sıra: `src/lib/kisiselSira.js`.
 
 ### 5.3 Mekân kartı
 1. Üst: ad, tür, bina, kat, son güncelleme tarihi.

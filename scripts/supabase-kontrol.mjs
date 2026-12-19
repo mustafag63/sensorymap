@@ -30,6 +30,12 @@ for (const t of ['binalar', 'girisler', 'mekanlar', 'alanlar', 'bildirimler', 't
   const { count, error } = await sb.from('etiket_tanimlari').select('*', { count: 'exact', head: true })
   yaz(!error, 'tablo etiket_tanimlari', error ? error.message : `${count ?? '?'} satır`)
 }
+// Aralıklar ve mekân türü (migration 20261219180000).
+{
+  const { data, error } = await sb.from('kriter_tanimlari').select('anahtar, kullanici_duzenleyebilir, hazir_secenekler').in('anahtar', ['esik_cm', 'mekan_turu'])
+  const tamam = !error && data.length === 2 && data.every((k) => k.kullanici_duzenleyebilir) && data.some((k) => k.hazir_secenekler?.includes('<=1.3'))
+  yaz(tamam, 'hazır seçenekler ve mekan_turu kriteri', tamam ? '' : (error?.message ?? '20261219180000 uygulanmamış'))
+}
 for (const f of ['bekleyen_bildirimler', 'ekip_mi', 'topluluk_ozeti']) {
   const { error } = await sb.rpc(f)
   yaz(!error, `fonksiyon ${f}()`, error?.message)

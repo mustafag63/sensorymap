@@ -256,7 +256,7 @@ Dal `topluluk`, henüz `main`'de değil. Plan: `docs/topluluk-plan.md`; canlıya
 - **Ekip onay kuyruğu zaten yoktu.** "Bekleyen bildirimler" sekmesi yalnızca listeydi; yerini "Son değişiklikler" aldı.
 
 **Kurallar**
-- Düzenlenebilen 17 kriter seçeneklidir; bayrak panelden yönetilir. Sayılar, saatler ve giriş türü kapalı: yalnızca "Bu bilgi yanlış mı?".
+- ~~Düzenlenebilen 17 kriter seçeneklidir; sayılar, saatler ve giriş türü kapalı.~~ Aynı gün değişti: dB dışında her kriter açık (aşağıda "Herkes düzenler").
 - Ekip dB ölçümü olan mekânda yoğun saat gürültüsü düzenlenemez ve oylanamaz; ölçüm doğrulanmamış olsa da. "Şu an nasıl?" açık kalır.
 - 2 "Hayır" → "Doğrulanmadı" + "Tartışmalı"; panelde ayrıca işaretlenir. Oylar değerin sürümüne bağlıdır: değer değişince eski oylar sayılmaz. İtiraz edenlerden biri vazgeçerse doğrulama geri gelir.
 - "Şu an nasıl?" iki saat görünür, kayıtlı bilgiyi ve eşleşmeyi değiştirmez. "Buraya gittin mi?" gürültüyü sormaz; gürültü anlıktır.
@@ -293,3 +293,46 @@ Dal `gorsel-dil` (`topluluk`'tan açıldı). Yalnızca görünüm ve sadelik de�
 - **Koyu tema:** harita karoları ayrıca biraz karartılır (parlama).
 - **Kalkanlar:** üst çubuktaki slogan, "Önce ihtiyacını seç…" satırı (başlığı tekrarlıyordu), emoji ikonlar, gölgeler, Vite'ın mor `favicon`'u (yerine sade konum işareti).
 - **Denetim:** `npm run kontrast` açık, koyu, duyusal ve yüksek kontrast modlarında metin ≥ 4,5, kontrol kenarı ≥ 3 ister. `npm run build` öncesinde çalışır; sorun varsa uyarır, derlemeyi durdurmaz.
+
+## Herkes düzenler: aralıklar ve mekân türü (2026-12-19, Bölüm A)
+
+Dal `topluluk`. Migration `20261219180000_aralik_ve_tur.sql`, geri alması `supabase/geri-al/`.
+
+- **Her kriter kullanıcıya açık;** tek istisna `gurultu_yogun_db`. Eski "sayısal alanlar kapalı" kararı kalktı.
+- **Sayı yazılmaz, aralık seçilir.** Sınır, kriterin önerilen sınırıyla aynıdır; panelde sınır değişirse seçenekler de yeniden üretilir:
+
+| Bilgi | Seçenekler |
+|---|---|
+| Eşik | Eşik yok · Alçak (1,3 cm'ye kadar) · Yüksek (1,3 cm'den fazla) |
+| Kapı, iç kapı, asansör kapısı genişliği | Geniş (90 cm ve üzeri) · Dar (90 cm'den az) |
+| Rampa genişliği | Geniş (100 cm ve üzeri) · Dar (100 cm'den az) |
+| Rampa eğimi | Hafif (en fazla %8) · Dik (%8 üzeri) |
+| Açık saatler | Yalnızca hafta içi · Hafta içi ve hafta sonu · Her zaman (24 saat) |
+| Asansör kabini | 110 × 140 cm ya da daha büyük · 110 × 140 cm'den küçük |
+
+  Rampa eğimindeki %8 kriterin açıklamasındaki kuraldan alındı. Açık saatler ve kabin yanıtları öneridir; ekip panelden değiştirebilir.
+- **Saklama:** aralık `alanlar.deger` içinde `<=1.3`, `>1.3`, `>=90`, `<90` olarak durur. Ekibin kesin sayısı seçilen aralığın içindeyse değişmez ("zaten böyle").
+- **Eşleşme:** `eslesme.js` değişmedi. `eslesmeDizini()` (`src/lib/aralik.js`) doğrulanmış aralığı aynı kurala sokar; filtre sınırı aralığın içinden geçiyorsa sonuç "Bilgi eksik"tir. Doğrulanmamış aralık hiçbir zaman "Uygun" yapmaz.
+- **Mekân türü** artık kriter (`mekan_turu`): panelden yönetilir, kullanıcı değiştirebilir. Satırı yoksa `mekanlar.tur` geçerlidir. Yeni türler: spor, koridor.
+- **Açık kalan gerilim:** ekip dB ölçümü olan mekânda yoğun saat gürültüsü (kategori) yine kullanıcıya kapalı. Önceki onaylı karar böyle ve ölçüm kategoriden önce geliyor; kullanıcı "Şu an nasıl?"ı kullanır. `kat` kriter değil ekip verisidir, o da kapalı.
+
+## Görsel dil: kalan farklar (2026-12-19, Bölüm B)
+
+Palet, yazı ve bileşenler yukarıdaki "Görsel dil" bölümünde yapıldı. Eklenenler: Hakkında'da "Kimin için?" ve "Nasıl kullanılır?"; seçim düğmelerinde Evet / Hayır eşit ağırlıkta, açık ve koyu temada. Liste / Harita düğmesinin seçili hâli bilerek nötr: yanında üç durum rengi varken ana renk dördüncü olurdu.
+
+## Karşılama ve kişisel sıralama (2026-12-19, Bölüm C)
+
+- **Karşılama** (`Sihirbaz.jsx`): seçim yoksa listenin üstünde üç adım. Amaca dokunmak doğrudan ilerletir. Adım 2–3'ün seçenekleri filtre tanımlarından gelir, bu yüzden "Orta gürültü" de listede. "Şimdilik geç" yalnızca o sekme için; bir sonraki girişte yeniden sorulur.
+- **Kısaca yaz** (`metindenIhtiyac.js`): sabit sözcük tablosu, yalnızca tarayıcıda. Kutuda yazım denetimi kapalı, çünkü bazı tarayıcılar metni dışarı gönderir. Emin olunmayan sözcükler ("kalabalık", "aydınlık") bilerek eşlenmedi.
+- **Seçim adres çubuğuna yazılmaz.** Önceden `?f=` her seçimde adrese giriyordu; adres her yenilemede barındırma sunucusuna gittiği için "bize gelmez" sözü doğru olmazdı. `?f=` bağlantıları çalışır ve önceliklidir, saklı seçimi değiştirmez ("Kendi seçimime dön"). Paylaşmak için Değiştir'in altında "Bu seçimi bağlantı olarak kopyala".
+- **Sıralama** (`kisiselSira.js`): tür → doğrulanmış karşılanan → eksik bilgi → "Şimdi: Sessiz" → ad. Bölümler değişmez. Doğrulanmamış tür değişikliği sayılmaz, önceki tür geçerli kalır. Amaç → tür: ders = kütüphane ve çalışma alanı, yemek = yemekhane, kahve = kafe, spor = spor alanı.
+- **Neden satırı** oran satırının yerini aldı (yalnızca listede). Bölümü belirleyen neden önce yazılır.
+- **Yalnızca amaç seçiliyse** "Uygun" bölümü yoktur: "Ders çalışmak için" ve "Diğer mekânlar".
+- **Seçim çubuğu** artık yalnızca "Değiştir" açıkken görünür; özet satırıyla aynı şeyi söylüyordu.
+
+### Gizlilik: Sena'nın onayına sunulacak
+
+Gizlilik sayfasına yeni bölüm, "İhtiyaç seçimlerin":
+1. "İhtiyaç seçimlerin yalnız kendi cihazında saklanır, bize gelmez; istediğin an silebilirsin."
+2. Kısaca yazılan cümle yalnızca tarayıcıda işlenir; gönderilmez, saklanmaz.
+3. Bağlantı paylaşılırsa ihtiyaçlar bağlantının içinde yazar ve adres barındırma hizmetine de gider.
