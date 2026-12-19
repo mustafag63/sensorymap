@@ -10,7 +10,7 @@ export default function DurumRozeti({ durum = 'veri_yok', ek = null }) {
   const d = DURUMLAR[durum] ?? DURUMLAR.veri_yok
   return (
     <span className={`rozet rozet-${d.anahtar}`} data-guven={d.anahtar}>
-      <Ikon ad={d.ikon} boyut={18} />
+      <Ikon ad={d.ikon} />
       <span>
         {d.etiket}
         {ek && <span className="rozet-ek"> · {ek}</span>}

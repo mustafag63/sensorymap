@@ -1,4 +1,4 @@
-/* Mekân ve bina sayfaları, katkı formları, ses ölçümü. Renk, yazı ve boşluk yalnızca tokenlar.css'ten. */
+/* Mekân ve bina sayfaları, katkı formları, ses ölçümü. Renk, yazı ve boşluk yalnızca styles/tokens.css'ten. */
 .detay-sayfasi {
   max-width: var(--metin-genislik);
   margin: 0 auto;
@@ -24,7 +24,7 @@
 
 .detay-alt {
   margin: var(--b1) 0 0;
-  color: var(--ikincil);
+  color: var(--metin-ikincil);
 }
 
 .detay-bolum {
@@ -51,19 +51,6 @@
   border: var(--cizgi-ince) solid var(--cizgi);
   border-radius: var(--r-yuzey);
   background: var(--yuzey);
-}
-
-.sonuc-kutusu-uygun {
-  border-color: var(--uygun-metin);
-}
-
-.sonuc-kutusu-eksik {
-  border-color: var(--eksik-metin);
-  border-style: dashed;
-}
-
-.sonuc-kutusu-uygun_degil {
-  border-color: var(--degil-metin);
 }
 
 .sonuc-kutusu p {
@@ -125,7 +112,7 @@
 }
 
 .kriter-ust .kriter-etiket {
-  font-weight: var(--agir-normal);
+  color: var(--metin-ikincil);
 }
 
 .kriter-sag {
@@ -133,11 +120,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0 var(--b3);
-}
-
-.kriter-deger,
-.giris-popup .kriter-etiket {
-  font-weight: var(--agir-orta);
 }
 
 /* Serbest metin (ör. açık saatler) etiketin altında, tam genişlikte. */
@@ -149,12 +131,18 @@
 .kriter-not,
 .kriter-kaynak {
   margin: var(--b1) 0 0;
-  color: var(--ikincil);
+  color: var(--metin-ikincil);
   font-size: var(--y-kucuk);
 }
 
 .kriter-uyari {
-  color: var(--uyari-metin);
+  display: flex;
+  gap: var(--b1);
+}
+
+.kriter-uyari .ikon {
+  flex: none;
+  margin-top: 1px;
 }
 
 /* ---------- Girişler ---------- */
@@ -166,31 +154,23 @@
   background: var(--yuzey);
 }
 
-.giris-onerilen {
-  border: var(--cizgi-kalin) solid var(--vurgu);
-}
-
 .giris-blogu h3 {
   margin: 0;
   font-size: var(--y-govde);
 }
 
-.onerilen {
-  color: var(--vurgu);
-}
-
 .detay-bolum > .giris-uyarisi {
   margin: 0 0 var(--b3);
   padding: var(--b3) var(--b4);
-  border: var(--cizgi-ince) solid var(--uyari-kenar);
+  border: var(--cizgi-ince) solid var(--cizgi);
+  border-left: 3px solid var(--eksik-metin);
   border-radius: var(--r-yuzey);
-  background: var(--uyari-zemin);
-  color: var(--uyari-metin);
+  background: var(--yuzey);
 }
 
 .ara-baslik {
   margin: var(--b4) 0 var(--b2);
-  font-weight: var(--agir-orta);
+  font-weight: var(--agir-kalin);
 }
 
 .yol-tarifi {
@@ -238,7 +218,7 @@
 .bekleyenler {
   margin-bottom: var(--b4);
   padding: var(--b4);
-  border: var(--cizgi-ince) dashed var(--eksik-metin);
+  border: var(--cizgi-ince) solid var(--cizgi);
   border-radius: var(--r-yuzey);
   background: var(--yuzey);
 }
@@ -257,7 +237,7 @@
 }
 
 .olgu-etiket {
-  font-weight: var(--agir-orta);
+  font-weight: var(--agir-normal);
 }
 
 .kopya-adres {
@@ -304,7 +284,7 @@
   min-width: var(--hedef);
   min-height: var(--hedef);
   padding: var(--b1) var(--b3);
-  border: var(--cizgi-ince) solid var(--kenar);
+  border: var(--cizgi-ince) solid var(--kontrol-kenar);
   border-radius: var(--r-kucuk);
   background: var(--yuzey);
   color: var(--metin);
@@ -313,15 +293,14 @@
 }
 
 .secenek:hover {
-  border-color: var(--vurgu);
+  border-color: var(--ana);
 }
 
-/* Seçili: dolu zemin ve kalın yazı (yalnızca renk değil). */
+/* Seçili: dolu zemin (koyu–açık yer değiştirir). */
 .secenek[aria-pressed='true'] {
-  border-color: var(--vurgu);
-  background: var(--vurgu);
-  color: var(--vurgu-ustu);
-  font-weight: var(--agir-orta);
+  border-color: var(--ana);
+  background: var(--ana);
+  color: var(--ana-uzerinde);
 }
 
 .secenek-secimi {
@@ -342,7 +321,7 @@
 }
 
 .kriter-satiri .evet-hayir {
-  color: var(--ikincil);
+  color: var(--metin-ikincil);
   font-size: var(--y-kucuk);
 }
 
@@ -361,7 +340,7 @@
   justify-content: space-between;
   gap: 0 var(--b3);
   margin: var(--b4) 0 0;
-  color: var(--ikincil);
+  color: var(--metin-ikincil);
   font-size: var(--y-kucuk);
 }
 
@@ -369,7 +348,7 @@
 .son-etiketler {
   margin: var(--b2) 0 0;
   padding-left: var(--b3);
-  border-left: 4px solid var(--cizgi);
+  border-left: 3px solid var(--cizgi);
 }
 
 .su-an {
@@ -484,7 +463,7 @@
 
 .ses-ilerleme progress {
   flex: 1 1 auto;
-  accent-color: var(--vurgu);
+  accent-color: var(--ana);
 }
 
 .ses-sonucu p {
@@ -502,6 +481,7 @@
 }
 
 .konum-onizleme img {
+  filter: var(--karo-suzgeci);
   position: absolute;
   max-width: none;
 }
@@ -516,7 +496,7 @@
   height: 2.75rem;
   border: var(--cizgi-kalin) solid var(--yuzey);
   border-radius: 50%;
-  background: var(--vurgu);
-  color: var(--vurgu-ustu);
+  background: var(--ana);
+  color: var(--ana-uzerinde);
   transform: translate(-50%, -50%);
 }

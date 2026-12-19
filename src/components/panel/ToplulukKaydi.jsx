@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { oturumuGeriAl, toplulukGeriAl, toplulukKaydi } from '../../lib/veri.js'
 import { useVeri } from '../../lib/veriBaglami.js'
+import Ikon from '../Ikon.jsx'
 import { METIN, tarihMetni } from '../../sabitler.js'
 import { NesneLinki } from './PanelListeleri.jsx'
 
@@ -126,7 +127,7 @@ export default function ToplulukKaydi() {
               <li key={`${x.tur}:${x.id}`} data-islem={x.islem}>
                 <p>
                   <NesneLinki dizin={dizin} nesne_turu={x.nesne_turu} nesne_id={x.nesne_id} /> · <span className="islem">{K.islem[x.islem]}</span>
-                  {x.islem === 'dustu' && <span className="rozet rozet-dusus"><span aria-hidden="true">⚠ </span>{K.dususRozeti}</span>}
+                  {x.islem === 'dustu' && <span className="rozet rozet-dusus"><Ikon ad="uyari" /> {K.dususRozeti}</span>}
                 </p>
                 <p className="degisiklik-ozeti">{ne}</p>
                 <p className="ikincil">

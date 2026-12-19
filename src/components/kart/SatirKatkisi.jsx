@@ -81,7 +81,7 @@ function Duzenle({ kriter, satir }) {
   })
   return (
     <button ref={ref} type="button" className="metin-dugmesi duzenle" aria-expanded={false} onClick={() => ac(satir)}>
-      <Ikon ad="kalem" boyut={18} />
+      <Ikon ad="kalem" />
       <span>
         {T.duzenle}
         <span className="visually-hidden">: {kriter.etiket}</span>

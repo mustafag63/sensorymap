@@ -1,0 +1,143 @@
+/*
+ * SensoryMap tasarım token'ları: tek kaynak (docs/KARARLAR.md, "Görsel dil (2026-12-19)").
+ * Arayüz neredeyse renksizdir; renk yalnızca durum rozetinde, seçili düğmede ve bağlantıda.
+ * `npm run kontrast` açık, koyu ve duyusal modda denetler: metin ≥ 4,5:1, kontrol kenarı ≥ 3:1.
+ * Durum zeminleri (--*-zemin) yalnızca küçük rozette kullanılır; kart, başlık ya da şerit renkli zemin almaz.
+ */
+:root {
+  color-scheme: light;
+
+  /* Nötrler: saf beyaz zemin ve saf siyah metin yok (parlama) */
+  --zemin: #f7f5f0;
+  --yuzey: #ffffff;
+  --metin: #23262b;
+  --metin-ikincil: #555b63;
+  --cizgi: #e3dfd6; /* yalnızca süs: kart kenarı ve ayraç */
+  --kontrol-kenar: #888d94; /* düğme, çip ve alan kenarı: ≥ 3:1 (WCAG 1.4.11); #8a8f96 zeminde 2,99 kalıyordu */
+
+  /* Tek ana renk: seçili düğme, bağlantı, odak halkası */
+  --ana: #2f4a6d;
+  --ana-uzerinde: #ffffff;
+
+  /* Durumlar: renk tek başına anlam taşımaz; şekil ve kelime hep yanında */
+  --uygun-metin: #2e6b4f; /* Uygun, Doğrulandı */
+  --uygun-zemin: #e7f1ec;
+  --eksik-metin: #735410; /* Bilgi eksik, Doğrulanmadı */
+  --eksik-zemin: #f6efdd;
+  --degil-metin: #8a3b2e; /* Uygun değil, hata */
+  --degil-zemin: #f4e8e4;
+  --yok-metin: #5a5f66; /* Bilgi yok */
+  --yok-zemin: #eeedea;
+
+  --perde: rgb(0 0 0 / 45%);
+  --karo-suzgeci: saturate(0.6);
+
+  /* Yazı: dört boy, iki ağırlık. Boylar rem: tarayıcının yazı ayarıyla büyür. */
+  --font: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --y-kucuk: 0.9375rem; /* 15: yardımcı */
+  --y-govde: 1.125rem; /* 18: gövde */
+  --y-orta: 1.375rem; /* 22: bölüm başlığı */
+  --y-buyuk: 1.75rem; /* 28: sayfa başlığı */
+  --satir: 1.55;
+  --satir-genislik: 34em; /* ≈ 65 karakter */
+  --agir-normal: 400;
+  --agir-kalin: 700; /* yalnızca mekân adı ve başlıklar */
+
+  /* Boşluk: 4 px tabanlı */
+  --b1: 0.25rem;
+  --b2: 0.5rem;
+  --b3: 0.75rem;
+  --b4: 1rem;
+  --b5: 1.5rem;
+  --b6: 2rem;
+  --b7: 3rem;
+
+  /* Köşe ve çizgi; gölge yok */
+  --r-kucuk: 8px; /* düğme, alan, çip */
+  --r-yuzey: 12px; /* kart */
+  --r-tam: 999px; /* rozet */
+  --cizgi-ince: 1px;
+  --cizgi-kalin: 2px;
+  --gecis: 150ms; /* yalnızca renk ve opaklık */
+
+  /* Dokunma hedefleri */
+  --hedef: 48px;
+
+  --icerik-genislik: 75rem;
+  --metin-genislik: 46rem;
+}
+
+/* Koyu tema: aynı mantık, soluk tonlar */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --zemin: #1c1e21;
+    --yuzey: #24272b;
+    --metin: #e6e3dc;
+    --metin-ikincil: #a9adb3;
+    --cizgi: #383b40;
+    --kontrol-kenar: #7f858d;
+    --ana: #8fb0d9;
+    --ana-uzerinde: #1c1e21;
+    --uygun-metin: #a3cdb6;
+    --uygun-zemin: #26382f;
+    --eksik-metin: #d9c48f;
+    --eksik-zemin: #383122;
+    --degil-metin: #deb0a5;
+    --degil-zemin: #3d2b27;
+    --yok-metin: #b4b8bd;
+    --yok-zemin: #303338;
+    --karo-suzgeci: saturate(0.6) brightness(0.75);
+  }
+}
+
+/* Yüksek kontrast tercihi: süs çizgileri ve ikincil metin de tam kontrasta çıkar */
+@media (prefers-contrast: more) {
+  :root {
+    --metin-ikincil: var(--metin);
+    --kontrol-kenar: var(--metin);
+    --cizgi: var(--metin);
+    --yok-metin: var(--metin);
+    --cizgi-kalin: 3px;
+  }
+}
+
+/* Duyusal mod (kullanıcı tercihi, yalnızca bu cihazda): ekranda renk kalmaz; durumları yalnızca şekil ve
+   kelime ayırır. Boşluklar bir adım büyür, geçişler kapanır. Harita React'te gizlenir. */
+:root[data-duyusal='acik'] {
+  --ana: var(--metin);
+  --ana-uzerinde: var(--yuzey);
+  --uygun-metin: var(--metin);
+  --uygun-zemin: var(--yok-zemin);
+  --eksik-metin: var(--metin);
+  --eksik-zemin: var(--yok-zemin);
+  --degil-metin: var(--metin);
+  --degil-zemin: var(--yok-zemin);
+  --yok-metin: var(--metin);
+  --b1: 0.5rem;
+  --b2: 0.75rem;
+  --b3: 1rem;
+  --b4: 1.5rem;
+  --b5: 2rem;
+  --b6: 3rem;
+  --b7: 4rem;
+}
+
+/* Animasyon ve geçiş: az hareket tercihi her zaman, duyusal mod ayrıca kapatır */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+:root[data-duyusal='acik'] *,
+:root[data-duyusal='acik'] *::before,
+:root[data-duyusal='acik'] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}

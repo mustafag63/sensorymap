@@ -1,4 +1,4 @@
-/* Temel: gövde, odak, düğme, form, güvenilirlik etiketi. Renk, yazı ve boşluk yalnızca tokenlar.css'ten. */
+/* Temel: gövde, odak, düğme, form, güvenilirlik etiketi. Renk, yazı ve boşluk yalnızca styles/tokens.css'ten. */
 html,
 body {
   margin: 0;
@@ -10,6 +10,7 @@ body {
   line-height: var(--satir);
   color: var(--metin);
   background: var(--zemin);
+  accent-color: var(--ana); /* onay kutusu, ilerleme çubuğu */
 }
 
 body {
@@ -33,7 +34,7 @@ h4 {
 }
 
 a {
-  color: var(--vurgu);
+  color: var(--ana);
 }
 
 h1,
@@ -41,12 +42,39 @@ h2,
 h3,
 h4,
 h5 {
-  line-height: 1.25;
+  font-size: var(--y-govde);
+  font-weight: var(--agir-kalin);
+  line-height: 1.3;
+}
+
+h1 {
+  font-size: var(--y-buyuk);
+}
+
+h2 {
+  font-size: var(--y-orta);
+}
+
+/* Satır en fazla ~65 karakter. */
+p,
+dd,
+li {
+  max-width: var(--satir-genislik);
+}
+
+ul[class] > li,
+ol > li {
+  max-width: none;
+}
+
+/* Yalnızca mekân adı ve başlıklar kalın. */
+strong {
+  font-weight: var(--agir-normal);
 }
 
 /* ---------- Odak ve yardımcılar ---------- */
 :focus-visible {
-  outline: 2px solid var(--vurgu);
+  outline: 2px solid var(--ana);
   outline-offset: 2px;
 }
 
@@ -59,9 +87,8 @@ h5 {
   align-items: center;
   min-height: var(--hedef);
   padding: 0 var(--b4);
-  background: var(--vurgu);
-  color: var(--vurgu-ustu);
-  font-weight: var(--agir-kalin);
+  background: var(--ana);
+  color: var(--ana-uzerinde);
 }
 
 .skip-link:focus {
@@ -99,15 +126,15 @@ html:has(.secim-cubugu) {
   min-height: var(--hedef);
   min-width: var(--hedef);
   padding: 0 var(--b4);
-  border: var(--cizgi-kalin) solid var(--vurgu);
+  border: var(--cizgi-ince) solid var(--ana);
   border-radius: var(--r-kucuk);
-  background: var(--vurgu);
-  color: var(--vurgu-ustu);
+  background: var(--ana);
+  color: var(--ana-uzerinde);
   font: inherit;
-  font-weight: var(--agir-orta);
+  font-weight: var(--agir-normal);
   cursor: pointer;
   text-decoration: none;
-  transition: background-color 120ms, border-color 120ms;
+  transition: background-color var(--gecis), border-color var(--gecis);
 }
 
 .dugme .ikon {
@@ -119,7 +146,7 @@ html:has(.secim-cubugu) {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--vurgu);
+  color: var(--ana);
   font: inherit;
   text-decoration: underline;
   cursor: pointer;
@@ -127,25 +154,23 @@ html:has(.secim-cubugu) {
 
 .dugme-ikincil {
   background: var(--yuzey);
-  border-color: var(--kenar);
-  color: var(--vurgu);
+  border-color: var(--kontrol-kenar);
+  color: var(--metin);
 }
 
 .dugme:hover {
-  background: var(--vurgu-koyu);
-  border-color: var(--vurgu-koyu);
+  border-color: var(--metin);
 }
 
 .dugme-ikincil:hover {
-  background: var(--vurgu-zemin);
-  border-color: var(--vurgu);
+  border-color: var(--ana);
 }
 
 .dugme:disabled,
 .dugme[aria-disabled='true'] {
-  border-color: var(--kenar);
+  border-color: var(--kontrol-kenar);
   background: var(--zemin);
-  color: var(--ikincil);
+  color: var(--metin-ikincil);
   cursor: not-allowed;
 }
 
@@ -164,7 +189,7 @@ html:has(.secim-cubugu) {
 
 .form-alani label,
 .form-alani legend {
-  font-weight: var(--agir-orta);
+  font-weight: var(--agir-normal);
 }
 
 input[type='text'],
@@ -178,7 +203,7 @@ select,
 textarea {
   min-height: var(--hedef);
   padding: var(--b2) var(--b3);
-  border: var(--cizgi-kalin) solid var(--kenar);
+  border: var(--cizgi-ince) solid var(--kontrol-kenar);
   border-radius: var(--r-kucuk);
   font: inherit;
   color: var(--metin);
@@ -194,12 +219,14 @@ select:disabled,
 textarea:disabled {
   border-style: dashed;
   background: var(--zemin);
-  color: var(--ikincil);
+  color: var(--metin-ikincil);
   cursor: not-allowed;
 }
 
 .onay-kutusu {
   display: inline-flex;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   align-items: center;
   gap: var(--b2);
   min-height: var(--hedef);
@@ -213,17 +240,18 @@ textarea:disabled {
 
 .ipucu {
   font-size: var(--y-kucuk);
-  color: var(--ikincil);
+  color: var(--metin-ikincil);
   margin: 0;
 }
 
-/* ---------- Güvenilirlik etiketi (K-1): dolgusuz, kendi ikonu, ✓ yok ---------- */
+/* ---------- Güvenilirlik etiketi (K-1): küçük rozet, kendi ikonu, ✓ yok. Kenarsız; uygunluk rozeti kenarlıdır. ---------- */
 .rozet {
   display: inline-flex;
   align-items: center;
   gap: var(--b1);
+  padding: 2px 0.625rem 2px 0.375rem;
+  border-radius: var(--r-tam);
   font-size: var(--y-kucuk);
-  font-weight: var(--agir-kalin);
   line-height: 1.3;
   vertical-align: middle;
 }
@@ -237,15 +265,18 @@ textarea:disabled {
 }
 
 .rozet-veri_yok {
-  color: var(--bilgi-yok);
+  background: var(--yok-zemin);
+  color: var(--yok-metin);
 }
 
 .rozet-teyitsiz {
-  color: var(--dogrulanmadi);
+  background: var(--eksik-zemin);
+  color: var(--eksik-metin);
 }
 
 .rozet-dogrulanmis {
-  color: var(--dogrulandi);
+  background: var(--uygun-zemin);
+  color: var(--uygun-metin);
 }
 
 /* ---------- Ortak metinler ---------- */
@@ -254,11 +285,11 @@ textarea:disabled {
 }
 
 .hata-mesaji {
-  color: var(--hata);
+  color: var(--degil-metin);
 }
 
 .basari-mesaji {
-  color: var(--dogrulandi);
+  color: var(--uygun-metin);
 }
 
 .basari-mesaji:empty {
@@ -266,7 +297,7 @@ textarea:disabled {
 }
 
 .ikincil {
-  color: var(--ikincil);
+  color: var(--metin-ikincil);
 }
 
 /* ---------- Aç/kapa bölüm (bileşen: Katlanir) ---------- */
@@ -279,9 +310,8 @@ textarea:disabled {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--vurgu);
+  color: var(--metin);
   font: inherit;
-  font-weight: var(--agir-orta);
   text-align: left;
   cursor: pointer;
 }
@@ -294,7 +324,6 @@ textarea:disabled {
 .katlanir-dugme .ikon,
 .grup-dugmesi .ikon {
   flex: none;
-  transition: transform 120ms;
 }
 
 .katlanir-dugme[aria-expanded='true'] .ikon,

@@ -1,5 +1,6 @@
 // Kriterler ve Filtreler sekmelerinin ortak parçaları.
 import { useVeri } from '../../lib/veriBaglami.js'
+import Ikon from '../Ikon.jsx'
 import { METIN } from '../../sabitler.js'
 
 const T = METIN.panel.tanim
@@ -23,7 +24,7 @@ export function KilitNotu({ id, neden }) {
   if (!neden) return null
   return (
     <p id={id} className="kilit-notu">
-      <span aria-hidden="true">🔒 </span>
+      <Ikon ad="kilit" />
       <span className="visually-hidden">{T.kilitliNeden} </span>
       {neden}
     </p>

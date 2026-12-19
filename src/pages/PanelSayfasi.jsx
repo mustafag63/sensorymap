@@ -3,6 +3,7 @@ import { ekipCikisi, ekipGirisi, ekipOturumu, ornekVeriModu, sifreDegistir } fro
 import { useVeri } from '../lib/veriBaglami.js'
 import { METIN } from '../sabitler.js'
 import { useSayfaBasligi } from '../lib/useSayfaBasligi.js'
+import Ikon from '../components/Ikon.jsx'
 import KayitDuzenleme from '../components/panel/KayitFormu.jsx'
 import KayitListesi from '../components/panel/KayitListesi.jsx'
 import KriterYonetimi from '../components/panel/KriterYonetimi.jsx'
@@ -103,7 +104,7 @@ function KirliUyarisi({ at, kal }) {
       }}
     >
       <h2 id="kirli-baslik">
-        <span aria-hidden="true">⚠ </span>
+        <Ikon ad="uyari" />
         {METIN.panel.kirliBaslik}
       </h2>
       <p id="kirli-metin">{METIN.panel.kirliMetin}</p>

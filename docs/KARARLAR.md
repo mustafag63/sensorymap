@@ -277,3 +277,19 @@ Gizlilik sayfasının metni değişti (`src/metin/tr.js` → `gizlilik`). Onay i
 5. **Gizli puan:** anonim kimlik başına, yalnızca hız sınırını belirleyen bir sayı. Sayfada yazıyor; kişiye gösterilmiyor.
 6. **Ses ölçümü:** "Oyuma ekle" denirse yalnızca kategori ve saat kaydedilir.
 7. **Turnstile** şimdilik kapalı. Açılırsa Cloudflare teknik bilgi (IP, tarayıcı) işleyebilir; sayfaya bölüm kendiliğinden eklenir.
+
+## Görsel dil (2026-12-19)
+
+Dal `gorsel-dil` (`topluluk`'tan açıldı). Yalnızca görünüm ve sadelik değişti; durum mantığı, veri, RLS ve rotalar aynı. Görüntüler: `docs/ekran/gorsel-once/`, `docs/ekran/gorsel-sonra/`.
+
+- **Gerekçe:** siteyi tekerlekli sandalye kullananlar, hareket kısıtı olanlar, az görenler ve gürültüye, ışığa, görsel kalabalığa hassas olanlar kullanacak. Tek ölçüt: sakin, okunaklı, tahmin edilebilir.
+- **Eski palet neden bırakıldı:** petrol ana renk başlıkta, bağlantılarda, ikonlarda, düğmelerde ve işaretçilerde aynı anda duruyor, parlak durum renkleriyle yarışıyordu; önceki görüntülerde birçok ekranda 4 renk vardı. Soğuk gri-beyaz zemin parlaktı.
+- **Palet:** tek kaynak `src/styles/tokens.css` (eski `src/stil/tokenlar.css`). Sıcak kırık beyaz zemin, antrasit metin, sakin koyu mavi ana renk, aynı soluklukta dört durum rengi. Durum zemini yalnızca rozette; kart, şerit ve başlık renksiz. Menü, altbilgi, ikincil düğmeler ve Liste / Harita düğmesi nötr. Bir ekranda en fazla 3 renk: `npm run ekran` sayar.
+- **`--kontrol-kenar`:** verilen `#8A8F96` zeminde 2,99:1 kaldığı için `#888D94` (3,07:1).
+- **Font:** Atkinson Hyperlegible (Braille Institute, SIL OFL), `@fontsource` ile kendi sunucumuzdan; Google'a istek yok. 4 boy (15 / 18 / 22 / 28), 2 ağırlık (400 / 700); kalın yalnızca mekân adı ve başlıklarda. Harita etiketleri de 15 px.
+- **Şekiller:** Uygun ✓ daire, Bilgi eksik ? kesikli daire, Uygun değil ✕ kare, Bilgi yok —. Doğrulandı ve Doğrulanmadı mühür ve kum saatini korur: ✓ bilginin durumu için hâlâ kullanılmaz (K-1). Güvenilirlik rozeti kenarsız, uygunluk rozeti kenarlıdır. Gri tonlu görüntüler: `*-gri-*.png`.
+- **Önceki karardan değişen:** seçili ihtiyaç düğmesinde artık ✓ var (önce "dolu kutu, ✓ yok" idi). İkonun yerine geçer, düğme oynamaz.
+- **Duyusal mod:** renk kalmaz, boşluklar bir adım büyür, geçiş ve harita yok.
+- **Koyu tema:** harita karoları ayrıca biraz karartılır (parlama).
+- **Kalkanlar:** üst çubuktaki slogan, "Önce ihtiyacını seç…" satırı (başlığı tekrarlıyordu), emoji ikonlar, gölgeler, Vite'ın mor `favicon`'u (yerine sade konum işareti).
+- **Denetim:** `npm run kontrast` açık, koyu, duyusal ve yüksek kontrast modlarında metin ≥ 4,5, kontrol kenarı ≥ 3 ister. `npm run build` öncesinde çalışır; sorun varsa uyarır, derlemeyi durdurmaz.

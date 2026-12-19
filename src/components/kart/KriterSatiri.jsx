@@ -4,6 +4,7 @@ import { durumu } from '../../lib/dizin.js'
 import { degerKaynagi } from '../../lib/kartOzeti.js'
 import { gorunenDeger } from '../../lib/gorunenDeger.js'
 import { METIN, kisaTarih, tarihMetni } from '../../sabitler.js'
+import Ikon from '../Ikon.jsx'
 import OzellikSatiri from '../OzellikSatiri.jsx'
 import SatirKatkisi from './SatirKatkisi.jsx'
 
@@ -34,10 +35,12 @@ export default function KriterSatiri({ kriter, alan, yer, nesne_turu, nesne_id, 
     >
       {sinir && (
         <p className="kriter-uyari">
-          ⚠{' '}
-          {sinir.enAz != null
-            ? METIN.kart.sinirAz(degerMetni(kriter.anahtar, String(sinir.enAz)))
-            : METIN.kart.sinirFazla(degerMetni(kriter.anahtar, String(sinir.enFazla)))}
+          <Ikon ad="uyari" />
+          <span>
+            {sinir.enAz != null
+              ? METIN.kart.sinirAz(degerMetni(kriter.anahtar, String(sinir.enAz)))
+              : METIN.kart.sinirFazla(degerMetni(kriter.anahtar, String(sinir.enFazla)))}
+          </span>
         </p>
       )}
       {notlar.map((n) => (

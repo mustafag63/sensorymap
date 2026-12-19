@@ -5,7 +5,9 @@ import Ikon from './Ikon.jsx'
 const M = METIN.ihtiyac
 
 // İhtiyaç seçimi: aç/kapa düğmeleri (aria-pressed). Filtreler, sırası, etiketleri ve grupları
-// tanımlardan (dizin.tanim) gelir; kodda sabit liste yok. Seçili = dolu renk + dolu kutu; ✓ yok (K-1).
+// tanımlardan (dizin.tanim) gelir; kodda sabit liste yok. Seçili = dolu zemin + ikonun
+// yerinde ✓, düğme genişliği değişmez
+// (2026-12-19 görsel dil kararı; ✓ burada "seçildi" demek, uygunluk demek değil).
 export default function IhtiyacSecici({ tanim, secili, degistir }) {
   const aciklamalar = tanim?.filtreler.map((f) => [f, filtreAciklamasi(f)]).filter(([, a]) => a) ?? []
   return (
@@ -26,9 +28,8 @@ export default function IhtiyacSecici({ tanim, secili, degistir }) {
                     aria-pressed={secili.includes(f.anahtar)}
                     onClick={() => degistir(f.anahtar)}
                   >
-                    <Ikon ad={filtreIkonu(f, grup)} boyut={22} />
+                    <Ikon ad={secili.includes(f.anahtar) ? 'onay' : filtreIkonu(f, grup)} />
                     <span className="ihtiyac-etiket">{f.etiket}</span>
-                    <span className="ihtiyac-kutu" aria-hidden="true" />
                   </button>
                 </li>
               ))}

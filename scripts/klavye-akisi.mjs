@@ -153,11 +153,11 @@ n = await tabIle(/^Liste$/)
 const liste = await kaydet(`Liste görünümü seçili (${n} Tab)`, /^Liste$/)
 if (liste.basili !== 'true') hatalar.push('Liste varsayılan görünüm değil')
 
-n = await tabIle(/^Uygun değil/)
+n = await tabIle(/^✕?Uygun değil/)
 const kapali = await p.evaluate(() => document.activeElement.getAttribute('aria-expanded'))
 await p.keyboard.press('Enter')
 await p.waitForTimeout(150)
-await kaydet(`"Uygun değil" bölümü Enter ile açıldı (${n} Tab)`, /^Uygun değil/)
+await kaydet(`"Uygun değil" bölümü Enter ile açıldı (${n} Tab)`, /^✕?Uygun değil/)
 if (kapali !== 'false' || (await p.locator('.grup-dugmesi').getAttribute('aria-expanded')) !== 'true') hatalar.push('"Uygun değil" varsayılan kapalı değil ya da açılmadı')
 
 n = await tabIle(/ÖRNEK – Çalışma Salonu/)

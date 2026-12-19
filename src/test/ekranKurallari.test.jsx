@@ -123,13 +123,13 @@ describe('güvenilirlik etiketi (K-1)', () => {
 })
 
 describe('ihtiyaç seçimi (K-1)', () => {
-  it('seçili ihtiyaçta ✓ yok; seçili olduğu aria-pressed ve kutuyla belli', async () => {
+  it('yalnızca seçili ihtiyaçta ✓ ikonu var (görsel dil, 2026-12-19); metne karışmaz, durum aria-pressed ile de bildirilir', async () => {
     const kap = await ciz('/?f=sessiz,basamaksiz')
     const dugmeler = [...kap.querySelectorAll('.ihtiyac-secici button.ihtiyac')]
     expect(dugmeler.length).toBeGreaterThan(0)
     for (const d of dugmeler) {
       expect(d.textContent).not.toContain('✓')
-      expect(d.querySelector('.ihtiyac-kutu')).not.toBeNull()
+      expect(d.querySelector('svg').dataset.ikon === 'onay').toBe(d.getAttribute('aria-pressed') === 'true')
     }
     expect(dugmeler.filter((d) => d.getAttribute('aria-pressed') === 'true')).toHaveLength(2)
   })

@@ -1,14 +1,18 @@
 // Masaüstü (1280 px) ve mobil (375 px) ekran görüntüleri.
-//   npm run ekran           → docs/ekran/topluluk/ (topluluk düzenlemesi: detay sayfası ve panel)
-//   npm run ekran -- genel  → docs/ekran/sonra/ (bütün sayfalar)
+//   npm run ekran             → docs/ekran/gorsel-sonra/ (görsel dil: açık, koyu, duyusal mod; renk sayımı, gri ton)
+//   npm run ekran -- gorsel-x → aynı görüntüler docs/ekran/gorsel-x/ klasörüne
+//   npm run ekran -- topluluk → docs/ekran/topluluk/ (topluluk düzenlemesi: detay sayfası ve panel)
+//   npm run ekran -- genel    → docs/ekran/sonra/ (bütün sayfalar)
 // Önce dev sunucusunu ÖRNEK VERİ modunda başlatın: VITE_SUPABASE_URL= npm run dev -- --port 5199
 // Adres: SM_URL ortam değişkeni (varsayılan http://127.0.0.1:5199). Sistemdeki Chrome kullanılır.
 import { mkdirSync } from 'node:fs'
 import { chromium } from 'playwright-core'
 
 const URL_KOK = process.env.SM_URL ?? 'http://127.0.0.1:5199'
-const GENEL = process.argv.includes('genel')
-const KLASOR = new URL(GENEL ? '../docs/ekran/sonra/' : '../docs/ekran/topluluk/', import.meta.url)
+const KIP = process.argv[2] ?? 'gorsel-sonra'
+const GORSEL = /^gorsel-[a-z0-9-]+$/.test(KIP)
+if (!GORSEL && !['genel', 'topluluk'].includes(KIP)) throw new Error(`Bilinmeyen kip: ${KIP}`)
+const KLASOR = new URL(`../docs/ekran/${KIP === 'genel' ? 'sonra' : KIP}/`, import.meta.url)
 mkdirSync(KLASOR, { recursive: true })
 
 const BOYUTLAR = [
@@ -116,9 +120,72 @@ async function topluluk(p, boyut) {
   await cek(p, boyut, '10-panel-etiketler')
 }
 
+// Görünen bölgedeki renk aileleri (nötrler ve harita karoları hariç): metin, zemin ve kenar renklerinden sayılır.
+const renkleriSay = (p) =>
+  p.evaluate(() => {
+    const aileler = {}
+    const ekle = (renk, kim) => {
+      const [r, g, b, a = 1] = (renk.match(/[\d.]+/g) ?? []).map(Number)
+      const [enCok, enAz] = [Math.max(r, g, b), Math.min(r, g, b)]
+      if (a === 0 || enCok - enAz <= 30) return
+      const f = enCok - enAz
+      const ton = (60 * (enCok === r ? ((g - b) / f + 6) % 6 : enCok === g ? (b - r) / f + 2 : (r - g) / f + 4)) | 0
+      const ad = ton < 25 || ton > 330 ? 'kırmızı' : ton < 70 ? 'sarı' : ton < 170 ? 'yeşil' : 'mavi'
+      aileler[ad] ??= kim
+    }
+    for (const e of document.body.querySelectorAll('*')) {
+      const k = e.getBoundingClientRect()
+      if (!k.width || !k.height || k.bottom <= 0 || k.top >= innerHeight || k.right <= 0 || k.left >= innerWidth) continue
+      if (e.closest('.visually-hidden, .skip-link, .leaflet-attribution-flag') || !e.checkVisibility({ visibilityProperty: true })) continue
+      const s = getComputedStyle(e)
+      const kim = `${e.tagName.toLowerCase()}.${e.getAttribute('class') ?? ''}`
+      if ([...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) || e.tagName === 'svg') ekle(s.color, kim)
+      ekle(s.backgroundColor, kim)
+      for (const y of ['Top', 'Right', 'Bottom', 'Left']) if (parseFloat(s[`border${y}Width`]) > 0) ekle(s[`border${y}Color`], kim)
+    }
+    return aileler
+  })
+
+async function gorsel(boyut) {
+  const EKRANLAR = [
+    ['01-acilis', '/'],
+    ['02-sonuclar', '/?f=basamaksiz,sessiz&hepsi=1', '#sonuclar'],
+    ['03-mekan', '/mekan/2?f=basamaksiz,asansor,floresan_yok'],
+    ['04-mekan-ortam', '/mekan/1?f=basamaksiz,sessiz', '#detay-ortam'],
+    ['05-bina', '/bina/1'],
+    ['06-harita', '/?f=basamaksiz,sessiz&g=harita', '#sonuclar'],
+    ['07-hakkinda', '/hakkinda'],
+    ['08-panel', '/panel'],
+  ]
+  for (const [mod, renkSemasi] of [['acik', 'light'], ['koyu', 'dark'], ['duyusal', 'light']]) {
+    const p = await tarayici.newPage({ viewport: { width: boyut.width, height: boyut.height }, colorScheme: renkSemasi })
+    p.on('pageerror', (e) => hatalar.push(`${p.url()}: ${e.message}`))
+    p.on('console', (m) => m.type() === 'error' && hatalar.push(`${p.url()}: ${m.text()}`))
+    if (mod === 'duyusal') await p.addInitScript(() => localStorage.setItem('sensorymap.duyusalMod', '1'))
+    for (const [ad, yol, kaydir] of EKRANLAR) {
+      if (mod === 'duyusal' && ad === '06-harita') continue // duyusal modda harita çizilmez
+      await p.goto(URL_KOK + yol)
+      await p.waitForSelector('#icerik h1')
+      if (kaydir) await p.locator(kaydir).evaluate((e) => e.scrollIntoView({ block: 'start' }))
+      await cek(p, boyut, `${ad}-${mod}`)
+      const renkler = Object.entries(await renkleriSay(p))
+      console.log(`    ${renkler.length > 3 ? '✗' : '✓'} ${renkler.length} renk: ${renkler.map(([r, k]) => `${r} (${k})`).join(', ') || 'yalnızca nötr'}`)
+      if (mod === 'acik' && /^0[2346]/.test(ad)) {
+        await p.addStyleTag({ content: 'html { filter: grayscale(1) }' })
+        await cek(p, boyut, `${ad}-gri`)
+      }
+    }
+    await p.close()
+  }
+}
+
 const tarayici = await chromium.launch({ channel: 'chrome' })
 for (const boyut of BOYUTLAR) {
   console.log(`${boyut.ad} (${boyut.width} px)`)
+  if (GORSEL) {
+    await gorsel(boyut)
+    continue
+  }
   const p = await tarayici.newPage({ viewport: { width: boyut.width, height: boyut.height } })
   p.on('pageerror', (e) => hatalar.push(`${p.url()}: ${e.message}`))
   p.on('console', (m) => m.type() === 'error' && hatalar.push(`${p.url()}: ${m.text()}`))
@@ -126,7 +193,7 @@ for (const boyut of BOYUTLAR) {
     if (r.url().includes('tile.openstreetmap.org')) karoDurumlari.set(r.status(), (karoDurumlari.get(r.status()) ?? 0) + 1)
   })
 
-  if (!GENEL) {
+  if (KIP === 'topluluk') {
     await topluluk(p, boyut)
     await p.close()
     continue

@@ -1,5 +1,7 @@
-/* Giriş noktası. Token'lar tek kaynak: stil/tokenlar.css */
-@import './stil/tokenlar.css';
+/* Giriş noktası. Token'lar tek kaynak: styles/tokens.css. Font kendi sunucumuzdan (Google Fonts'a istek yok). */
+@import '@fontsource/atkinson-hyperlegible/400.css';
+@import '@fontsource/atkinson-hyperlegible/700.css';
+@import './styles/tokens.css';
 @import './stil/temel.css';
 @import './stil/kabuk.css';
 @import './stil/bul.css';

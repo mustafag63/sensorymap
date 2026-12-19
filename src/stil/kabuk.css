@@ -1,4 +1,4 @@
-/* Kabuk: üst çubuk, örnek veri şeridi, altbilgi, metin sayfaları. Renk, yazı ve boşluk yalnızca tokenlar.css'ten. */
+/* Kabuk: üst çubuk, örnek veri şeridi, altbilgi, metin sayfaları. Renk, yazı ve boşluk yalnızca styles/tokens.css'ten. */
 /* Her şey sayfa akışında; sabit ya da yapışkan öğe yok (K-2). */
 .app-layout {
   display: flex;
@@ -34,20 +34,14 @@
   display: inline-flex;
   align-items: center;
   min-height: var(--hedef);
-  color: var(--vurgu);
+  color: var(--metin);
   font-size: var(--y-orta);
   font-weight: var(--agir-kalin);
   text-decoration: none;
 }
 
-.app-slogan {
-  display: block;
-  margin-top: -0.5rem;
-  color: var(--ikincil);
-  font-size: var(--y-kucuk);
-}
-
 .ana-menu a {
+  color: var(--metin);
   display: inline-flex;
   align-items: center;
   min-height: var(--hedef);
@@ -70,27 +64,23 @@
   min-width: var(--hedef);
   min-height: var(--hedef);
   padding: 0 var(--b3);
-  border: var(--cizgi-kalin) solid var(--kenar);
+  border: var(--cizgi-ince) solid var(--kontrol-kenar);
   border-radius: var(--r-kucuk);
   background: var(--yuzey);
-  color: var(--vurgu);
+  color: var(--metin);
   font: inherit;
   font-size: var(--y-kucuk);
-  font-weight: var(--agir-orta);
+  font-weight: var(--agir-normal);
   cursor: pointer;
 }
 
 .duyusal-dugmesi[aria-pressed='true'] {
-  border-color: var(--vurgu);
-  background: var(--vurgu);
-  color: var(--vurgu-ustu);
+  border-color: var(--ana);
+  background: var(--ana);
+  color: var(--ana-uzerinde);
 }
 
 @media (max-width: 600px) {
-  .app-slogan {
-    display: none;
-  }
-
   /* Yalnızca ikon görünür; ad ekran okuyucuda kalır. */
   .duyusal-ad {
     position: absolute;
@@ -102,11 +92,12 @@
   }
 }
 
-/* Geçici örnek veri şeridi: tek satır, ayrıntısı açılır; kapatılamaz */
+/* Geçici örnek veri şeridi: tek satır, ayrıntısı açılır; kapatılamaz. Renk yalnızca soldaki çizgide. */
 .ornek-veri-uyarisi {
-  border-bottom: var(--cizgi-ince) solid var(--uyari-kenar);
-  background: var(--uyari-zemin);
-  color: var(--uyari-metin);
+  border-bottom: var(--cizgi-ince) solid var(--cizgi);
+  border-left: 3px solid var(--eksik-metin);
+  background: var(--yuzey);
+  color: var(--metin-ikincil);
   font-size: var(--y-kucuk);
 }
 
@@ -125,13 +116,13 @@
 }
 
 .serit-ayrinti {
-  font-weight: var(--agir-orta);
+  font-weight: var(--agir-normal);
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
 
 .ornek-veri-uyarisi p {
-  max-width: 70ch;
+  max-width: var(--satir-genislik);
   margin: 0;
   padding-bottom: var(--b3);
 }
@@ -147,7 +138,7 @@
 .app-footer {
   border-top: var(--cizgi-ince) solid var(--cizgi);
   background: var(--yuzey);
-  color: var(--ikincil);
+  color: var(--metin-ikincil);
   font-size: var(--y-kucuk);
 }
 
@@ -172,6 +163,7 @@
 }
 
 .altbilgi-baglantilari a {
+  color: inherit;
   display: inline-flex;
   align-items: center;
   min-height: var(--hedef);
@@ -184,7 +176,6 @@
 .app-footer .ornek-mod {
   flex: 1 1 100%;
   padding: var(--b2) 0;
-  color: var(--uyari-metin);
 }
 
 @media (max-width: 600px) {
@@ -195,7 +186,7 @@
 
 /* ---------- Metin sayfaları ---------- */
 .metin-sayfasi {
-  max-width: 70ch;
+  max-width: var(--satir-genislik);
   margin: 0 auto;
   padding: var(--b5) var(--b4) var(--b7);
 }
@@ -248,10 +239,10 @@
 }
 
 .ekip-listesi dt {
-  font-weight: var(--agir-orta);
+  font-weight: var(--agir-normal);
 }
 
 .ekip-listesi dd {
   margin: 0;
-  color: var(--ikincil);
+  color: var(--metin-ikincil);
 }

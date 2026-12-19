@@ -2,6 +2,7 @@ import { Link, useLocation } from 'react-router'
 import { binaGecisi } from '../lib/kartGecisi.js'
 import { METIN, SONUC_GRUPLARI } from '../sabitler.js'
 import Ikon from './Ikon.jsx'
+import { UygunlukSekli } from './SonucRozeti.jsx'
 import SonucSatiri from './SonucSatiri.jsx'
 
 const L = METIN.liste
@@ -15,14 +16,18 @@ function Grup({ anahtar, ogeler, dizin, vurgula, acik = true, acKapat }) {
   )
   return (
     <section className={`sonuc-grubu grup-${anahtar}`} aria-labelledby={`grup-${anahtar}`}>
-      <h2 id={`grup-${anahtar}`}>
+      <h2 id={`grup-${anahtar}`} data-uygunluk={anahtar}>
         {acKapat ? (
           <button type="button" id={`grup-dugmesi-${anahtar}`} className="grup-dugmesi" aria-expanded={acik} aria-controls={`grup-icerik-${anahtar}`} onClick={acKapat}>
             <Ikon ad="ok" boyut={20} />
+            <UygunlukSekli sonuc={anahtar} />
             <span>{ad}</span>
           </button>
         ) : (
-          ad
+          <>
+            <UygunlukSekli sonuc={anahtar} />
+            <span>{ad}</span>
+          </>
         )}
       </h2>
       {/* Bilgi eksik ↔ Uygun değil farkı her grupta tek cümle (K-1). */}
@@ -54,7 +59,7 @@ function UygunYok({ filtreler, tanim, kaldir }) {
           return (
             <li key={f}>
               <button type="button" className="dugme dugme-ikincil" aria-label={METIN.ihtiyac.kaldir(ad)} onClick={() => kaldir(f)}>
-                {ad} <Ikon ad="kapat" boyut={18} />
+                {ad} <Ikon ad="kapat" />
               </button>
             </li>
           )
@@ -101,7 +106,6 @@ export default function SonucListesi({ dizin, mekanlar, filtreler, gruplar, heps
   if (!gruplar) {
     return (
       <div className="sonuc-listesi">
-        <p className="liste-ipucu">{L.secimYokNotu}</p>
         <BinayaGore mekanlar={mekanlar} dizin={dizin} vurgula={vurgula} />
       </div>
     )

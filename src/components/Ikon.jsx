@@ -1,4 +1,5 @@
-// Sade çizgi ikonları (satır içi SVG, renk metinden gelir). Her zaman metinle birlikte
+// Sade çizgi ikonları (satır içi SVG, renk metinden gelir): tek kalınlık (1,75), iki boy (20 / 24 px). Emoji yok.
+// Her zaman metinle birlikte
 // kullanılır; bu yüzden ekran okuyucudan gizlidir.
 const YOLLAR = {
   kapi: (
@@ -81,18 +82,26 @@ const YOLLAR = {
   geri: <path d="M19 12H5M11 6l-6 6 6 6" />,
   kalem: <path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4" />,
   kapat: <path d="M6 6l12 12M18 6 6 18" />,
+  onay: <path d="m5 12.5 4.5 4.5L19 7.5" />,
+  kilit: (
+    <>
+      <rect x="5" y="11" width="14" height="10" rx="2" />
+      <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+    </>
+  ),
 }
 
-export default function Ikon({ ad, boyut = 24 }) {
+export default function Ikon({ ad, boyut = 20 }) {
   return (
     <svg
       className="ikon"
+      data-ikon={ad}
       width={boyut}
       height={boyut}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2"
+      strokeWidth="1.75"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"

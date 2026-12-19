@@ -1,18 +1,17 @@
 // Leaflet divIcon üreticileri. İşaretçiler her zaman metin içerir; sonuç
-// renk dışında şekil (✓ daire, ? kesikli daire, ✗ kare), kenar biçimi ve gizli metinle belirtilir (SPEC §5.1).
+// renk dışında şekil (✓ daire, ? kesikli daire, ✕ kare), kenar biçimi ve gizli metinle belirtilir (SPEC §5.1).
 import L from 'leaflet'
 import { METIN, SONUC_GRUPLARI } from '../../sabitler.js'
 
 const kac = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c])
 
-export const KAPI_SVG =
-  '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M6 2h11a1 1 0 0 1 1 1v17h2v2H4v-2h1V3a1 1 0 0 1 1-1Zm1 2v16h9V4H7Zm6 7a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4Z"/></svg>'
-export const BASAMAKSIZ_SVG =
-  '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M2 20h20v2H2v-2Zm2-2L20 8v10H4Zm12-4.4L10.6 17H16v-3.4Z"/></svg>'
-
-export const MEKAN_SVG =
-  '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7Zm0 4.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5Z"/></svg>'
+// Ikon.jsx'teki çizgi ikonlarının aynısı (Leaflet HTML metni istediği için burada düz SVG).
+const cizgi = (ic) =>
+  `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ic}</svg>`
+export const KAPI_SVG = cizgi('<path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M3 21h18"/><circle cx="14.5" cy="12" r="1"/>')
+export const BASAMAKSIZ_SVG = cizgi('<path d="M3 19h18V8zM3 19l18-11"/>')
+export const MEKAN_SVG = cizgi('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>')
 
 // Ekran okuyucu için parçalar arasında gizli ayraç: "Ana Bina, 3 mekân" ("Ana Bina3 mekân" değil).
 const AYRAC = '<span class="visually-hidden">, </span>'

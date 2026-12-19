@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { kriterKaydet, tanimlariSirala } from '../../lib/veri.js'
 import { useVeri } from '../../lib/veriBaglami.js'
 import { anahtarUret, degerUret, kriterDenetle, kriterKilitleri, kriteriKullananFiltreler, siraDegisimi } from '../../lib/tanimKorumasi.js'
+import Ikon from '../Ikon.jsx'
 import { METIN } from '../../sabitler.js'
 import { KilitNotu, SiraDugmeleri, TablolarYokUyarisi } from './TanimOrtak.jsx'
 import { useTanimBaglami } from '../../lib/useTanimBaglami.js'
@@ -196,7 +197,7 @@ function KriterFormu({ mevcut, kapat, kirliBildir }) {
                       aria-describedby={engel ? id(`sec-${i}-kilit`) : undefined}
                       onClick={() => degis({ secenekler: t.secenekler.filter((_, n) => n !== i) })}
                     >
-                      <span aria-hidden="true">✕</span>
+                      <Ikon ad="kapat" />
                     </button>
                   </span>
                   <KilitNotu id={id(`sec-${i}-kilit`)} neden={engel} />
@@ -351,7 +352,7 @@ function KriterSatiri({ k, liste, i, duzenle, mesajVer, yazilabilir }) {
           <span className="rozet rozet-tip">{T.tip[k.tip]}</span>
           {k.temel && <span className="rozet rozet-temel">{T.temel}</span>}
           {k.duzenlenebilir && <span className="rozet rozet-tip">{T.duzenlenebilirRozet}</span>}
-          {k.sistem && <span className="rozet rozet-sistem"><span aria-hidden="true">🔒 </span>{T.sistem}</span>}
+          {k.sistem && <span className="rozet rozet-sistem"><Ikon ad="kilit" /> {T.sistem}</span>}
         </span>
       </div>
       <p className="tanim-satiri-alt">

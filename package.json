@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prebuild": "node scripts/kontrast.mjs --uyar",
     "build": "vite build",
     "lint": "oxlint",
     "preview": "vite preview",
@@ -19,6 +20,7 @@
     "filtre-karsilastir": "node scripts/filtre-karsilastir.mjs"
   },
   "dependencies": {
+    "@fontsource/atkinson-hyperlegible": "^5.3.1",
     "@supabase/supabase-js": "^2.119.0",
     "leaflet": "^1.9.4",
     "react": "^19.3.1",

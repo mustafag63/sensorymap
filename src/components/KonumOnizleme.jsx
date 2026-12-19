@@ -44,7 +44,7 @@ export default function KonumOnizleme({ mekan }) {
           />
         ))}
         <span className="konum-nokta">
-          <Ikon ad="konum" boyut={28} />
+          <Ikon ad="konum" boyut={24} />
         </span>
       </div>
       <p className="ipucu">{METIN.hakkinda.haritaVerisi}</p>

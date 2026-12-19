@@ -26,7 +26,7 @@ function yaz(deger) {
   }
 }
 
-// <html data-duyusal="acik">: token'lar (src/stil/tokenlar.css) renkleri ve hareketi buna göre ayarlar.
+// <html data-duyusal="acik">: token'lar (src/styles/tokens.css) renkleri ve hareketi buna göre ayarlar.
 export function duyusalUygula(deger = acik) {
   if (typeof document === 'undefined') return
   if (deger) document.documentElement.dataset.duyusal = 'acik'

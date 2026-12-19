@@ -19,7 +19,7 @@ export const SONUC_GRUPLARI = {
   uygun: { anahtar: 'uygun', baslik: U.uygun.ad, kisa: U.uygun.ad, ikon: '✓', sekil: 'daire', aciklama: U.uygun.aciklama },
   eksik: { anahtar: 'eksik', baslik: U.eksik.ad, kisa: U.eksik.ad, ikon: '?', sekil: 'kesikli', aciklama: U.eksik.aciklama },
   uygun_degil: {
-    anahtar: 'uygun_degil', baslik: U.uygun_degil.ad, kisa: U.uygun_degil.ad, ikon: '✗', sekil: 'kare', aciklama: U.uygun_degil.aciklama,
+    anahtar: 'uygun_degil', baslik: U.uygun_degil.ad, kisa: U.uygun_degil.ad, ikon: '✕', sekil: 'kare', aciklama: U.uygun_degil.aciklama,
   },
 }
 
@@ -61,7 +61,7 @@ export const PUAN_GRUPLARI = {
 export const PUAN_DURUMLARI = {
   uygun: { ikon: '✓', metin: 'Uygun' },
   eksik: { ikon: '?', metin: 'Bilgi eksik' },
-  uygun_degil: { ikon: '✗', metin: 'Uygun değil' },
+  uygun_degil: { ikon: '✕', metin: 'Uygun değil' },
 }
 
 // Giriş konumları henüz yerinde düzeltilmedi (CONTEXT §5: tahmini). Düzeltilince false yapın;

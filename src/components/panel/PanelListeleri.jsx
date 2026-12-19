@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { hataBildirimleriGetir, hataCozuldu } from '../../lib/veri.js'
 import { useVeri } from '../../lib/veriBaglami.js'
+import Ikon from '../Ikon.jsx'
 import { METIN, tarihMetni } from '../../sabitler.js'
 
 function nesneAdi(dizin, nesne_turu, nesne_id) {
@@ -57,7 +58,7 @@ export function HataListesi() {
               </p>
               <p>{h.aciklama}</p>
               {h.cozuldu ? (
-                <p className="basari-mesaji">✓ {METIN.panel.cozulduEtiket}</p>
+                <p className="basari-mesaji"><Ikon ad="onay" /> {METIN.panel.cozulduEtiket}</p>
               ) : (
                 <button type="button" className="dugme dugme-ikincil dugme-kucuk" onClick={() => coz(h.id)}>
                   {METIN.panel.cozuldu}

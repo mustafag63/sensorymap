@@ -9,7 +9,7 @@ export default function OrnekVeriSeridi() {
     <section className="ornek-veri-uyarisi" aria-label={METIN.ornekVeriBolgesi}>
       <details>
         <summary>
-          <Ikon ad="uyari" boyut={18} /> {METIN.ornekVeriUyarisi} <span className="serit-ayrinti">{METIN.ornekVeriAyrinti}</span>
+          <Ikon ad="uyari" /> {METIN.ornekVeriUyarisi} <span className="serit-ayrinti">{METIN.ornekVeriAyrinti}</span>
         </summary>
         <p>{METIN.ornekVeriAciklama}</p>
       </details>

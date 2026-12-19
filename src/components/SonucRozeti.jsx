@@ -1,6 +1,6 @@
 import { SONUC_GRUPLARI } from '../sabitler.js'
 
-/** Uygunluğun şekli (K-1): daire içinde ✓, kesikli daire içinde ?, kare içinde ✗. Hep metinle birlikte. */
+/** Uygunluğun şekli (K-1): daire içinde ✓, kesikli daire içinde ?, kare içinde ✕. Hep metinle birlikte. */
 export function UygunlukSekli({ sonuc }) {
   const g = SONUC_GRUPLARI[sonuc]
   return (

@@ -32,7 +32,7 @@ npm run lint         # oxlint
 npm test             # Vitest birim testleri
 npm run seed         # src/data/ornekVeri.js → supabase/seed.sql
 npm run pilot        # src/data/pilotVeri.js → supabase/pilot.sql (gerçek pilot listesi)
-npm run ekran        # dev sunucusu açıkken: docs/ekran/topluluk/ (bütün sayfalar: npm run ekran -- genel)
+npm run ekran        # dev sunucusu açıkken: docs/ekran/gorsel-sonra/ (diğerleri: -- topluluk, -- genel)
 npm run klavye       # dev sunucusu açıkken: yalnızca klavyeyle tam akış testi
 npm run kabul        # dev sunucusu açıkken: taşma ve axe denetimi
 npm run kontrast     # token renklerinin kontrastı
@@ -93,7 +93,8 @@ Kuralları Supabase dışında, yerel bir Postgres 15'te denemek için `supabase
 │   ├── sabitler.js        # durum etiketleri, sabitler
 │   ├── metin/tr.js        # tüm arayüz metinleri
 │   ├── config.js          # CAMPUS_CENTER, zoom, tile ayarları
-│   ├── stil/              # tokenlar.css (renk, yazı, boşluk) ve ekran stilleri
+│   ├── styles/tokens.css  # renk, yazı, boşluk: tek kaynak
+│   ├── stil/              # ekran stilleri
 │   └── index.css          # stil dosyalarını içe aktarır
 ├── supabase/
 │   ├── migrations/        # şema, durum trigger'ları, RLS

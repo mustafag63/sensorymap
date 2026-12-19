@@ -2,6 +2,7 @@ import { useId } from 'react'
 import { OLCUM_CIHAZLARI, sinirDisi } from '../../data/kriterler.js'
 import { useVeri } from '../../lib/veriBaglami.js'
 import { bosSatir, satiriTemizle } from '../../lib/panelKriter.js'
+import Ikon from '../Ikon.jsx'
 import { METIN } from '../../sabitler.js'
 import DurumRozeti from '../DurumRozeti.jsx'
 
@@ -106,7 +107,7 @@ export default function KriterDuzenleyici({ kriter, satir, degistir, kayitliDuru
       )}
       {sinir && (
         <p id={`${kimlik}-sinir`} className="kriter-uyari">
-          <span aria-hidden="true">⚠ </span>
+          <Ikon ad="uyari" />
           {P.sinirUyari(
             sinir.enAz != null
               ? METIN.kart.sinirAz(degerMetni(kriter.anahtar, String(sinir.enAz)))
