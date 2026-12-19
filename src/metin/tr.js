@@ -347,6 +347,7 @@ export const METIN = {
     konumGerekli: 'Konum seçin.',
     adGerekli: 'Ad girin.',
     binaGerekli: 'Bina seçin.',
+    secin: 'Seç',
     hataYok: 'Açık hata bildirimi yok.',
     cozuldu: 'Çözüldü olarak işaretle',
     cozulmusleriGoster: 'Çözülmüşleri de göster',

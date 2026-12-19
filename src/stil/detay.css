@@ -271,11 +271,20 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0 var(--b3);
+  gap: 0 var(--b2);
 }
 
 .kriter-alt .kriter-kaynak {
   margin: 0;
+}
+
+/* Metin görünümlü düğmeler de en az 44×44 px dokunma alanı taşır. */
+.duzenle,
+.vazgec,
+.ilk-katki-notu .metin-dugmesi,
+.sayfa-sonu .metin-dugmesi {
+  min-width: var(--hedef);
+  min-height: var(--hedef);
 }
 
 .duzenle {

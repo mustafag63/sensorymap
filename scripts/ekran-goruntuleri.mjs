@@ -1,11 +1,14 @@
-// Masaüstü (1280 px) ve mobil (375 px) ekran görüntülerini docs/ekran/sonra/ altına kaydeder.
-// Önce dev sunucusunu başlatın (npm run dev), sonra: npm run ekran
+// Masaüstü (1280 px) ve mobil (375 px) ekran görüntüleri.
+//   npm run ekran           → docs/ekran/topluluk/ (topluluk düzenlemesi: detay sayfası ve panel)
+//   npm run ekran -- genel  → docs/ekran/sonra/ (bütün sayfalar)
+// Önce dev sunucusunu ÖRNEK VERİ modunda başlatın: VITE_SUPABASE_URL= npm run dev -- --port 5199
 // Adres: SM_URL ortam değişkeni (varsayılan http://127.0.0.1:5199). Sistemdeki Chrome kullanılır.
 import { mkdirSync } from 'node:fs'
 import { chromium } from 'playwright-core'
 
 const URL_KOK = process.env.SM_URL ?? 'http://127.0.0.1:5199'
-const KLASOR = new URL('../docs/ekran/sonra/', import.meta.url)
+const GENEL = process.argv.includes('genel')
+const KLASOR = new URL(GENEL ? '../docs/ekran/sonra/' : '../docs/ekran/topluluk/', import.meta.url)
 mkdirSync(KLASOR, { recursive: true })
 
 const BOYUTLAR = [
@@ -26,15 +29,91 @@ async function karolariBekle(p) {
   await p.waitForTimeout(300)
 }
 
-async function cek(p, boyut, ad) {
+async function cek(p, boyut, ad, fullPage = false) {
   await karolariBekle(p)
-  await p.screenshot({ path: new URL(`${ad}-${boyut.ad}.png`, KLASOR).pathname })
+  await p.screenshot({ path: new URL(`${ad}-${boyut.ad}.png`, KLASOR).pathname, fullPage })
   console.log(`  ${ad}-${boyut.ad}.png`)
 }
 
 async function binayiAc(p) {
   await p.getByRole('button', { name: /ÖRNEK – Ana Bina/ }).click()
   await p.waitForTimeout(400)
+}
+
+// Örnek modda katkılar bellektedir: kişi, anonim kimlik değiştirilerek ve sayfa yenilenmeden değişir.
+const satir = (p, a) => p.locator(`[aria-labelledby="detay-ortam"] [data-ozellik="${a}"]`)
+async function kisi(p, n) {
+  await p.evaluate((no) => localStorage.setItem('sensorymap.anonimKimlik', `00000000-0000-4000-8000-9000000000${no}`), n)
+  // Sekmeye dönülmüş gibi veriyi yeni kimlikle yenilet (10 sn sınırı için saat ileri alınır).
+  await p.evaluate(() => {
+    const simdi = Date.now
+    window.ileri = (window.ileri ?? 0) + 11000
+    Date.now = () => simdi() + window.ileri
+    document.dispatchEvent(new Event('visibilitychange'))
+    Date.now = simdi
+  })
+  await p.waitForTimeout(250)
+}
+
+async function topluluk(p, boyut) {
+  await p.goto(`${URL_KOK}/mekan/5`)
+  await cek(p, boyut, '01-detay-bos', true)
+  await p.goto(`${URL_KOK}/mekan/1?f=basamaksiz,asansor,seyrek_oturma`)
+  await cek(p, boyut, '02-detay-dolu', true)
+
+  await kisi(p, 11)
+  await satir(p, 'oturma').getByRole('button', { name: /^Düzenle/ }).click()
+  await satir(p, 'oturma').scrollIntoViewIfNeeded()
+  await cek(p, boyut, '03-satir-secimi')
+  await satir(p, 'oturma').locator('.secenek[aria-pressed="false"]').first().click()
+  await p.waitForTimeout(200)
+  await cek(p, boyut, '04-kaydedildi-geri-al')
+
+  for (const n of [12, 13]) {
+    await kisi(p, n)
+    await satir(p, 'baskin_isik').getByRole('button', { name: /^Düzenle/ }).waitFor()
+    const hayir = satir(p, 'oturma').locator('.evet-hayir').getByRole('button', { name: 'Hayır' })
+    await hayir.click()
+    await p.waitForTimeout(200)
+    await satir(p, 'oturma').getByRole('button', { name: 'Vazgeç' }).click()
+  }
+  await p.waitForTimeout(200)
+  await cek(p, boyut, '05-tartismali')
+
+  for (const n of [14, 15, 16]) {
+    await kisi(p, n)
+    await p.locator('.su-an').getByRole('button', { name: 'Gürültülü' }).click()
+    await p.waitForTimeout(150)
+  }
+  await p.locator('.su-an').getByRole('button', { name: 'Çok' }).click()
+  await p.locator('#detay-ortam').evaluate((e) => e.scrollIntoView({ block: 'start' }))
+  await p.waitForTimeout(200)
+  await cek(p, boyut, '06-simdi-satiri')
+
+  await p.locator('.ziyaret').getByRole('button', { name: 'Evet' }).first().click()
+  await p.waitForTimeout(200)
+  await p.locator('.etiketler').getByRole('button', { name: 'Asansör çalışmıyordu' }).click()
+  await p.waitForTimeout(200)
+  await p.locator('#ziyaret-baslik').evaluate((e) => e.scrollIntoView({ block: 'start' }))
+  await cek(p, boyut, '07-ziyaret-ve-etiketler')
+
+  // Doğrulanmış bir bilgiye iki kişi "yanlış" der → düşer: panelde ayrıca işaretli.
+  for (const n of [17, 18]) {
+    await kisi(p, n)
+    await p.locator('.giris-onerilen [data-ozellik="esik_cm"] .evet-hayir').getByRole('button', { name: 'Evet' }).click()
+    await p.waitForTimeout(200)
+  }
+  await p.getByRole('link', { name: 'Geri' }).click()
+  await p.waitForTimeout(200)
+  await p.getByRole('link', { name: 'Ekip girişi' }).click()
+  await p.getByRole('button', { name: 'Son değişiklikler' }).click()
+  await p.waitForTimeout(300)
+  await cek(p, boyut, '08-panel-son-degisiklikler', true)
+  await p.getByRole('button', { name: /yalnızca bunları göster/ }).first().click()
+  await p.waitForTimeout(300)
+  await cek(p, boyut, '09-panel-oturum')
+  await p.getByRole('button', { name: 'Etiketler' }).click()
+  await cek(p, boyut, '10-panel-etiketler')
 }
 
 const tarayici = await chromium.launch({ channel: 'chrome' })
@@ -46,6 +125,12 @@ for (const boyut of BOYUTLAR) {
   p.on('response', (r) => {
     if (r.url().includes('tile.openstreetmap.org')) karoDurumlari.set(r.status(), (karoDurumlari.get(r.status()) ?? 0) + 1)
   })
+
+  if (!GENEL) {
+    await topluluk(p, boyut)
+    await p.close()
+    continue
+  }
 
   await p.goto(`${URL_KOK}/`)
   await cek(p, boyut, '00-ana-sayfa')
@@ -93,12 +178,7 @@ for (const boyut of BOYUTLAR) {
 
   await p.goto(`${URL_KOK}/mekan/4`)
   await p.locator('.tum-bilgiler > .katlanir-dugme').click()
-  await p.locator('.itiraz').scrollIntoViewIfNeeded()
-  await cek(p, boyut, '07-mekan-itiraz')
-
-  await p.locator('.mekan-sayfasi').getByRole('button', { name: 'Bilgi ekle / düzelt' }).click()
-  await p.waitForTimeout(200)
-  await cek(p, boyut, '08-mekan-bildirim-formu')
+  await cek(p, boyut, '07-mekan-tum-bilgiler')
 
   await p.goto(`${URL_KOK}/panel`)
   await cek(p, boyut, '09-panel')

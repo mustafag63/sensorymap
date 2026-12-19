@@ -40,7 +40,7 @@ function Soru({ soru, mekan }) {
       })
       if (!sonuc) return
     }
-    if (sec) ac(satirAnahtari(satir, sec.nesne_turu, sec.nesne_id, sec.alan_adi))
+    if (sec) ac(satirAnahtari(satir, sec.nesne_turu, sec.nesne_id, sec.alan_adi), oylar.length > 0)
   }
 
   return (

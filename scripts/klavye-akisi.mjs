@@ -1,5 +1,6 @@
 // Yalnızca klavyeyle tam akış: arama → ihtiyaç seç → üç bölüm → mekân sayfası → geri (seçim, konum, odak
-// korunur) → harita → işaretçi → alt sayfa → mekân sayfası; Tüm bilgiler → doğrula.
+// korunur) → harita → işaretçi → alt sayfa → mekân sayfası; Tüm bilgiler; satırda düzenle → geri al →
+// "Bu bilgi doğru mu?" → Şu an nasıl? → Buraya gittin mi? → etiket → panelde Son değişiklikler → geri al.
 // Sonra ekip paneli (örnek veri modu): kayıt ara → aç → değer gir → temizle →
 // kaydetmeden başka kayda geçme uyarısı → Esc → kaydet; yeni kriter ve yeni filtre ekleme.
 // Her adımda odaklanan öğenin görünür bir odak göstergesi olduğu da denetlenir.
@@ -214,16 +215,90 @@ n = await tabIle(/Tüm bilgiler \(\d+\)/)
 await p.keyboard.press('Enter')
 await kaydet(`Katlı "Tüm bilgiler" Enter ile açıldı (${n} Tab)`, /Tüm bilgiler/)
 if ((await p.locator('.tum-bilgiler > .katlanir-dugme').getAttribute('aria-expanded')) !== 'true') hatalar.push('"Tüm bilgiler" açılmadı')
-n = await tabIle(/Bu bilgiyi doğrula/)
-await kaydet(`"Doğrula" düğmesi (${n} Tab)`, /Bu bilgiyi doğrula/)
-const rozet = () => p.locator('[aria-labelledby="detay-ortam"] [data-ozellik="acik_floresan"] .rozet').textContent()
-const satirOnce = await rozet()
+
+// ---------- Topluluk düzenlemesi ----------
+console.log('\nTopluluk düzenlemesi')
+const bekle = () => p.waitForTimeout(250)
+const canli = () => p.locator('[data-canli]').textContent()
+const dogrula = (kosul, aciklama) => {
+  adim += 1
+  console.log(`${kosul ? '✓' : '✗'} ${adim}. ${aciklama}`)
+  if (!kosul) hatalar.push(aciklama)
+}
+const rozet = (a) => p.locator(`[aria-labelledby="detay-ortam"] [data-ozellik="${a}"] .rozet`).first().textContent()
+await p.locator('.tum-bilgiler > .katlanir-dugme').press('Enter') // kapat
+await p.locator('h1').focus()
+
+n = await tabIle(/^Düzenle: Oturma yoğunluğu/, 80)
+await kaydet(`"Düzenle" (${n} Tab)`, /^Düzenle: Oturma/)
+await p.keyboard.press('Enter')
+await bekle()
+await kaydet('Enter: seçenekler açıldı, odak ilk seçenekte', /^Seyrek$/)
+await p.keyboard.press('Escape')
+await bekle()
+await kaydet('Esc: kaydetmeden kapandı, odak "Düzenle"de', /^Düzenle: Oturma/)
+await p.keyboard.press('Enter')
+await bekle()
+await p.keyboard.press('Space')
+await bekle()
+await kaydet('Space: tek dokunuşla kaydedildi, odak "Düzenle"de', /^Düzenle: Oturma/)
+dogrula(/Başka iki kişi doğrulayınca kesinleşir/.test(await canli()), `Canlı bölge: "${await canli()}"`)
+dogrula(/Doğrulanmadı/.test(await rozet('oturma')), 'Yeni değer hemen görünür ve "Doğrulanmadı"')
+n = await tabIle(/^Geri al$/, 3)
+await kaydet(`"Geri al" (${n} Tab)`, /^Geri al$/)
+await p.waitForTimeout(6000)
+dogrula(await p.locator('.geri-al').isVisible(), '"Geri al" odaktayken 5 saniye sonra da kaybolmadı')
+await p.keyboard.press('Enter')
+await bekle()
+await kaydet('Geri alındı, odak "Düzenle"de', /^Düzenle: Oturma/)
+dogrula(/Bilgi yok/.test(await rozet('oturma')), 'Önceki hâl geri geldi ("Bilgi yok")')
+
+n = await tabIle(/^Düzenle: Açıkta floresan/, 20, true)
+n = await tabIle(/^Evet$/, 3)
+await kaydet(`"Bu bilgi doğru mu?" Evet (${n} Tab)`, /^Evet$/)
+await p.keyboard.press('Enter')
+await bekle()
+dogrula(/Doğrulandı/.test(await rozet('acik_floresan')), 'İkinci bağımsız "Evet" ile "Doğrulandı"')
+await kaydet('Soru kalkınca odak kaybolmadı', /^Düzenle: Açıkta floresan/)
+
+n = await tabIle(/^Gürültülü$/, 30)
+await p.keyboard.press('Space')
+await bekle()
+await kaydet(`"Şu an nasıl?" Gürültülü (${n} Tab)`, /^Gürültülü$/)
+dogrula(/Şimdi: Gürültülü \(son 2 saatte 1 kişi\)/.test(await p.locator('[aria-labelledby="detay-ortam"]').textContent()), '"Şimdi: Gürültülü" satırı göründü')
+
+n = await tabIle(/^Evet$/, 60)
+const ziyarette = await p.evaluate(() => !!document.activeElement.closest('.ziyaret'))
+const onceki = await kaydet(`"Buraya gittin mi?" Evet (${n} Tab)`, /^Evet$/)
+dogrula(ziyarette && onceki.basili === 'true', 'Aynı bilgiye az önce verilen "Evet" burada da seçili')
+await p.keyboard.press('Tab')
+await p.keyboard.press('Enter')
+await bekle()
+dogrula(/Doğrusunu biliyorsan seç/.test(await canli()), `Cevap "Hayır"a çevrildi → "${await canli()}"`)
+await kaydet('Doğru seçenek için seçim açıldı, odak ilk seçenekte', /^Var$/)
+await p.keyboard.press('Escape')
+await bekle()
+await kaydet('Esc: seçim kapandı, odak aynı soruda', /^Evet$/)
+
+n = await tabIle(/^Çok kalabalıktı$/, 30)
+await p.keyboard.press('Space')
+await bekle()
+const cip = await kaydet(`Etiket seçildi (${n} Tab)`, /^Çok kalabalıktı$/)
+dogrula(cip.basili === 'true' && /Çok kalabalıktı \(1\)/.test(await p.locator('.son-etiketler').last().textContent()), 'Etiket basılı, "Son 7 günde" satırında')
+
+// Panel (aynı oturumdaki kayıtlar): sayfa yenilenmeden gidilir, çünkü örnek veri bellektedir.
+n = await tabIle(/^Ekip girişi$/, 40)
+await p.keyboard.press('Enter')
+await p.waitForTimeout(400)
+n = await tabIle(/^Son değişiklikler$/, 30)
 await p.keyboard.press('Enter')
 await p.waitForTimeout(300)
-await kaydet('Enter ile doğrulandı, odak sonuç mesajında', /Doğrulaman kaydedildi/)
-const satirSonra = await rozet()
-console.log(`   Açıkta floresan durumu: "${satirOnce}" → "${satirSonra}"`)
-if (!/Doğrulandı/.test(satirSonra)) hatalar.push('Doğrulama sonrası açıkta floresan bilgisi doğrulanmadı')
+await kaydet(`Panelde "Son değişiklikler" (${n} Tab)`, /^Son değişiklikler$/)
+n = await tabIle(/^Geri al: Çok kalabalıktı$/, 30)
+await kaydet(`Kayıtta "Geri al" (${n} Tab)`, /^Geri al: Çok kalabalıktı$/)
+await p.keyboard.press('Enter')
+await p.waitForTimeout(300)
+dogrula(/Geri alındı/.test(await p.locator('.topluluk-kaydi .basari-mesaji').textContent()), 'Panelden geri alındı')
 
 // ---------- Ekip paneli ----------
 console.log('\nEkip paneli')

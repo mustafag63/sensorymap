@@ -78,8 +78,9 @@ export default function ToplulukSaglayici({ mekanId = null, ilkSatir = null, chi
   const deger = useMemo(
     () => ({
       mekanId, acik, bildirim, odak, katkiYapildi, calistir,
-      ac: (satir) => {
-        setBildirim(null)
+      /** mesajKalsin: cevabın mesajı, doğrusunu seçmek için açılan seçimle birlikte görünür kalır. */
+      ac: (satir, mesajKalsin = false) => {
+        if (!mesajKalsin) setBildirim(null)
         setAcik(satir)
       },
       kapat: () => {

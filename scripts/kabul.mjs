@@ -94,6 +94,40 @@ for (const genislik of [375, 1280]) {
   await p.close()
 }
 
+// ---------- 3. Topluluk düzenlemesi: açık durumlar ----------
+console.log('\n# Topluluk düzenlemesi (açık seçim, mesaj, panel sekmeleri)')
+const axe = async (p, ad) => {
+  await p.addScriptTag({ content: AXE })
+  const ciddi = await p.evaluate(async () => (await window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } })).violations.filter((v) => ['critical', 'serious'].includes(v.impact)).map((v) => `${v.id}: ${v.nodes[0]?.target.join(' ')}`))
+  tamam(ciddi.length === 0, `${ad}: ${ciddi.join('; ') || 'ciddi ihlal yok'}`)
+  const g = await p.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth])
+  tamam(g[0] <= g[1], `${ad}: yatay taşma yok (${g[0]} ≤ ${g[1]})`)
+}
+for (const [genislik, yazi200] of [[320, false], [375, true], [1280, false]]) {
+  const p = await sayfaAc(genislik, yazi200)
+  const ad = `${genislik} px${yazi200 ? ', yazı %200' : ''}`
+  await git(p, '/mekan/1?f=basamaksiz,asansor')
+  const kucuk = await p.$$eval('.detay-sayfasi button, .ilk-katki-notu button', (l) => l.filter((b) => b.offsetParent && (b.getBoundingClientRect().height < 44 || b.getBoundingClientRect().width < 44)).map((b) => b.textContent))
+  tamam(kucuk.length === 0, `${ad}: bütün düğmeler ≥ 44×44 px${kucuk.length ? ` (küçük: ${kucuk.join(', ')})` : ''}`)
+  const oturma = p.locator('[aria-labelledby="detay-ortam"] [data-ozellik="oturma"]')
+  await oturma.getByRole('button', { name: /^Düzenle/ }).click()
+  await axe(p, `${ad}, açık seçim`)
+  await oturma.locator('.secenek[aria-pressed="false"]').first().click()
+  await p.waitForTimeout(200)
+  await p.locator('.su-an').getByRole('button', { name: 'Gürültülü' }).click()
+  await p.waitForTimeout(200)
+  await p.locator('.etiketler .secenek').first().click()
+  await p.waitForTimeout(200)
+  await axe(p, `${ad}, mesaj ve seçili düğmeler`)
+  await p.getByRole('link', { name: 'Ekip girişi' }).click()
+  for (const sekme of ['Son değişiklikler', 'Etiketler']) {
+    await p.getByRole('button', { name: sekme, exact: true }).click()
+    await p.waitForTimeout(250)
+    await axe(p, `${ad}, panel: ${sekme}`)
+  }
+  await p.close()
+}
+
 await tarayici.close()
 if (hatalar.length) {
   console.log(`\nHATALAR (${hatalar.length}):\n${hatalar.join('\n')}`)

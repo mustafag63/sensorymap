@@ -151,7 +151,7 @@ function KriterKopyalama({ mevcutId, kopyala }) {
         <div className="form-alani">
           <label htmlFor={`${kimlik}-kaynak`}>{P.kopyalaKaynak}</label>
           <select id={`${kimlik}-kaynak`} value={kaynakId} onChange={(e) => setKaynakId(e.target.value)} aria-describedby={`${kimlik}-ipucu`}>
-            <option value="">{METIN.bildirim.secin}</option>
+            <option value="">{METIN.panel.secin}</option>
             {adaylar.map((m) => (
               <option key={m.id} value={m.id}>
                 {`${m.ad} (${dizin.bina(m.bina_id)?.ad ?? ''}) – ${P.doluluk(doluluk(dizin.tanim, 'mekan', kayitSatirlari(dizin, 'mekan', m.id)))}`}
@@ -285,7 +285,7 @@ function KayitFormu({ tablo, mevcut, kaydedildi, varsayilanBina, kirliBildir }) 
         <div className="form-alani">
           <label htmlFor={`${kimlik}-bina`}>{METIN.panel.bina}</label>
           <select id={`${kimlik}-bina`} value={kayit.bina_id} onChange={alan('bina_id')} required>
-            <option value="">{METIN.bildirim.secin}</option>
+            <option value="">{METIN.panel.secin}</option>
             {dizin.binalar.map((b) => (
               <option key={b.id} value={b.id}>
                 {b.ad}
