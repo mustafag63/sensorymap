@@ -16,9 +16,14 @@ export function duzenlenebilirMi(kriter, nesne_turu, nesne_id, dizin) {
   return !!kriter?.duzenlenebilir && !ekipOlcumuVar(kriter.anahtar, nesne_turu, nesne_id, dizin)
 }
 
+/** Düzenlenebilen satırın anahtarı; değilse null (OzellikSatiri'nin `ac` değeri). */
+export function dokunmaAnahtari(dizin, { yer, nesne_turu, nesne_id, kriter }) {
+  return dizin.toplulukAcik && duzenlenebilirMi(kriter, nesne_turu, nesne_id, dizin) ? satirAnahtari(yer, nesne_turu, nesne_id, kriter.anahtar) : null
+}
+
 /**
- * Değerin altındaki soru: doğrulanmamış ve düzenlenebilir değerde "Bu bilgi doğru mu?"; düzenlemeye
- * kapalı değerde (sayı, saat, giriş türü) "Bu bilgi yanlış mı?". Ölçümde (dB) ve boş değerde soru yok.
+ * Değerin altındaki soru: doğrulanmamış ve düzenlenebilir değerde "Bu bilgi doğru mu?"; ekibin
+ * panelden düzenlemeye kapattığı kriterde "Bu bilgi yanlış mı?". Ölçümde (dB) ve boş değerde soru yok.
  * @returns {'dogru_mu' | 'yanlis_mi' | null}
  */
 export function soruTuru(kriter, alan, dizin) {

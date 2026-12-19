@@ -173,7 +173,7 @@ export const METIN = {
     ayniDeger: 'Bu bilgi zaten böyle; değişiklik yapılmadı.',
     geriAl: 'Geri al',
     geriAlindi: 'Geri alındı.',
-    dogruMu: 'Bu bilgi doğru mu?',
+    dogruMu: 'Doğru mu?',
     yanlisMi: 'Bu bilgi yanlış mı?',
     evet: 'Evet',
     hayir: 'Hayır',
@@ -205,6 +205,24 @@ export const METIN = {
       son: (liste) => `Son 7 günde: ${liste}`,
       eklendi: (e) => `“${e}” eklendi.`,
       kaldirildi: (e) => `“${e}” kaldırıldı.`,
+    },
+  },
+
+  // Sayısal bilgide kullanıcının seçtiği aralık (src/lib/aralik.js). sayi: birimli sayı ("1,3 cm", "%8").
+  aralik: {
+    sinir: {
+      '<=': (sayi) => (sayi.endsWith('cm') ? `${sayi}’ye kadar` : `en fazla ${sayi}`),
+      '<': (sayi) => (sayi.endsWith('cm') ? `${sayi}’den az` : `${sayi} altı`),
+      '>': (sayi) => (sayi.endsWith('cm') ? `${sayi}’den fazla` : `${sayi} üzeri`),
+      '>=': (sayi) => `${sayi} ve üzeri`,
+    },
+    adlar: {
+      esik_cm: { 0: 'Eşik yok', '<=': 'Alçak', '>': 'Yüksek' },
+      kapi_genisligi_cm: { '>=': 'Geniş', '<': 'Dar' },
+      rampa_genislik_cm: { '>=': 'Geniş', '<': 'Dar' },
+      rampa_egim_yuzde: { '<=': 'Hafif', '>': 'Dik' },
+      asansor_kapi_cm: { '>=': 'Geniş', '<': 'Dar' },
+      ic_kapi_cm: { '>=': 'Geniş', '<': 'Dar' },
     },
   },
 
@@ -341,6 +359,7 @@ export const METIN = {
     olcumZamani: 'Ölçüm zamanı',
     olcumCihazi: 'Ölçüm cihazı',
     cihazBilinmiyor: 'Belirtilmedi',
+    kayitliAralik: (a) => `Kullanıcı aralık seçti: ${a}. Ölçtüğünüz sayıyı yazarsanız onun yerine geçer.`,
     kaydet: 'Kaydet',
     konumGerekli: 'Konum seçin.',
     adGerekli: 'Ad girin.',
@@ -548,7 +567,11 @@ export const METIN = {
       bagliDegerler: 'Gösterilecek değerler',
       olcum: 'Ölçüm zamanı ve cihazı tutulur (gürültü gibi)',
       yalnizEkip: 'Yalnızca ekip girer (kullanıcı değiştiremez ve oylayamaz)',
-      duzenlenebilir: 'Kullanıcılar mekân sayfasında değiştirebilir (yalnızca seçenekli kriterler)',
+      duzenlenebilir: 'Kullanıcılar mekân sayfasında değiştirebilir',
+      hazir: 'Kullanıcının seçebileceği yanıtlar',
+      hazirIpucu: 'Her satıra bir yanıt yazın (2–6). Kullanıcı metin yazmaz, bunlardan birini seçer.',
+      hazirSayi: (liste) => `Kullanıcı sayı yazmaz, aralık seçer: ${liste}.`,
+      hazirSayiYok: 'Kullanıcıya açmak için önerilen en az ya da en fazla değeri girin; aralıklar bu sınırdan üretilir.',
       duzenlenebilirRozet: 'Herkes düzenler',
       kilitliNeden: 'Kilitli:',
       // Filtreler
@@ -589,7 +612,7 @@ export const METIN = {
       kimBilinmiyor: 'Ekip üyesi',
       ornekKim: 'Örnek mod',
       alanAdi: {
-        etiket: 'ad', aciklama: 'açıklama', nesne: 'nesne', grup: 'grup', tip: 'tip', secenekler: 'seçenekler', birim: 'birim',
+        etiket: 'ad', aciklama: 'açıklama', nesne: 'nesne', grup: 'grup', tip: 'tip', secenekler: 'seçenekler', hazirSecenekler: 'hazır seçenekler', birim: 'birim',
         uygun: 'önerilen sınır', bagli: 'bağlı alan', olcum: 'ölçüm', yalnizEkip: 'yalnızca ekip', duzenlenebilir: 'kullanıcı değiştirebilir', itiraz: 'itiraz edilen bilgi', kartta: 'kartta göster',
         temel: 'temel', sira: 'sıra', seviye: 'seviye', kosullar: 'koşullar',
       },
@@ -628,6 +651,7 @@ export const METIN = {
     secenekEtiketi: 'Her seçeneğin 1–120 karakterlik bir etiketi olmalı.',
     secenekTekrar: (d) => `“${d}” seçenek değeri birden fazla kez geçiyor.`,
     sinirTip: 'Önerilen sınır yalnızca sayısal kriterde kullanılabilir.',
+    hazirSecenekler: 'Hazır seçenekler 2 ile 6 arasında, birbirinden farklı ve en fazla 200 karakter olmalı.',
     sinirSira: 'Önerilen en az, önerilen en fazladan büyük olamaz.',
     bagliGecersiz: 'Bağlı olduğu alan aynı nesnede, aktif ve seçenekli bir kriter olmalı; istenen değerler onun seçeneklerinden olmalı.',
     sistemArsiv: (e) => `“${e}” bir sistem kriteri; arşivlenemez.`,

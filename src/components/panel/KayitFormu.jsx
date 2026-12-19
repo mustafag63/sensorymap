@@ -194,6 +194,7 @@ function KayitFormu({ tablo, mevcut, kaydedildi, varsayilanBina, kirliBildir }) 
   const [hata, setHata] = useState(null)
   const [kriterMesaji, setKriterMesaji] = useState('')
   const [kaydediliyor, setKaydediliyor] = useState(false)
+  const turKayitta = !mevcut || !tanim.kriterBul('mekan_turu')
   const alan = (ad) => (e) => setKayit({ ...kayit, [ad]: e.target.value })
   const seciliBina = nesne ? dizin.bina(Number(kayit.bina_id)) : null
 
@@ -297,16 +298,17 @@ function KayitFormu({ tablo, mevcut, kaydedildi, varsayilanBina, kirliBildir }) 
 
       {tablo === 'mekanlar' && (
         <>
-          <div className="form-alani">
+          {/* Kayıtlı mekânın türü aşağıda, diğer kriterler gibi düzenlenir (mekan_turu). */}
+          {turKayitta && <div className="form-alani">
             <label htmlFor={`${kimlik}-tur`}>{METIN.panel.tur}</label>
             <select id={`${kimlik}-tur`} value={kayit.tur} onChange={alan('tur')}>
-              {MEKAN_TURLERI.map((t) => (
+              {(tanim.kriterBul('mekan_turu')?.secenekler ?? MEKAN_TURLERI).map((t) => (
                 <option key={t.deger} value={t.deger}>
                   {t.etiket}
                 </option>
               ))}
             </select>
-          </div>
+          </div>}
           <div className="form-alani">
             <label htmlFor={`${kimlik}-kat`}>{METIN.panel.kat}</label>
             <input id={`${kimlik}-kat`} type="number" min="-5" max="50" step="1" value={kayit.kat} onChange={alan('kat')} />
@@ -363,7 +365,7 @@ function KayitFormu({ tablo, mevcut, kaydedildi, varsayilanBina, kirliBildir }) 
             {kriterMesaji}
           </p>
           {GRUPLAR.map((grup) => {
-            const liste = tanim.nesneKriterleri(nesne, grup)
+            const liste = tanim.nesneKriterleri(nesne, grup).filter((k) => k.anahtar !== 'mekan_turu' || !turKayitta)
             if (liste.length === 0) return null
             const grupDegisen = liste.filter((k) => degisenKriterler.includes(k.anahtar)).length
             return (

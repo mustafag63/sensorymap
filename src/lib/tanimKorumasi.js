@@ -3,6 +3,7 @@
 // örnek veri modunda aynı davranışı sağlar ve panelde kilitli alanların nedenini gösterir.
 // Tüm denetimler JS biçimindeki tanımlarla çalışır (bkz. tanimDonustur.js).
 import { METIN } from '../sabitler.js'
+import { ARALIK_DESENI } from './aralik.js'
 import { SISTEM_KRITERLERI } from './tanimlar.js'
 
 const M = METIN.koruma
@@ -113,6 +114,11 @@ export function kriterDenetle(eski, yeni, { kriterler, filtreler, degerSayisi })
   if (yeni.uygun && (yeni.uygun.enAz != null || yeni.uygun.enFazla != null)) {
     if (yeni.tip !== 'sayi') return M.sinirTip
     if (yeni.uygun.enAz != null && yeni.uygun.enFazla != null && yeni.uygun.enAz > yeni.uygun.enFazla) return M.sinirSira
+  }
+  const hazir = yeni.hazirSecenekler
+  if (hazir) {
+    const bicim = (s) => (yeni.tip === 'sayi' ? ARALIK_DESENI.test(s) : s.trim().length >= 1 && s.length <= 200)
+    if (yeni.tip === 'secim' || hazir.length < 2 || hazir.length > 6 || new Set(hazir).size !== hazir.length || !hazir.every(bicim)) return M.hazirSecenekler
   }
   if (yeni.bagli && yeni.aktif !== false) {
     const ust = kriterler.find((k) => k.anahtar === yeni.bagli.alan)

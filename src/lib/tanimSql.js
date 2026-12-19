@@ -1,5 +1,5 @@
 // kriterler.js'deki başlangıç tanımlarından SQL üretir (scripts/tanim-sql-olustur.mjs ve testler kullanır).
-import { FILTRELER, KRITERLER } from '../data/kriterler.js'
+import { FILTRELER, KRITERLER, SONRADAN_EKLENEN_KRITERLER } from '../data/kriterler.js'
 import { filtreSatira, kriterSatira } from './tanimDonustur.js'
 
 const SQL_SAYI = (v) => (v == null ? 'null' : String(v))
@@ -23,7 +23,7 @@ function ekle(tablo, sutunlar, satirlar) {
   return `insert into public.${tablo} (${sutunlar.map(([ad]) => ad).join(', ')}) values\n${degerler};`
 }
 
-export function tanimBloklari({ kriterler = KRITERLER, filtreler = FILTRELER } = {}) {
+export function tanimBloklari({ kriterler = KRITERLER.filter((k) => !SONRADAN_EKLENEN_KRITERLER.includes(k.anahtar)), filtreler = FILTRELER } = {}) {
   const kSatirlari = kriterler.map(kriterSatira)
   const fSatirlari = filtreler.map(filtreSatira)
 

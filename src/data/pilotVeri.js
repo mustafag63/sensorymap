@@ -23,6 +23,7 @@ const yer = (satir, sutun, dy = 0, dx = 0) => [
 ]
 const TAHMINI = 'Konum tahmini; panelden düzeltilecek.'
 
+// Tür 'diger' olan spor salonu ve koridorları migration 20261219180000 'spor' / 'koridor' yapar.
 const binaTanimlari = [
   { ad: 'Kampüs dış alanı', konum: yer(0, 0), girisler: ['Erkilet güvenlik girişi', 'Sümer güvenlik girişi'], mekanlar: [] },
   { ad: 'Laboratuvar Binası', konum: yer(0, 1), girisler: ['Ana giriş'], mekanlar: [['Lab koridorları / asansör holü', 'diger', 0]] },

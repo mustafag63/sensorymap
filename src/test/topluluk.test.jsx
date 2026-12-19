@@ -6,6 +6,7 @@ import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import VeriSaglayici from '../components/VeriSaglayici.jsx'
 import { dizinOlustur } from '../lib/dizin.js'
+import { eslesmeDizini, secilebilirler } from '../lib/aralik.js'
 import { mekanEslesmesi } from '../lib/eslesme.js'
 import { duzenlemeYamasi, oyYamasi, ziyaretCevabi, ziyaretSorulari } from '../lib/topluluk.js'
 import * as kaynak from '../lib/veri.js'
@@ -158,7 +159,7 @@ describe('doğrulanmamış değer asla "Uygun"a katkı vermez', () => {
     const uygun = new Set()
     for (const m of d.mekanlar)
       for (const f of d.tanim.filtreler)
-        if (mekanEslesmesi(m, [f.anahtar], d, d.tanim).detay[0].sonuc === 'saglar') uygun.add(`${m.id}:${f.anahtar}`)
+        if (mekanEslesmesi(m, [f.anahtar], eslesmeDizini(d), d.tanim).detay[0].sonuc === 'saglar') uygun.add(`${m.id}:${f.anahtar}`)
     return uygun
   }
   const yalnizDogrulanmis = (veri) => ({ ...veri, alanlar: veri.alanlar.filter((a) => a.durum === 'dogrulanmis') })
@@ -174,14 +175,14 @@ describe('doğrulanmamış değer asla "Uygun"a katkı vermez', () => {
     let sayi = 0
     for (const k of d.tanim.kriterler.filter((x) => x.duzenlenebilir)) {
       for (const n of k.nesne === 'giris' ? d.girisler : d.mekanlar) {
-        for (const s of k.secenekler) {
+        for (const s of secilebilirler(k)) {
           const h = { nesne_turu: k.nesne, nesne_id: n.id, alan_adi: k.anahtar }
-          const yeni = duzenlemeYamasi(h, s.deger)(veri)
-          denetle(yeni, `${k.anahtar}=${s.deger}`)
-          denetle(oyYamasi(h, true)(yeni), `${k.anahtar}=${s.deger} + Evet`)
+          const yeni = duzenlemeYamasi(h, s)(veri)
+          denetle(yeni, `${k.anahtar}=${s}`)
+          denetle(oyYamasi(h, true)(yeni), `${k.anahtar}=${s} + Evet`)
           // Eksik kalan diğer bilgiler doğrulanmış olsa bile yeni değer tek başına Uygun yapamaz.
           const oncesi = saglayan({ ...veri, alanlar: veri.alanlar.filter((a) => !(a.nesne_turu === h.nesne_turu && a.nesne_id === h.nesne_id && a.alan_adi === h.alan_adi)) })
-          for (const u of saglayan(yeni)) expect(oncesi.has(u), `${k.anahtar}=${s.deger}: ${u}`).toBe(true)
+          for (const u of saglayan(yeni)) expect(oncesi.has(u), `${k.anahtar}=${s}: ${u}`).toBe(true)
           sayi++
         }
       }

@@ -110,10 +110,10 @@ describe('sayılar', () => {
     ])
     const t = tumBilgiler(mekan, dizin)
     // giriş başına 5 temel (giriş türü, basamaksız, eşik, kapı genişliği, rampa) × 2 giriş + 1 (kapı tipi)
-    // + mekân fiziksel temel: asansör, çalışıyor (asansör bilinmiyor → bağlı alan görünür) = 2
+    // + mekân fiziksel temel: asansör, çalışıyor (asansör bilinmiyor → bağlı alan görünür) = 2, + mekân türü = 1
     // + duyusal temel: gürültü, ışık, floresan, oturma = 4, + müzik = 1
     expect(t.girisler.map((g) => g.kriterler.temel.length + g.kriterler.diger.length)).toEqual([6, 5])
-    expect(t.satir).toBe(11 + 2 + 5)
+    expect(t.satir).toBe(11 + 3 + 5)
   })
 })
 

@@ -1,6 +1,7 @@
 // Örnek modda topluluk düzenlemesi: migration 20261219120000_topluluk.sql ile aynı kurallar, bellekte.
 // (SQL karşılığı olan işlev adları yorumlarda.) Testler: ornek.test.js ↔ supabase/tests/senaryolar.sql.
 import { ETIKETLER } from '../../data/etiketler.js'
+import { secenegi, secilebilirler } from '../aralik.js'
 
 const DK = 60 * 1000
 const SAAT = 60 * DK
@@ -181,13 +182,20 @@ export function toplulukKur({ db, yeniId, anonimKimlik, hata, tanim, nesneVar, a
       const ben = anonimKimlik()
       const t = tanim()
       if (!t.gecerliDeger(nesne_turu, alan_adi, deger)) throw hata('gecersizDeger')
-      if (!t.kriterBul(alan_adi).duzenlenebilir) throw hata('duzenlemeKapali')
+      const k = t.kriterBul(alan_adi)
+      if (!k.duzenlenebilir) throw hata('duzenlemeKapali')
+      if (!secilebilirler(k).includes(deger)) throw hata('gecersizDeger') // sayı ve metin yazılamaz
       if (!nesneVar(nesne_turu, nesne_id)) throw hata('kayitYok')
       const yer = { nesne_turu, nesne_id, alan_adi }
       if (ekipOlcumuVar(yer)) throw hata('ekipOlctu')
-      const a = alanBul(nesne_turu, nesne_id, alan_adi)
+      let a = alanBul(nesne_turu, nesne_id, alan_adi)
       if ((a?.surum ?? 0) !== (surum ?? 0)) throw hata('azOnceDegisti')
-      if (a?.deger === deger) return { degisti: false, surum: a.surum }
+      if (alan_adi === 'mekan_turu' && a?.deger == null) {
+        const m = db.mekanlar.find((x) => x.id === nesne_id)
+        a = { ...a, deger: m.tur, durum: 'dogrulanmis', guncelleme: m.olusturma }
+      }
+      // Ekibin kesin sayısı seçilen aralığın içindeyse değer zaten aynıdır; sayı korunur.
+      if (secenegi(k, a?.deger) === deger) return { degisti: false, surum: a.surum ?? 0 }
       hizKontrol(ben, 'duzenleme')
       const dogrulanmisti = a?.durum === 'dogrulanmis'
       const yeniSurum = (a?.surum ?? 0) + 1

@@ -1,6 +1,7 @@
 import { Suspense, lazy, useMemo, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { useVeri } from '../lib/veriBaglami.js'
+import { eslesmeDizini } from '../lib/aralik.js'
 import { sonuclariGrupla } from '../lib/eslesme.js'
 import { sonuclariSirala } from '../lib/ihtiyac.js'
 import { mekanAra } from '../lib/arama.js'
@@ -82,7 +83,7 @@ export default function BulSayfasi() {
   }
 
   const gruplar = useMemo(
-    () => (dizin && filtreler.length > 0 ? sonuclariSirala(sonuclariGrupla(bulunan, filtreler, dizin, dizin.tanim)) : null),
+    () => (dizin && filtreler.length > 0 ? sonuclariSirala(sonuclariGrupla(bulunan, filtreler, eslesmeDizini(dizin), dizin.tanim)) : null),
     [dizin, bulunan, filtreler],
   )
   // Haritadaki işaretçiler ve alt sayfa için: mekân → { sonuc, ozet }.

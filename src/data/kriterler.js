@@ -6,13 +6,18 @@
 //  - tanım tabloları henüz yoksa (migration uygulanmadan) sitenin yedeğidir.
 // Arayüz tanımlara src/lib/tanimlar.js (dizin.tanim) üzerinden erişir.
 
+import { sinirinDisinda } from '../lib/aralik.js'
+
 const s = (deger, etiket) => ({ deger, etiket })
 
+// Mekân türü: 2026-12-19'dan beri kriter gibi yönetilir (mekan_turu). Satırı olmayan mekânda mekanlar.tur geçerlidir.
 export const MEKAN_TURLERI = [
   s('kutuphane', 'Kütüphane'),
+  s('calisma_salonu', 'Çalışma alanı'),
   s('yemekhane', 'Yemekhane'),
-  s('calisma_salonu', 'Çalışma salonu'),
   s('kafe', 'Kafe'),
+  s('spor', 'Spor alanı'),
+  s('koridor', 'Koridor'),
   s('diger', 'Diğer'),
 ]
 
@@ -38,6 +43,8 @@ const ASANSOR_VARSA = { alan: 'asansor_var', degerler: ['var'] }
 // uygun: { enAz } ya da { enFazla } → kartta sınır dışı değere uyarı.
 // bagli: üst alan bu değerlerden biri değilse (ör. rampa yok) kartta gizlenir.
 // yalnizEkip: yalnızca ekip girer; kullanıcı düzenleyemez ve oylayamaz (veritabanı da reddeder).
+// hazirSecenekler: sayı ve metinde kullanıcının seçebildiği değerler (aralıklar: src/lib/aralik.js).
+//   Sayıda kriterin `uygun` sınırıyla aynı sınırı kullanır; kullanıcı hiçbir yerde sayı yazmaz.
 // kartta: false → değer kartta satır olarak gösterilmez (ör. dB sayısı; SPEC §7 "sayı değil aralık").
 const KRITER_LISTESI = [
   // §2.1 Giriş kriterleri (fiziksel)
@@ -49,18 +56,21 @@ const KRITER_LISTESI = [
     anahtar: 'basamaksiz', nesne: 'giris', grup: 'fiziksel', etiket: 'Basamaksız giriş', tip: 'secim', secenekler: VAR_YOK,
     aciklama: 'Kapıya kadar basamak yok ve eşik en fazla 1,3 cm.',
   },
-  { anahtar: 'esik_cm', nesne: 'giris', grup: 'fiziksel', etiket: 'Eşik yüksekliği', tip: 'sayi', birim: 'cm', uygun: { enFazla: 1.3 } },
-  { anahtar: 'kapi_genisligi_cm', nesne: 'giris', grup: 'fiziksel', etiket: 'Kapı net genişliği', tip: 'sayi', birim: 'cm', uygun: { enAz: 90 } },
+  { anahtar: 'esik_cm', nesne: 'giris', grup: 'fiziksel', etiket: 'Eşik yüksekliği', tip: 'sayi', birim: 'cm', uygun: { enFazla: 1.3 }, hazirSecenekler: ['0', '<=1.3', '>1.3'] },
+  { anahtar: 'kapi_genisligi_cm', nesne: 'giris', grup: 'fiziksel', etiket: 'Kapı net genişliği', tip: 'sayi', birim: 'cm', uygun: { enAz: 90 }, hazirSecenekler: ['>=90', '<90'] },
   { anahtar: 'kapi_tipi', nesne: 'giris', grup: 'fiziksel', etiket: 'Kapı tipi', tip: 'secim', secenekler: [s('otomatik', 'Otomatik'), s('elle', 'Elle açılan')] },
   { anahtar: 'kapi_acilma', nesne: 'giris', grup: 'fiziksel', etiket: 'Kapının açılması', tip: 'secim', secenekler: [s('kolay', 'Kolay'), s('agir', 'Ağır')] },
-  { anahtar: 'acik_saatler', nesne: 'giris', grup: 'fiziksel', etiket: 'Açık olduğu saatler', tip: 'metin' },
+  { anahtar: 'acik_saatler', nesne: 'giris', grup: 'fiziksel', etiket: 'Açık olduğu saatler', tip: 'metin',
+    hazirSecenekler: ['Yalnızca hafta içi', 'Hafta içi ve hafta sonu', 'Her zaman (24 saat)'],
+  },
   { anahtar: 'rampa_var', nesne: 'giris', grup: 'fiziksel', etiket: 'Rampa', tip: 'secim', secenekler: VAR_YOK },
   {
     anahtar: 'rampa_genislik_cm', nesne: 'giris', grup: 'fiziksel', etiket: 'Rampa genişliği', tip: 'sayi', birim: 'cm',
-    uygun: { enAz: 100 }, bagli: RAMPA_VARSA,
+    uygun: { enAz: 100 }, bagli: RAMPA_VARSA, hazirSecenekler: ['>=100', '<100'],
   },
   {
     anahtar: 'rampa_egim_yuzde', nesne: 'giris', grup: 'fiziksel', etiket: 'Rampa eğimi', tip: 'sayi', birim: '%', bagli: RAMPA_VARSA,
+    hazirSecenekler: ['<=8', '>8'],
     aciklama: 'Yükseklik 15 cm’e kadar en fazla %8; daha yüksekte %7–%5.',
   },
 
@@ -78,12 +88,14 @@ const KRITER_LISTESI = [
     secenekler: [s('uygun', 'Uygun'), s('uygun_degil', 'Uygun değil')],
     aciklama: 'Uygun: kabin en az 110 × 140 cm, kapı en az 90 cm (TS EN 81-70).',
   },
-  { anahtar: 'asansor_kabin', nesne: 'mekan', grup: 'fiziksel', etiket: 'Asansör kabin ölçüsü (cm)', tip: 'metin', bagli: ASANSOR_VARSA },
+  { anahtar: 'asansor_kabin', nesne: 'mekan', grup: 'fiziksel', etiket: 'Asansör kabin ölçüsü (cm)', tip: 'metin', bagli: ASANSOR_VARSA,
+    hazirSecenekler: ['110 × 140 cm ya da daha büyük', '110 × 140 cm’den küçük'],
+  },
   {
     anahtar: 'asansor_kapi_cm', nesne: 'mekan', grup: 'fiziksel', etiket: 'Asansör kapı genişliği', tip: 'sayi', birim: 'cm',
-    uygun: { enAz: 90 }, bagli: ASANSOR_VARSA,
+    uygun: { enAz: 90 }, bagli: ASANSOR_VARSA, hazirSecenekler: ['>=90', '<90'],
   },
-  { anahtar: 'ic_kapi_cm', nesne: 'mekan', grup: 'fiziksel', etiket: 'Mekân kapısı net genişliği', tip: 'sayi', birim: 'cm', uygun: { enAz: 90 } },
+  { anahtar: 'ic_kapi_cm', nesne: 'mekan', grup: 'fiziksel', etiket: 'Mekân kapısı net genişliği', tip: 'sayi', birim: 'cm', uygun: { enAz: 90 }, hazirSecenekler: ['>=90', '<90'] },
   { anahtar: 'erisilebilir_wc', nesne: 'mekan', grup: 'fiziksel', etiket: 'Erişilebilir tuvalet (aynı katta)', tip: 'secim', secenekler: VAR_YOK },
 
   // §2.3 Mekân kriterleri, duyusal
@@ -114,7 +126,11 @@ const KRITER_LISTESI = [
   },
   { anahtar: 'sessiz_alan', nesne: 'mekan', grup: 'duyusal', etiket: 'Ayrı sessiz köşe/oda', tip: 'secim', secenekler: VAR_YOK },
   { anahtar: 'alternatif_oturma', nesne: 'mekan', grup: 'duyusal', etiket: 'Alternatif oturma alanı', tip: 'secim', secenekler: VAR_YOK },
+
+  // Migration 20261219180000 ile eklendi; başlangıç tanımlarında (20261204120000) yoktur.
+  { anahtar: 'mekan_turu', nesne: 'mekan', grup: 'fiziksel', etiket: 'Mekân türü', tip: 'secim', secenekler: MEKAN_TURLERI, sira: 105 },
 ]
+export const SONRADAN_EKLENEN_KRITERLER = ['mekan_turu']
 
 // §4 Filtreler. `kosullar` alternatiflerin listesidir (VEYA); her alternatif koşulların
 // listesidir (VE). Seçilen filtreler kendi aralarında VE ile birleşir.
@@ -150,45 +166,32 @@ const FILTRE_LISTESI = [
 // Panelde ve kartta önce gösterilen kriterler: filtrelerin kullandıkları + giriş türü, kapı genişliği, eşik.
 export const TEMEL_KRITERLER = [
   'giris_turu', 'basamaksiz', 'esik_cm', 'kapi_genisligi_cm', 'rampa_var',
-  'asansor_var', 'asansor_calisiyor', 'gurultu_yogun', 'gurultu_yogun_db', 'baskin_isik', 'acik_floresan', 'oturma',
-]
-
-// Kullanıcının mekân sayfasında tek dokunuşla değiştirebildiği kriterler (yalnızca seçenekliler; sayılar,
-// saatler ve giriş türü kapalı). Canlıda kriter_tanimlari.kullanici_duzenleyebilir, panelden yönetilir.
-export const DUZENLENEBILIR_KRITERLER = [
-  'basamaksiz', 'rampa_var', 'kapi_tipi', 'kapi_acilma',
-  'asansor_var', 'asansor_calisiyor', 'asansor_tekerlekli', 'erisilebilir_wc', 'gurultu_yogun', 'gurultu_sakin',
-  'muzik', 'baskin_isik', 'acik_floresan', 'oturma', 'mobilya_duzeni', 'sessiz_alan', 'alternatif_oturma',
+  'asansor_var', 'asansor_calisiyor', 'gurultu_yogun', 'gurultu_yogun_db', 'baskin_isik', 'acik_floresan', 'oturma', 'mekan_turu',
 ]
 
 // Tanım tablolarının sütunlarına karşılık gelen tam biçim (aktif, sıra, temel …).
 // sira 10'ar artar; araya ekleme ve yer değiştirme kolay olsun.
+// duzenlenebilir: ekibin dB ölçümü dışındaki her kriter kullanıcıya açıktır. Canlıda
+// kriter_tanimlari.kullanici_duzenleyebilir, panelden yönetilir.
 export const KRITERLER = KRITER_LISTESI.map((k, i) => ({
-  aciklama: null, birim: null, uygun: null, bagli: null, olcum: false, yalnizEkip: false, kartta: true, secenekler: null,
+  aciklama: null, birim: null, uygun: null, bagli: null, olcum: false, yalnizEkip: false, kartta: true, secenekler: null, hazirSecenekler: null,
   ...k,
   temel: TEMEL_KRITERLER.includes(k.anahtar),
-  duzenlenebilir: DUZENLENEBILIR_KRITERLER.includes(k.anahtar),
+  duzenlenebilir: !k.yalnizEkip,
   aktif: true,
-  sira: (i + 1) * 10,
+  sira: k.sira ?? (i + 1) * 10,
 }))
 
 export const FILTRELER = FILTRE_LISTESI.map((f, i) => ({ aciklama: null, olcum: null, ...f, aktif: true, sira: (i + 1) * 10 }))
-
-export function mekanTuruEtiketi(tur) {
-  return MEKAN_TURLERI.find((t) => t.deger === tur)?.etiket ?? tur
-}
 
 export function olcumCihaziEtiketi(cihaz) {
   return OLCUM_CIHAZLARI.find((c) => c.deger === cihaz)?.etiket ?? null
 }
 
-/** Sayısal değer önerilen sınırın dışındaysa { enAz } ya da { enFazla } döner, değilse null. */
+/** Sayı ya da aralığın tamamı önerilen sınırın dışındaysa { enAz } ya da { enFazla } döner, değilse null. */
 export function sinirDisi(kriter, deger) {
   if (!kriter.uygun || deger == null || deger === '') return null
-  const n = Number(deger)
-  if (kriter.uygun.enAz != null && n < kriter.uygun.enAz) return { enAz: kriter.uygun.enAz }
-  if (kriter.uygun.enFazla != null && n > kriter.uygun.enFazla) return { enFazla: kriter.uygun.enFazla }
-  return null
+  return sinirinDisinda(kriter.uygun, deger)
 }
 
 /**

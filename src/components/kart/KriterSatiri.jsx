@@ -2,6 +2,7 @@ import { olcumCihaziEtiketi, sinirDisi } from '../../data/kriterler.js'
 import { useVeri } from '../../lib/veriBaglami.js'
 import { durumu } from '../../lib/dizin.js'
 import { degerKaynagi } from '../../lib/kartOzeti.js'
+import { dokunmaAnahtari } from '../../lib/topluluk.js'
 import { gorunenDeger } from '../../lib/gorunenDeger.js'
 import { METIN, kisaTarih, tarihMetni } from '../../sabitler.js'
 import Ikon from '../Ikon.jsx'
@@ -20,7 +21,8 @@ export function Kaynak({ alan }) {
  * notlar: METIN.kart.gurultuNot anahtarları (yoğun saat gürültüsü için ±3 dB notları).
  */
 export default function KriterSatiri({ kriter, alan, yer, nesne_turu, nesne_id, ek = null, notlar = [] }) {
-  const { tanim } = useVeri().dizin
+  const { dizin } = useVeri()
+  const { tanim } = dizin
   const { degerMetni } = tanim
   const sinir = sinirDisi(kriter, alan?.deger)
   const cihaz = olcumCihaziEtiketi(alan?.olcum_cihazi)
@@ -32,6 +34,7 @@ export default function KriterSatiri({ kriter, alan, yer, nesne_turu, nesne_id, 
       deger={alan?.deger != null ? gorunenDeger(tanim, kriter.anahtar, alan.deger) : null}
       durum={durumu(alan)}
       uzun={kriter.tip === 'metin'}
+      ac={dokunmaAnahtari(dizin, { yer, nesne_turu, nesne_id, kriter })}
     >
       {sinir && (
         <p className="kriter-uyari">

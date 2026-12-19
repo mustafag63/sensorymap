@@ -117,9 +117,27 @@ describe('örnek kaynak: düzenleme ve oy kuralları', () => {
     await expect(duzenle(yer('mekan', 5, 'gun_isigi'), 'var')).rejects.toThrow()
   })
 
-  it('sayısal alanlar düzenlemeye kapalı', async () => {
-    await expect(duzenle(yer('giris', 4, 'kapi_genisligi_cm'), '90')).rejects.toThrow(/buradan değiştirilemez/)
-    await expect(duzenle(yer('mekan', 5, 'gurultu_yogun_db'), '45')).rejects.toThrow()
+  it('sayı ve metin yazılamaz, hazır seçenekten seçilir; dB kapalı', async () => {
+    await expect(duzenle(yer('giris', 4, 'kapi_genisligi_cm'), '90')).rejects.toThrow('Geçersiz değer.')
+    await expect(duzenle(yer('giris', 4, 'acik_saatler'), '08-22')).rejects.toThrow('Geçersiz değer.')
+    await expect(duzenle(yer('mekan', 5, 'gurultu_yogun_db'), '45')).rejects.toThrow(/buradan değiştirilemez/)
+    expect((await duzenle(yer('giris', 4, 'kapi_genisligi_cm'), '>=90')).degisti).toBe(true)
+    expect(await alan('giris', 4, 'kapi_genisligi_cm')).toMatchObject({ deger: '>=90', durum: 'teyitsiz' })
+  })
+
+  it('ekibin kesin sayısı seçilen aralıktaysa değişmez; farklı aralık doğrulanmış sayıyı "önceki" yapar', async () => {
+    kullanici(8)
+    expect((await duzenle(yer('giris', 1, 'esik_cm'), '<=1.3')).degisti).toBe(false)
+    expect(await alan('giris', 1, 'esik_cm')).toMatchObject({ deger: '1', durum: 'dogrulanmis' })
+    expect((await duzenle(yer('giris', 1, 'esik_cm'), '>1.3')).degisti).toBe(true)
+    expect(await alan('giris', 1, 'esik_cm')).toMatchObject({ deger: '>1.3', durum: 'teyitsiz', onceki_deger: '1' })
+  })
+
+  it('mekân türü: satır yokken mekanlar.tur önceki doğrulanmış bilgi olur', async () => {
+    kullanici(8)
+    expect((await duzenle(yer('mekan', 4, 'mekan_turu'), 'kafe')).degisti).toBe(false)
+    expect((await duzenle(yer('mekan', 4, 'mekan_turu'), 'spor')).degisti).toBe(true)
+    expect(await alan('mekan', 4, 'mekan_turu')).toMatchObject({ deger: 'spor', durum: 'teyitsiz', onceki_deger: 'kafe' })
   })
 
   it('ekip dB ölçünce yoğun saat gürültüsü düzenlenemez ve oylanamaz; "Şu an nasıl?" açık kalır', async () => {
@@ -238,9 +256,9 @@ describe('örnek kaynak: kriter ve filtre tanımları (migration 20261204120000 
   const yeniKriter = { anahtar: 'kapi_tutamagi', nesne: 'giris', grup: 'fiziksel', etiket: 'Kapı tutamağı', tip: 'secim',
     secenekler: [{ deger: 'var', etiket: 'Var' }, { deger: 'yok', etiket: 'Yok' }], sira: 105 }
 
-  it('başlangıçta 27 kriter ve 8 filtre gelir', async () => {
+  it('başlangıçta 28 kriter ve 8 filtre gelir', async () => {
     const { k, f } = await tanimlar()
-    expect(k).toHaveLength(27)
+    expect(k).toHaveLength(28)
     expect(f).toHaveLength(8)
   })
 

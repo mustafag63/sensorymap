@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import { OLCUM_CIHAZLARI, sinirDisi } from '../../data/kriterler.js'
 import { useVeri } from '../../lib/veriBaglami.js'
+import { aralikMi } from '../../lib/aralik.js'
 import { bosSatir, satiriTemizle } from '../../lib/panelKriter.js'
 import Ikon from '../Ikon.jsx'
 import { METIN } from '../../sabitler.js'
@@ -49,7 +50,7 @@ export default function KriterDuzenleyici({ kriter, satir, degistir, kayitliDuru
           min="0"
           max="999"
           step="0.01"
-          value={satir.deger}
+          value={aralikMi(satir.deger) ? '' : satir.deger}
           onChange={(e) => guncelle({ deger: e.target.value })}
         />
         <span className="birim" aria-hidden="true">
@@ -105,6 +106,7 @@ export default function KriterDuzenleyici({ kriter, satir, degistir, kayitliDuru
           {kriter.aciklama}
         </p>
       )}
+      {kriter.tip === 'sayi' && aralikMi(satir.deger) && <p className="ipucu">{P.kayitliAralik(degerMetni(kriter.anahtar, satir.deger))}</p>}
       {sinir && (
         <p id={`${kimlik}-sinir`} className="kriter-uyari">
           <Ikon ad="uyari" />

@@ -1,5 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
+import { aralikMetni, araliklariUret } from '../../lib/aralik.js'
 import { kriterKaydet, tanimlariSirala } from '../../lib/veri.js'
+import { birimliSayi } from '../../lib/tanimlar.js'
 import { useVeri } from '../../lib/veriBaglami.js'
 import { anahtarUret, degerUret, kriterDenetle, kriterKilitleri, kriteriKullananFiltreler, siraDegisimi } from '../../lib/tanimKorumasi.js'
 import Ikon from '../Ikon.jsx'
@@ -25,15 +27,20 @@ function temizle(t) {
   const sayi = (x) => (x === '' || x == null ? null : Number(x))
   const enAz = sayi(t.uygun?.enAz)
   const enFazla = sayi(t.uygun?.enFazla)
+  const uygun = t.tip === 'sayi' && (enAz != null || enFazla != null) ? { ...(enAz != null && { enAz }), ...(enFazla != null && { enFazla }) } : null
+  // Sayıda aralıklar önerilen sınırdan üretilir (sınır yoksa tanımdaki kalır); metinde satır satır yazılır.
+  const hazir = { sayi: araliklariUret(uygun) ?? t.hazirSecenekler, metin: t.hazirSecenekler?.map((s) => s.trim()).filter(Boolean) }[t.tip]
+  const hazirSecenekler = !t.yalnizEkip && hazir?.length ? hazir : null
   return {
     ...t,
     etiket: t.etiket.trim(),
     aciklama: t.aciklama?.trim() || null,
     secenekler: t.tip === 'secim' ? t.secenekler.map((s) => ({ deger: s.deger, etiket: s.etiket.trim() })) : null,
     birim: t.tip === 'sayi' ? t.birim?.trim() || null : null,
-    uygun: t.tip === 'sayi' && (enAz != null || enFazla != null) ? { ...(enAz != null && { enAz }), ...(enFazla != null && { enFazla }) } : null,
+    uygun,
+    hazirSecenekler,
     bagli: t.bagli?.alan ? t.bagli : null,
-    duzenlenebilir: t.duzenlenebilir && t.tip === 'secim' && !t.yalnizEkip,
+    duzenlenebilir: t.duzenlenebilir && !t.yalnizEkip && (t.tip === 'secim' || !!hazirSecenekler),
   }
 }
 
@@ -92,6 +99,8 @@ function KriterFormu({ mevcut, kapat, kirliBildir }) {
     }
   }
 
+  const { hazirSecenekler } = temizle(t)
+  const acilabilir = !t.yalnizEkip && (t.tip === 'secim' || !!hazirSecenekler)
   const id = (ad) => `${kimlik}-${ad}`
   const aciklamaId = (...l) => l.filter(Boolean).join(' ') || undefined
 
@@ -229,6 +238,21 @@ function KriterFormu({ mevcut, kapat, kirliBildir }) {
         </div>
       )}
 
+      {t.tip === 'sayi' && !t.yalnizEkip && (
+        <p className="ipucu">
+          {hazirSecenekler
+            ? T.hazirSayi(hazirSecenekler.map((s) => aralikMetni(t.anahtar, s, (n) => birimliSayi(t, n))).join(' · '))
+            : T.hazirSayiYok}
+        </p>
+      )}
+      {t.tip === 'metin' && !t.yalnizEkip && (
+        <div className="form-alani">
+          <label htmlFor={id('hazir')}>{T.hazir}</label>
+          <textarea id={id('hazir')} value={(t.hazirSecenekler ?? []).join('\n')} onChange={(e) => degis({ hazirSecenekler: e.target.value ? e.target.value.split('\n') : null })} aria-describedby={id('hazir-ipucu')} />
+          <p id={id('hazir-ipucu')} className="ipucu">{T.hazirIpucu}</p>
+        </div>
+      )}
+
       <div className="form-alani">
         <label htmlFor={id('aciklama')}>{T.aciklama}</label>
         <textarea id={id('aciklama')} maxLength={1000} value={t.aciklama ?? ''} onChange={(e) => degis({ aciklama: e.target.value })} aria-describedby={id('aciklama-ipucu')} />
@@ -246,8 +270,8 @@ function KriterFormu({ mevcut, kapat, kirliBildir }) {
       <label className="onay-kutusu">
         <input
           type="checkbox"
-          checked={t.duzenlenebilir && t.tip === 'secim' && !t.yalnizEkip}
-          disabled={t.tip !== 'secim' || t.yalnizEkip}
+          checked={t.duzenlenebilir && acilabilir}
+          disabled={!acilabilir}
           onChange={(e) => degis({ duzenlenebilir: e.target.checked })}
         />
         {T.duzenlenebilir}

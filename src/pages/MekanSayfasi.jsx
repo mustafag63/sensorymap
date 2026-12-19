@@ -1,6 +1,7 @@
 import { Link, useLocation, useParams, useSearchParams } from 'react-router'
 import { useVeri } from '../lib/veriBaglami.js'
 import { mekanEslesmesi } from '../lib/eslesme.js'
+import { eslesmeDizini } from '../lib/aralik.js'
 import { eksikBilgiHedefi } from '../lib/bildirimHedefi.js'
 import { GIRIS_KRITERLERI, ORTAM_KRITERLERI } from '../lib/detayBolumleri.js'
 import { girisleriSirala } from '../lib/girisSirasi.js'
@@ -10,7 +11,6 @@ import { satirAnahtari } from '../lib/topluluk.js'
 import { useTopluluk } from '../lib/toplulukBaglami.js'
 import { useBaslikOdagi } from '../lib/useBaslikOdagi.js'
 import { useSayfaBasligi } from '../lib/useSayfaBasligi.js'
-import { mekanTuruEtiketi } from '../data/kriterler.js'
 import { METIN } from '../sabitler.js'
 import DurumEkrani from '../components/DurumEkrani.jsx'
 import GeriBaglantisi from '../components/GeriBaglantisi.jsx'
@@ -69,7 +69,7 @@ function KatErisimi({ mekan, dizin }) {
 
 function Govde({ mekan, dizin, filtreler }) {
   const { ac } = useTopluluk()
-  const eslesme = filtreler.length > 0 ? mekanEslesmesi(mekan, filtreler, dizin, dizin.tanim) : null
+  const eslesme = filtreler.length > 0 ? mekanEslesmesi(mekan, filtreler, eslesmeDizini(dizin), dizin.tanim) : null
   const sirali = girisleriSirala(dizin.girisleri(mekan.bina_id), dizin)
   const girisler = sirali.map((x) => x.giris)
   const eksikler = eslesme
@@ -128,7 +128,7 @@ export default function MekanSayfasi() {
       )}
       {bina && (
         <p className="detay-alt">
-          <Link {...binaGecisi(bina.id, location)}>{bina.ad}</Link> · {METIN.harita.kat(mekan.kat)} · {mekanTuruEtiketi(mekan.tur)}
+          <Link {...binaGecisi(bina.id, location)}>{bina.ad}</Link> · {METIN.harita.kat(mekan.kat)} · {dizin.mekanTuruEtiketi(mekan)}
         </p>
       )}
       {mekan && (

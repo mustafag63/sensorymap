@@ -45,10 +45,10 @@ select pg_temp.kontrol('geçersiz değer, olmayan mekân ve kaldırılan alanlar
   and pg_temp.duzenle('giris', 4, 'rampa_var', 'gerek_yok') = 'Geçersiz değer.'
   and pg_temp.duzenle('giris', 4, 'rampa_durumu', 'uygun') = 'Geçersiz değer.'
   and pg_temp.duzenle('mekan', 5, 'gun_isigi', 'var') = 'Geçersiz değer.');
-select pg_temp.kontrol('sayılar, saatler, giriş türü ve dB düzenlemeye kapalı',
-  pg_temp.duzenle('giris', 4, 'esik_cm', '1.3') = 'Bu bilgi buradan değiştirilemez.'
-  and pg_temp.duzenle('giris', 4, 'acik_saatler', '08-22') = 'Bu bilgi buradan değiştirilemez.'
-  and pg_temp.duzenle('giris', 4, 'giris_turu', 'ana') = 'Bu bilgi buradan değiştirilemez.'
+select pg_temp.kontrol('sayı ve metin yazılamaz, dB kapalı',
+  pg_temp.duzenle('giris', 4, 'esik_cm', '1.3') = 'Geçersiz değer.'
+  and pg_temp.duzenle('giris', 4, 'esik_cm', '<=2') = 'Geçersiz değer.'
+  and pg_temp.duzenle('giris', 4, 'acik_saatler', '08-22') = 'Geçersiz değer.'
   and pg_temp.duzenle('mekan', 5, 'gurultu_yogun_db', '45') = 'Bu bilgi buradan değiştirilemez.');
 \echo '  beklenen hata (istemci alanlar tablosuna yazamaz) ↓'
 insert into alanlar (nesne_turu, nesne_id, alan_adi, deger, durum) values ('mekan', 5, 'baskin_isik', 'dogal', 'dogrulanmis');
@@ -164,14 +164,14 @@ select pg_temp.kontrol('mekan5 alan/bildirim/düzenleme/oy kalmadı',
 -- =====================================================================
 
 \echo '--- 11a. Başlangıç tanımları ve okuma'
-select pg_temp.kontrol('27 kriter, 8 filtre, tümü aktif; değişiklik kaydı boş',
-  (select count(*) from kriter_tanimlari where aktif) = 27 and (select count(*) from filtre_tanimlari where aktif) = 8
+select pg_temp.kontrol('28 kriter, 8 filtre, tümü aktif; değişiklik kaydı boş',
+  (select count(*) from kriter_tanimlari where aktif) = 28 and (select count(*) from filtre_tanimlari where aktif) = 8
   and (select count(*) from degisiklik_kaydi) = 0);
 select pg_temp.kontrol('Sessiz ve Orta gürültü ölçüm kuralları taşındı (< 47, ≤ 70)',
   (select olcum from filtre_tanimlari where anahtar = 'sessiz') = '{"alan": "gurultu_yogun_db", "en_fazla": 47, "kapsayici": false}'::jsonb
   and (select olcum from filtre_tanimlari where anahtar = 'orta_gurultu') = '{"alan": "gurultu_yogun_db", "en_fazla": 70, "kapsayici": true}'::jsonb);
 set role anon;
-select pg_temp.kontrol('anon tanımları okur', (select count(*) from kriter_tanimlari) = 27 and (select count(*) from filtre_tanimlari) = 8);
+select pg_temp.kontrol('anon tanımları okur', (select count(*) from kriter_tanimlari) = 28 and (select count(*) from filtre_tanimlari) = 8);
 select pg_temp.kontrol('anon değişiklik kaydını okuyamaz', (select count(*) from degisiklik_kaydi) = 0);
 reset role;
 set role authenticated;
@@ -532,10 +532,52 @@ select pg_temp.kontrol('ekip yazması geçmişte "ekip", sürüm arttı, önceki
   (select islem from topluluk_kaydi_listesi('mekan', 1) where alan_adi = 'sessiz_alan' order by id desc limit 1) = 'ekip'
   and (select surum >= 2 and onceki_deger is null from alanlar where nesne_turu='mekan' and nesne_id=1 and alan_adi='sessiz_alan'));
 update kriter_tanimlari set kullanici_duzenleyebilir = false where anahtar = 'muzik';
-select pg_temp.kontrol('sayısal ya da yalnız ekip kriteri düzenlemeye açılamaz',
-  pg_temp.hata($$update kriter_tanimlari set kullanici_duzenleyebilir = true where anahtar = 'esik_cm'$$) like '%kriter_duzenleme_check%');
+select pg_temp.kontrol('dB ve hazır seçeneksiz sayı düzenlemeye açılamaz; hatalı seçenek reddedilir',
+  pg_temp.hata($$update kriter_tanimlari set kullanici_duzenleyebilir = true where anahtar = 'gurultu_yogun_db'$$) like '%kriter_duzenleme_check%'
+  and pg_temp.hata($$update kriter_tanimlari set hazir_secenekler = null where anahtar = 'esik_cm'$$) like '%kriter_duzenleme_check%'
+  and pg_temp.hata($$update kriter_tanimlari set hazir_secenekler = '["az","çok"]' where anahtar = 'esik_cm'$$) like '%kriter_hazir_check%'
+  and pg_temp.hata($$update kriter_tanimlari set hazir_secenekler = '[">1.3"]' where anahtar = 'esik_cm'$$) like '%kriter_hazir_check%'
+  and pg_temp.hata($$update kriter_tanimlari set hazir_secenekler = '["a","b"]' where anahtar = 'muzik'$$) like '%kriter_hazir_check%');
 select pg_temp.ben(71);
 select pg_temp.kontrol('kapatılan kriter düzenlenemez', pg_temp.duzenle('mekan', 1, 'muzik', 'var') = 'Bu bilgi buradan değiştirilemez.');
 reset role;
 select pg_temp.kontrol('teyitsiz ya da oylanmış hiçbir değer 2 Evet ya da ekip olmadan dogrulanmis olmadı',
   not exists (select 1 from duzenlemeler where islem = 'duzenle' and yeni ->> 'durum' <> 'teyitsiz'));
+
+-- =====================================================================
+-- 13. Aralıklar ve mekân türü (migration 20261219180000)
+-- =====================================================================
+\echo '--- 13. Aralık seçimi, kesin sayının korunması, mekân türü'
+select pg_temp.kontrol('aralik_kapsar sınırları',
+  aralik_kapsar('<=1.3', '1.3') and not aralik_kapsar('>1.3', '1.3') and aralik_kapsar('>1.3', '1.31')
+  and aralik_kapsar('>=90', '90') and not aralik_kapsar('<90', '90') and aralik_kapsar('<90', '89.99')
+  and not aralik_kapsar('<=1.3', '>1.3') and aralik_kapsar('0', '0') and not aralik_kapsar('0', '0.5'));
+select pg_temp.kontrol('dB dışında her kriter açık',
+  (select string_agg(anahtar, ',') from kriter_tanimlari where aktif and not kullanici_duzenleyebilir and anahtar not in ('muzik', 'kapi_tutamagi')) = 'gurultu_yogun_db');
+set role authenticated;
+select pg_temp.ben(80);
+select pg_temp.kontrol('kesin sayı seçilen aralıktaysa değişmez', pg_temp.duzenle('giris', 1, 'esik_cm', '<=1.3') is null and pg_temp.hal('giris', 1, 'esik_cm') = '1/dogrulanmis');
+select pg_temp.duzenle('giris', 1, 'esik_cm', '>1.3');
+select pg_temp.kontrol('farklı aralık → teyitsiz, önceki doğrulanmış sayı saklanır', pg_temp.hal('giris', 1, 'esik_cm') = '>1.3/teyitsiz' and (select onceki_deger from alanlar where nesne_turu='giris' and nesne_id=1 and alan_adi='esik_cm') = '1');
+select pg_temp.kontrol('giriş türü, saat ve kabin seçilir', pg_temp.duzenle('giris', 4, 'giris_turu', 'ana') is null
+  and pg_temp.duzenle('giris', 4, 'acik_saatler', 'Hafta içi ve hafta sonu') is null and pg_temp.duzenle('mekan', 2, 'asansor_kabin', '110 × 140 cm’den küçük') is null);
+select pg_temp.duzenle('mekan', 4, 'mekan_turu', 'kafe');
+select pg_temp.kontrol('tür aynıysa değişmez', pg_temp.hal('mekan', 4, 'mekan_turu') is null);
+select pg_temp.duzenle('mekan', 4, 'mekan_turu', 'spor');
+select pg_temp.kontrol('tür farklıysa mekanlar.tur önceki bilgi olur', pg_temp.hal('mekan', 4, 'mekan_turu') = 'spor/teyitsiz'
+  and (select onceki_deger from alanlar where nesne_turu='mekan' and nesne_id=4 and alan_adi='mekan_turu') = 'kafe');
+select pg_temp.ben(81);
+select pg_temp.oy('giris', 1, 'esik_cm', true);
+select pg_temp.kontrol('1 Evet ile aralık hâlâ teyitsiz', pg_temp.hal('giris', 1, 'esik_cm') = '>1.3/teyitsiz');
+select pg_temp.ben(82);
+select pg_temp.oy('giris', 1, 'esik_cm', true);
+select pg_temp.kontrol('2 Evet → aralık doğrulandı', pg_temp.hal('giris', 1, 'esik_cm') = '>1.3/dogrulanmis');
+set request.jwt.claim.sub = '99999999-9999-4999-8999-999999999999';
+select topluluk_geri_al('duzenleme', (select id from topluluk_kaydi_listesi('mekan', 4) where islem = 'duzenle' and alan_adi = 'mekan_turu' limit 1));
+select pg_temp.kontrol('ekip türü geri alır: satır boş, mekanlar.tur geçerli', (select deger is null and durum = 'veri_yok' from alanlar where nesne_turu='mekan' and nesne_id=4 and alan_adi='mekan_turu'));
+update alanlar set deger = '2', durum = 'dogrulanmis', kaynak = 'ekip' where nesne_turu='giris' and nesne_id=1 and alan_adi='esik_cm';
+select pg_temp.kontrol('ekip kesin sayıyı aralığın yerine yazar', pg_temp.hal('giris', 1, 'esik_cm') = '2/dogrulanmis');
+select pg_temp.kontrol('dB alanına aralık yazılamaz', pg_temp.hata($$insert into alanlar (nesne_turu, nesne_id, alan_adi, deger, durum) values ('mekan', 2, 'gurultu_yogun_db', '<47', 'teyitsiz')
+  on conflict (nesne_turu, nesne_id, alan_adi) do update set deger = excluded.deger$$) = 'Geçersiz değer.');
+select pg_temp.kontrol('mekan_turu arşivlenemez', pg_temp.hata($$update kriter_tanimlari set aktif = false where anahtar = 'mekan_turu'$$) like '%sistem kriteri; arşivlenemez.');
+reset role;

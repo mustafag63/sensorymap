@@ -2,13 +2,15 @@
 // (kriter_tanimlari, filtre_tanimlari), örnek modda ve testlerde src/data/kriterler.js'den gelir.
 // Arayüz ve filtre motoru tanımları yalnızca buradan okur: dizin.tanim.
 import { FILTRELER, KRITERLER } from '../data/kriterler.js'
+import { aralikMetni, aralikMi } from './aralik.js'
 
 // Kodun adıyla kullandığı kriterler (önerilen giriş sırası, gürültü notları, asansör filtresi).
 // Arşivlenemez; anahtar, nesne ve tip değişmez. Veritabanında tanim_korumasi() aynı listeyi kullanır.
-export const SISTEM_KRITERLERI = ['basamaksiz', 'rampa_var', 'asansor_var', 'asansor_calisiyor', 'gurultu_yogun', 'gurultu_yogun_db']
+export const SISTEM_KRITERLERI = ['basamaksiz', 'rampa_var', 'asansor_var', 'asansor_calisiyor', 'gurultu_yogun', 'gurultu_yogun_db', 'mekan_turu']
 
 const siraIle = (a, b) => (a.sira ?? 0) - (b.sira ?? 0) || a.anahtar.localeCompare(b.anahtar)
 const aktifMi = (x) => x.aktif !== false
+export const birimliSayi = (k, n) => (k.birim === '%' ? `%${sayiMetni(n)}` : `${sayiMetni(n)} ${k.birim ?? ''}`.trim())
 const sayiMetni = (n) => Number(n).toLocaleString('tr-TR')
 
 // Sayılar en fazla 3 basamak ve 2 ondalık, nokta ile (ör. "1.3"). SQL'deki gecerli_kriter() ile aynı.
@@ -41,7 +43,7 @@ export function tanimlarOlustur({ kriterler = KRITERLER, filtreler = FILTRELER }
     const k = kriterBulTum(anahtar)
     if (!k) return String(deger)
     if (k.tip === 'secim') return k.secenekler?.find((x) => x.deger === deger)?.etiket ?? String(deger)
-    if (k.tip === 'sayi') return k.birim === '%' ? `%${sayiMetni(deger)}` : `${sayiMetni(deger)} ${k.birim ?? ''}`.trim()
+    if (k.tip === 'sayi') return aralikMetni(anahtar, deger, (n) => birimliSayi(k, n)) ?? String(deger)
     return String(deger)
   }
 
@@ -50,7 +52,7 @@ export function tanimlarOlustur({ kriterler = KRITERLER, filtreler = FILTRELER }
     const k = kriterBul(anahtar)
     if (!k || k.nesne !== nesne || typeof deger !== 'string') return false
     if (k.tip === 'secim') return (k.secenekler ?? []).some((x) => x.deger === deger)
-    if (k.tip === 'sayi') return SAYI_DESENI.test(deger)
+    if (k.tip === 'sayi') return SAYI_DESENI.test(deger) || (!!k.hazirSecenekler && !k.yalnizEkip && aralikMi(deger))
     return deger.trim().length >= 1 && deger.length <= 200
   }
 

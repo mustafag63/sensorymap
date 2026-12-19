@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { dokunmaAnahtari } from '../../lib/topluluk.js'
 import { gurultuMetni } from '../../lib/gorunenDeger.js'
 import { gurultuZamanlari } from '../../lib/kartOzeti.js'
 import { METIN, kisaTarih } from '../../sabitler.js'
@@ -25,14 +26,14 @@ export default function Ortam({ mekan, dizin }) {
     <section className="detay-bolum" aria-labelledby="detay-ortam">
       <h2 id="detay-ortam">{O.ortam}</h2>
       <ul className="kriter-listesi">
-        <OzellikSatiri ozellik="gurultu_yogun" etiket={O.gurultuYogun} deger={yogun && gurultuMetni(yogun)} durum={yogun?.durum}>
+        <OzellikSatiri ozellik="gurultu_yogun" etiket={O.gurultuYogun} deger={yogun && gurultuMetni(yogun)} durum={yogun?.durum} ac={dokunmaAnahtari(dizin, katki('gurultu_yogun'))}>
           {/* Doğrulanmış ölçüm varsa kaynak ölçümdür; yalnızca tarihi yazılır, sayı yazılmaz. */}
           <SatirKatkisi {...katki('gurultu_yogun')}>{yogun && <Kaynak alan={db?.durum === 'dogrulanmis' ? db : oku('gurultu_yogun')} />}</SatirKatkisi>
           {yogun && db?.olcum_zamani && <p className="kriter-kaynak">{O.olcumTarihi(kisaTarih(db.olcum_zamani))}</p>}
           <Simdi mekanId={mekan.id} tur="gurultu" />
         </OzellikSatiri>
         {sakin && (
-          <OzellikSatiri ozellik="gurultu_sakin" etiket={O.gurultuSakin} deger={gurultuMetni(sakin)} durum={sakin.durum}>
+          <OzellikSatiri ozellik="gurultu_sakin" etiket={O.gurultuSakin} deger={gurultuMetni(sakin)} durum={sakin.durum} ac={dokunmaAnahtari(dizin, katki('gurultu_sakin'))}>
             <SatirKatkisi {...katki('gurultu_sakin')}>
               <Kaynak alan={oku('gurultu_sakin')} />
             </SatirKatkisi>

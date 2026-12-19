@@ -500,3 +500,9 @@
   color: var(--ana-uzerinde);
   transform: translate(-50%, -50%);
 }
+
+/* Değere dokunmak da seçenekleri açar; klavye ve ekran okuyucu "Düzenle" düğmesini kullanır. */
+.kriter-sag.dokunulur {
+  min-height: var(--hedef);
+  cursor: pointer;
+}

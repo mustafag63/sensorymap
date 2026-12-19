@@ -1,6 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { filtreKaydet, tanimlariSirala } from '../../lib/veri.js'
 import { useVeri } from '../../lib/veriBaglami.js'
+import { eslesmeDizini } from '../../lib/aralik.js'
 import { filtreOnizlemesi } from '../../lib/eslesme.js'
 import { anahtarUret, filtreDenetle, siraDegisimi } from '../../lib/tanimKorumasi.js'
 import { filtreCumlesi } from '../../lib/tanimMetinleri.js'
@@ -111,7 +112,7 @@ function FiltreFormu({ mevcut, kapat, kirliBildir }) {
   const kosulDegis = (a, k, yeni) => degis({ kosullar: f.kosullar.map((alt, i) => (i === a ? alt.map((x, j) => (j === k ? yeni : x)) : alt)) })
   const taslak = temizle(f)
   const sorun = filtreDenetle(mevcut, taslak, baglam)
-  const onizleme = sorun ? null : filtreOnizlemesi(taslak, dizin.mekanlar, dizin)
+  const onizleme = sorun ? null : filtreOnizlemesi(taslak, dizin.mekanlar, eslesmeDizini(dizin, [taslak]))
   const sayiKriterleri = tanim.kriterler.filter((k) => k.nesne === 'mekan' && k.tip === 'sayi')
 
   const kaydet = async (e) => {
@@ -312,7 +313,7 @@ function FiltreSatiri({ f, liste, i, duzenle, mesajVer, yazilabilir, arsivde }) 
   const { dizin, yenile } = useVeri()
   const baglam = useTanimBaglami()
   const [hata, setHata] = useState(null)
-  const onizleme = useMemo(() => (arsivde ? null : filtreOnizlemesi(f, dizin.mekanlar, dizin)), [f, dizin, arsivde])
+  const onizleme = useMemo(() => (arsivde ? null : filtreOnizlemesi(f, dizin.mekanlar, eslesmeDizini(dizin, [f]))), [f, dizin, arsivde])
 
   const tasi = async (yon) => {
     try {

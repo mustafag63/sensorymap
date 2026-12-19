@@ -2,7 +2,6 @@
 // Türkçe büyük/küçük harf ve aksan farkı yok sayılır (ı/i, İ/i, ç/c, ş/s, ğ/g, ö/o, ü/u, â/a …).
 // Sorgu kelimelere bölünür; her kelime metnin bir yerinde geçmelidir (sıra önemsiz).
 // Arama yalnızca listeyi daraltır; durum ve sıralama yine eslesme.js / ihtiyac.js'ten gelir.
-import { mekanTuruEtiketi } from '../data/kriterler.js'
 
 // Aynı anlama gelen yazımlar (kelime bazında): "The House Cafe" "kafe" aramasında da çıksın.
 const ESANLAMLILAR = { cafe: 'kafe' }
@@ -28,7 +27,7 @@ const icerir = (metin, ks) => ks.every((k) => metin.includes(k))
 export function aramaMetni(mekan, dizin) {
   const bina = dizin.bina(mekan.bina_id)
   const girisler = dizin.girisleri(mekan.bina_id).map((g) => g.ad)
-  return sadelestir([mekan.ad, mekanTuruEtiketi(mekan.tur), bina?.ad, ...girisler].join(' '))
+  return sadelestir([mekan.ad, dizin.mekanTuruEtiketi(mekan), bina?.ad, ...girisler].join(' '))
 }
 
 /**
@@ -69,7 +68,7 @@ export function oneriler(sorgu, dizin, enFazla = 8) {
 
   const mekanlar = sirala(
     dizin.mekanlar
-      .filter((m) => icerir(sadelestir(`${m.ad} ${mekanTuruEtiketi(m.tur)}`), ks))
+      .filter((m) => icerir(sadelestir(`${m.ad} ${dizin.mekanTuruEtiketi(m)}`), ks))
       .map((m) => ({ tur: 'mekan', id: m.id, ad: m.ad, bina: dizin.bina(m.bina_id)?.ad ?? '', oncelik: sadelestir(m.ad).startsWith(ilk) ? 0 : 1 })),
   )
   const binalar = sirala(

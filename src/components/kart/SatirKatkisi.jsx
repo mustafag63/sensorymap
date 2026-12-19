@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { secenegi, secilebilirler } from '../../lib/aralik.js'
 import { duzenlenebilirMi, oncekiDogrulanmis, satirAnahtari, soruTuru, tartismaliMi } from '../../lib/topluluk.js'
 import { gorunenDeger } from '../../lib/gorunenDeger.js'
 import { useTopluluk } from '../../lib/toplulukBaglami.js'
@@ -45,22 +46,23 @@ export function SecenekSecimi({ kriter, hedef, deger, satir }) {
   const { sec, kapat } = useTopluluk()
   const { tanim } = useVeri().dizin
   const ilk = useRef(null)
+  const simdiki = secenegi(kriter, deger) // ekibin kesin sayısı, içinde bulunduğu aralıkta seçili görünür
   useEffect(() => {
     ilk.current?.focus()
   }, [])
   return (
     <div className="secenek-secimi" role="group" aria-label={T.sec(kriter.etiket)} onKeyDown={(e) => e.key === 'Escape' && kapat()}>
       <span className="secenekler">
-        {kriter.secenekler.map((s, i) => (
+        {secilebilirler(kriter).map((s, i) => (
           <button
-            key={s.deger}
+            key={s}
             ref={i === 0 ? ilk : null}
             type="button"
             className="secenek"
-            aria-pressed={s.deger === deger}
-            onClick={() => sec(satir, hedef, s.deger, s.deger === deger)}
+            aria-pressed={s === simdiki}
+            onClick={() => sec(satir, hedef, s, s === simdiki)}
           >
-            {gorunenDeger(tanim, kriter.anahtar, s.deger)}
+            {gorunenDeger(tanim, kriter.anahtar, s)}
           </button>
         ))}
       </span>

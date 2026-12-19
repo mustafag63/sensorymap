@@ -23,11 +23,11 @@ describe('kriterler.js ↔ migration 20261204120000 (başlangıç tanımları)',
     expect(bloklariYerlestir(tanimMigrationi, tanimBloklari())).toBe(tanimMigrationi)
   })
 
-  it('27 kriter ve 8 filtre; hepsi aktif, sıralı', () => {
-    expect(KRITERLER).toHaveLength(27)
+  it('28 kriter (başlangıçta 27) ve 8 filtre; hepsi aktif, sıralı', () => {
+    expect(KRITERLER).toHaveLength(28)
     expect(FILTRELER).toHaveLength(8)
     expect(KRITERLER.every((k) => k.aktif && k.sira > 0)).toBe(true)
-    expect(new Set(KRITERLER.map((k) => k.sira)).size).toBe(27)
+    expect(new Set(KRITERLER.map((k) => k.sira)).size).toBe(28)
   })
 
   it('veritabanı satırına çevirip geri okumak tanımı değiştirmez', () => {
@@ -41,14 +41,14 @@ describe('kriterler.js ↔ migration 20261204120000 (başlangıç tanımları)',
     expect(satir('orta_gurultu').olcum).toEqual({ alan: 'gurultu_yogun_db', en_fazla: 70, kapsayici: true })
   })
 
-  it('temel kriterler: filtrelerin kullandıkları + giriş türü, kapı genişliği, eşik', () => {
+  it('temel kriterler: filtrelerin kullandıkları + giriş türü, kapı genişliği, eşik, mekân türü', () => {
     const filtrede = new Set(FILTRELER.flatMap((f) => [...f.kosullar.flat().map((k) => k.alan), f.olcum?.alan]).filter((a) => a && a !== 'kat'))
-    expect(TEMEL_KRITERLER.sort()).toEqual([...filtrede, 'giris_turu', 'kapi_genisligi_cm', 'esik_cm'].sort())
+    expect(TEMEL_KRITERLER.sort()).toEqual([...filtrede, 'giris_turu', 'kapi_genisligi_cm', 'esik_cm', 'mekan_turu'].sort())
     expect(KRITERLER.filter((k) => k.temel).map((k) => k.anahtar).sort()).toEqual([...TEMEL_KRITERLER].sort())
   })
 
   it('sistem kriterleri JS ve SQL\'de aynı', () => {
-    const satir = tanimMigrationi.match(/select p_anahtar in \(([^)]*)\)/)[1]
+    const satir = [...sql.matchAll(/select p_anahtar in \(([^)]*)\)/g)].at(-1)[1]
     expect([...satir.matchAll(/'([a-z_]+)'/g)].map((m) => m[1])).toEqual(SISTEM_KRITERLERI)
   })
 
@@ -224,15 +224,10 @@ describe('gürültü ölçümü: aralık ve ±3 dB yakınlığı', () => {
 
 describe('topluluk tanımları migration ile aynı', async () => {
   const { readFileSync } = await import('node:fs')
-  const { DUZENLENEBILIR_KRITERLER } = await import('../data/kriterler.js')
   const { ETIKETLER } = await import('../data/etiketler.js')
   const { METIN } = await import('../sabitler.js')
   const sql = readFileSync('supabase/migrations/20261219120000_topluluk.sql', 'utf8')
 
-  it('düzenlenebilir kriter listesi', () => {
-    const blok = sql.match(/set kullanici_duzenleyebilir = true[\s\S]*?anahtar in \(([\s\S]*?)\)/i)[1]
-    expect([...blok.matchAll(/'([a-z_]+)'/g)].map((m) => m[1]).sort()).toEqual([...DUZENLENEBILIR_KRITERLER].sort())
-  })
   it('etiketler', () => {
     for (const e of ETIKETLER) {
       const itiraz = e.itiraz ? `'${e.itiraz.alan}', '${e.itiraz.deger}'` : 'null, null'

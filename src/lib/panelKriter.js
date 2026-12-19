@@ -96,6 +96,7 @@ export function kriterleriKopyala(tanim, nesne, hedef, kaynak) {
   const kopyalanan = []
   const atlanan = []
   for (const k of tanim.nesneKriterleri(nesne)) {
+    if (k.anahtar === 'mekan_turu') continue // her mekânın kendi türü vardır
     if (k.olcum) {
       atlanan.push(k.anahtar)
       continue
