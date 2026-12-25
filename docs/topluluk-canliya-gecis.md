@@ -65,9 +65,10 @@ psql "$DB_URL" -f supabase/kontrol/ornek-veri-sil.sql
 psql "$DB_URL" -Atf supabase/kontrol/veri-dokumu.sql > ~/sensorymap-yedek/once.json
 psql "$DB_URL" -v ON_ERROR_STOP=1 -1 -f supabase/migrations/20261219120000_topluluk.sql
 psql "$DB_URL" -v ON_ERROR_STOP=1 -1 -f supabase/migrations/20261219180000_aralik_ve_tur.sql
+psql "$DB_URL" -v ON_ERROR_STOP=1 -1 -f supabase/migrations/20261225120000_dogrulamasiz.sql
 ```
 
-İkisi de gerekli, bu sırayla. İkincisi sayısal bilgileri hazır aralıklarla düzenlemeye açar, `mekan_turu` kriterini ekler ve pilot mekânlarda `diger` olan türleri düzeltir (Antrenman salonu → spor, koridorlar → koridor).
+Üçü de gerekli, bu sırayla. Üçüncüsü doğrulamayı kaldırır (25 Aralık kararı): değeri olan her bilgi kesin sayılır, kullanıcı değişikliği hemen sonuçlara yansır, "Şu an nasıl?" cevabı gürültü ve oturma yoğunluğu bilgisini değiştirir, ekip ölçümü olan mekânda da gürültü değiştirilebilir (en yeni bilgi geçerli). Arayüz bu migration'dan önce de doğrulamasız görünür; migration sunucunun da aynı kuralı uygulamasını sağlar. İkincisi sayısal bilgileri hazır aralıklarla düzenlemeye açar, `mekan_turu` kriterini ekler ve pilot mekânlarda `diger` olan türleri düzeltir (Antrenman salonu → spor, koridorlar → koridor).
 
 `-1`: hata olursa o dosyadan hiçbir şey uygulanmaz. İlkinin çıktısında şu satırlardan birini ara:
 - `pg_cron: saatlik kimlik temizliği kuruldu.` → tamam.
@@ -117,9 +118,10 @@ Sıra önemli: 3, 2'den önce yapılırsa yeni katkılar **ve ekip girişi** dur
 
 ## Geri alma
 
-Ters sırayla; yalnızca ikincisini geri almak yeterliyse ilk satırda dur:
+Ters sırayla; yalnızca sondakini geri almak yeterliyse ilk satırda dur:
 
 ```bash
+psql "$DB_URL" -v ON_ERROR_STOP=1 -1 -f supabase/geri-al/20261225120000_dogrulamasiz_geri_al.sql
 psql "$DB_URL" -v ON_ERROR_STOP=1 -1 -f supabase/geri-al/20261219180000_aralik_ve_tur_geri_al.sql
 psql "$DB_URL" -v ON_ERROR_STOP=1 -1 -f supabase/geri-al/20261219120000_topluluk_geri_al.sql
 ```

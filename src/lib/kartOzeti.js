@@ -6,7 +6,7 @@
 // Satır durumu: 'dogrulandi' | 'teyitsiz' | 'uygun_degil' | 'bilgi_yok' (METIN.ihtiyacIsaretleri).
 import { filtreSonucu } from './eslesme.js'
 import { girisleriSirala } from './girisSirasi.js'
-import { durumu } from './dizin.js'
+import { durumu, olcumGecerli } from './dizin.js'
 import { gurultuOlcumu, kriterGorunur } from '../data/kriterler.js'
 
 const kosul = (alan, ...degerler) => ({ alan, degerler })
@@ -43,7 +43,7 @@ export function ortamOzeti(mekan, dizin) {
   const parcalar = []
   const kategori = oku('gurultu_yogun')
   const olcum = oku('gurultu_yogun_db')
-  const o = olcum && durumu(olcum) !== 'veri_yok' ? gurultuOlcumu(olcum.deger) : null
+  const o = olcumGecerli(kategori, olcum) ? gurultuOlcumu(olcum.deger) : null
   if (o && olcum.durum === 'dogrulanmis') {
     parcalar.push({ alan: 'gurultu_yogun', deger: o.kategori, durum: 'dogrulanmis', sinirYakin: !!o.yakin })
   } else if (durumu(kategori) !== 'veri_yok' || o) {

@@ -1,7 +1,7 @@
 import { Link } from 'react-router'
 import { dogrulamaOzeti, dogrulanmisBilgiVar } from '../../lib/kartOzeti.js'
 import { ihtiyacOzeti } from '../../lib/ihtiyac.js'
-import { METIN, SONUC_GRUPLARI, kisaTarih } from '../../sabitler.js'
+import { METIN, SONUC_GRUPLARI, tamTarih } from '../../sabitler.js'
 import Oran from '../Oran.jsx'
 import SonucRozeti, { UygunlukSekli } from '../SonucRozeti.jsx'
 
@@ -40,7 +40,7 @@ export default function SonucKutusu({ mekan, dizin, eslesme, bilgiEkle }) {
           {METIN.mekan.ihtiyacYok} <Link to="/">{METIN.mekan.ihtiyacSec}</Link>
         </p>
       )}
-      {dogrulama && <p className="ipucu">{METIN.kart.dogrulama(dogrulama, kisaTarih(dogrulama.son))}</p>}
+      {dogrulama && <p className="ipucu">{METIN.kart.dogrulama(dogrulama, tamTarih(dogrulama.son))}</p>}
       {!dogrulanmisBilgiVar(mekan, dizin) && (
         <p>
           {METIN.kart.dogrulanmisYok}{' '}

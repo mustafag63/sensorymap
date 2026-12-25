@@ -75,9 +75,11 @@ export const ORNEK_VERI_UYARISI = true
 // Arayüz metinlerinin tamamı tek dosyada: src/metin/tr.js (SPEC §7). Buradan da dışa verilir.
 export { METIN }
 
-export function kisaTarih(iso) {
+/** Tam tarih ve saat: "17 Aralık 2026, 14:32". Kartta her değerin ve ölçümün zamanı böyle yazılır. */
+export function tamTarih(iso) {
   if (!iso) return null
-  return new Date(iso).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })
+  const d = new Date(iso)
+  return `${d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}, ${d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}`
 }
 
 export function tarihMetni(iso) {

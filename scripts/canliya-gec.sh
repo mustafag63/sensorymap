@@ -1,7 +1,7 @@
 #!/bin/bash
-# Topluluk düzenlemesini veritabanında açar: bağlantıyı dener, yedek alır, iki migration'ı uygular.
+# Topluluk düzenlemesini veritabanında açar: bağlantıyı dener, yedek alır, üç migration'ı uygular.
 # Örnek veriye dokunmaz. Herhangi bir adım hata verirse durur; migration'lar tek işlemde uygulanır
-# (biri hata verirse ikisi de uygulanmaz). Kullanım: bash scripts/canliya-gec.sh
+# (biri hata verirse hiçbiri uygulanmaz). Kullanım: bash scripts/canliya-gec.sh
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 export PATH="/opt/homebrew/opt/libpq/bin:$PATH" PGCONNECT_TIMEOUT=15
@@ -27,8 +27,10 @@ ilk=$(sor "select to_regclass('public.etiket_tanimlari') is not null") || dur "D
 ikinci=$(sor "select exists (select 1 from pg_proc where proname = 'aralik_kapsar' and pronamespace = 'public'::regnamespace)") || dur "Durum okunamadı."
 dosyalar=()
 [ "$ilk" = t ] || dosyalar+=(-f supabase/migrations/20261219120000_topluluk.sql)
+ucuncu=$(sor "select exists (select 1 from pg_proc where proname = 'alan_kesin' and pronamespace = 'public'::regnamespace)") || dur "Durum okunamadı."
 [ "$ikinci" = t ] || dosyalar+=(-f supabase/migrations/20261219180000_aralik_ve_tur.sql)
-if [ ${#dosyalar[@]} -eq 0 ]; then echo "İki migration da zaten uygulanmış; yapılacak bir şey yok."; exit 0; fi
+[ "$ucuncu" = t ] || dosyalar+=(-f supabase/migrations/20261225120000_dogrulamasiz.sql)
+if [ ${#dosyalar[@]} -eq 0 ]; then echo "Üç migration da zaten uygulanmış; yapılacak bir şey yok."; exit 0; fi
 
 echo "2/4 Yedek alınıyor…"
 klasor="${YEDEK_KLASORU:-$HOME/sensorymap-yedek}"
@@ -43,7 +45,7 @@ psql "$DB_URL" -Xq -v ON_ERROR_STOP=1 -1 "${dosyalar[@]}" 2>&1 | grep -E "ERROR|
 [ "${PIPESTATUS[0]}" -eq 0 ] || dur "Migration hata verdi ve geri alındı. Yukarıdaki satırları Claude'a at."
 
 echo "4/4 Kontrol…"
-son=$(sor "select to_regprocedure('public.topluluk_ozeti()') is not null and exists (select 1 from pg_proc where proname = 'aralik_kapsar')")
+son=$(sor "select to_regprocedure('public.topluluk_ozeti()') is not null and exists (select 1 from pg_proc where proname = 'aralik_kapsar') and exists (select 1 from pg_proc where proname = 'alan_kesin') and not exists (select 1 from public.alanlar where durum = 'teyitsiz')")
 [ "$son" = t ] || { echo "Migration bitti ama kontrol beklenen sonucu vermedi; bu çıktıyı Claude'a at."; exit 1; }
 echo
 echo "BİTTİ. Siteyi yenile: her satırda \"Düzenle\" görünmeli."

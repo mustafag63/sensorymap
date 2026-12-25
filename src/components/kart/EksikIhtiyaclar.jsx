@@ -1,16 +1,12 @@
 import { useTopluluk } from '../../lib/toplulukBaglami.js'
 import { METIN } from '../../sabitler.js'
-import BekleyenDogrulamalar from './BekleyenDogrulamalar.jsx'
 
 const K = METIN.katki
 
-/**
- * Bilgisi eksik ihtiyaçlar için "Bu bilgiyi biliyorum" (ilgili satırın seçimini açar) ve katlı bölümlerde
- * duran doğrulanmamış bilgiler. eksikler: [{ filtre, satir }]; ikisi de yoksa bölüm çizilmez.
- */
-export default function EksikIhtiyaclar({ eksikler, ...bekleyen }) {
+/** Bilgisi eksik ihtiyaçlar için "Bu bilgiyi biliyorum" (ilgili satırın seçimini açar). eksikler: [{ filtre, satir }]. */
+export default function EksikIhtiyaclar({ eksikler, dizin }) {
   const { ac } = useTopluluk()
-  if (!bekleyen.dizin.toplulukAcik) return null
+  if (!dizin.toplulukAcik || eksikler.length === 0) return null
   return (
     <div className="katkilar">
       {eksikler.length > 0 && (
@@ -31,7 +27,6 @@ export default function EksikIhtiyaclar({ eksikler, ...bekleyen }) {
           </ul>
         </section>
       )}
-      <BekleyenDogrulamalar {...bekleyen} />
     </div>
   )
 }

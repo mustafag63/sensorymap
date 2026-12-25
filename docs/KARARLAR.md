@@ -336,3 +336,16 @@ Gizlilik sayfasına yeni bölüm, "İhtiyaç seçimlerin":
 1. "İhtiyaç seçimlerin yalnız kendi cihazında saklanır, bize gelmez; istediğin an silebilirsin."
 2. Kısaca yazılan cümle yalnızca tarayıcıda işlenir; gönderilmez, saklanmaz.
 3. Bağlantı paylaşılırsa ihtiyaçlar bağlantının içinde yazar ve adres barındırma hizmetine de gider.
+
+## Doğrulama kalktı (2026-12-25)
+
+Mustafa'nın kararı: hiçbir bilgide doğrulama yok. Migration `20261225120000_dogrulamasiz.sql`, geri alması `supabase/geri-al/`.
+
+- Değeri olan her satır kesindir (`alan_kesin` trigger'ı). Kullanıcının değişikliği onay beklemez, hemen herkese görünür ve eşleşmeye yansır. Mevcut "teyitsiz" satırlar kesinleşir; arayüz veriyi yüklerken de aynısını yapar (`src/lib/veri.js` `kesinlestir`), migration uygulanmadan önce de doğrulamasız görünür.
+- Eşleşme motorunun "teyitsiz asla Uygun değildir" kuralı yerinde kaldı (güvenlik ağı); ona teyitsiz değer ulaşmaz.
+- Ziyaretçi sayfalarında "Doğrulandı / Doğrulanmadı" etiketi, "Bu bilgi doğru mu? / yanlış mı?", "Buraya gittin mi?", "Doğrulanmayı bekleyen diğer bilgiler" ve "Önceki doğrulanmış bilgi" kalktı. Yalnızca "Bilgi yok" etiketi kalır. Panel durumları görmeye devam eder.
+- "Şu an nasıl?" cevabı kayıtlı bilgiyi de değiştirir: gürültü → yoğun saat gürültüsü; kalabalık → oturma yoğunluğu (az → seyrek, orta → orta, çok → sık). Ses ölçümündeki "Oyuma ekle" de aynı yoldan gider; mikrofon sonucu yine yalnızca düğmeye basınca gönderilir.
+- Ekip ölçümü (dB) olan mekânda da gürültü kategorisi değiştirilebilir; en yeni bilgi geçerlidir (`olcumGecerli`, `src/lib/dizin.js`).
+- Kartta her tarih tam yazılır: "17 Aralık 2026, 14:32". Ses ölçümü sonucu başlangıç–bitiş saatini ve süresini gösterir.
+- Bilinen risk: yanlış bilgi, düzeltilene kadar erişilebilirlik ihtiyacı olan kişiyi yanıltabilir. Ekip "Son değişiklikler"den geri alabilir.
+- Açık iş: `supabase/tests/senaryolar.sql` hâlâ eski doğrulama kurallarını sınıyor; güncellenmeli. Paneldeki "yerinde doğrulandı" işareti artık sonucu değiştirmiyor.

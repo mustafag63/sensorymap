@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { METIN } from '../../sabitler.js'
+import { METIN, tamTarih } from '../../sabitler.js'
 import { KALIBRASYON_FARKI_DB, OLCUM_SURESI_MS, frekansAgirligi, kayitliIleKarsilastir, olcumKategorisi, yaklasikDb } from '../../lib/sesOlcumu.js'
 import DurumRozeti from '../DurumRozeti.jsx'
 
@@ -12,6 +12,7 @@ import DurumRozeti from '../DurumRozeti.jsx'
 // - Mikrofon akışı ölçüm bitince, iptalde, hata/izin reddinde, sekme gizlenince, sayfadan
 //   çıkınca ve kart kapanınca kapatılır.
 const S = METIN.kart.ses
+const saatSaniye = (iso) => new Date(iso).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
 
 // Enerji toplayan ses işlemcisi (AudioWorklet); desteklenmezse AnalyserNode kullanılır.
 const ISLEMCI = `
@@ -181,7 +182,8 @@ export default function SesOlcumu({ kayitli = null, oyaEkle = null }) {
         if (gecen < OLCUM_SURESI_MS) return
         const s = olcumKategorisi(yaklasikDb(k.enerji, k.ornek, KALIBRASYON_FARKI_DB))
         kaynaklariKapat(k)
-        setSonuc(s)
+        // Ölçümün tam zamanı ve süresi sonuçla birlikte gösterilir.
+        setSonuc({ ...s, baslangic: new Date(Date.now() - gecen).toISOString(), bitis: new Date().toISOString(), sure: Math.round(gecen / 1000) })
         setDurum('bitti')
         setMesaj('')
       }
@@ -250,6 +252,7 @@ export default function SesOlcumu({ kayitli = null, oyaEkle = null }) {
                 {S.sonuc}: {S.kategoriler[sonuc.kategori]}
               </strong>
             </p>
+            <p className="ipucu ses-zamani">{S.olcumZamani(tamTarih(sonuc.baslangic), saatSaniye(sonuc.bitis), sonuc.sure)}</p>
             {sonuc.sinirYakin && <p>{S.sinirYakin}</p>}
             {kayitli && <p>{S.karsilastirma[kayitliIleKarsilastir(sonuc.kategori, kayitli)]}</p>}
             <p className="ipucu">{S.kaydedilmedi}</p>

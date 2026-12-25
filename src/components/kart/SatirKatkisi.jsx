@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react'
 import { secenegi, secilebilirler } from '../../lib/aralik.js'
-import { duzenlenebilirMi, oncekiDogrulanmis, satirAnahtari, soruTuru, tartismaliMi } from '../../lib/topluluk.js'
+import { duzenlenebilirMi, satirAnahtari } from '../../lib/topluluk.js'
 import { gorunenDeger } from '../../lib/gorunenDeger.js'
 import { useTopluluk } from '../../lib/toplulukBaglami.js'
 import { useVeri } from '../../lib/veriBaglami.js'
-import { METIN, kisaTarih } from '../../sabitler.js'
+import { METIN } from '../../sabitler.js'
 import Ikon from '../Ikon.jsx'
 
 const T = METIN.topluluk
@@ -22,22 +22,6 @@ export function KatkiMesaji({ satir }) {
         </button>
       )}
     </p>
-  )
-}
-
-/** Evet / Hayır. secili: true | false | null (daha önceki cevabım; değiştirilebilir). konu: ekran okuyucu için. */
-export function EvetHayir({ soru, konu, secili = null, cevapla }) {
-  return (
-    <div className="evet-hayir" role="group" aria-label={`${soru} ${konu}`}>
-      <span>{soru}</span>
-      <span className="secenekler">
-        {[true, false].map((c) => (
-          <button key={String(c)} type="button" className="secenek" aria-pressed={secili === c} onClick={() => secili !== c && cevapla(c)}>
-            {c ? T.evet : T.hayir}
-          </button>
-        ))}
-      </span>
-    </div>
   )
 }
 
@@ -93,8 +77,8 @@ function Duzenle({ kriter, satir }) {
 }
 
 /**
- * Bir bilgi satırının altındaki her şey: kaynak (children), "Düzenle", önceki doğrulanmış bilgi,
- * tartışma notu, "Bu bilgi doğru mu?" ve mesaj. Katkı kapalıysa yalnızca kaynak çizilir.
+ * Bir bilgi satırının altındaki her şey: kaynak (children), "Düzenle", seçim ve mesaj. Doğrulama sorusu
+ * yok: seçilen değer hemen kesin bilgi olur. Katkı kapalıysa yalnızca kaynak çizilir.
  */
 export default function SatirKatkisi({ yer, nesne_turu, nesne_id, kriter, children }) {
   const { dizin } = useVeri()
@@ -103,41 +87,15 @@ export default function SatirKatkisi({ yer, nesne_turu, nesne_id, kriter, childr
   const alan = dizin.alan(nesne_turu, nesne_id, kriter.anahtar)
   const satir = satirAnahtari(yer, nesne_turu, nesne_id, kriter.anahtar)
   const hedef = { nesne_turu, nesne_id, alan_adi: kriter.anahtar, surum: alan?.surum ?? 0 }
-  const duzenlenir = duzenlenebilirMi(kriter, nesne_turu, nesne_id, dizin)
+  const duzenlenir = duzenlenebilirMi(kriter)
   const acik = duzenlenir && t.acik === satir
-  const soru = soruTuru(kriter, alan, dizin)
-  const oy = dizin.oylar(nesne_turu, nesne_id, kriter.anahtar)
-  const onceki = oncekiDogrulanmis(alan)
-  const tartismali = tartismaliMi(alan, dizin)
-  const konu = `${kriter.etiket}: ${gorunenDeger(dizin.tanim, kriter.anahtar, alan?.deger)}`
-  const ters = soru === 'yanlis_mi' // "yanlış mı?" sorusunda Evet = itiraz
-
   return (
     <>
       <div className="kriter-alt">
-        <div>{!tartismali && children}</div>
+        <div>{children}</div>
         {duzenlenir && !acik && <Duzenle kriter={kriter} satir={satir} />}
       </div>
-      {onceki && <p className="kriter-kaynak onceki-bilgi">{T.onceki(gorunenDeger(dizin.tanim, kriter.anahtar, onceki), kisaTarih(alan.onceki_tarih))}</p>}
-      {tartismali && <p className="kriter-uyari tartismali">{T.tartismali}</p>}
-      {acik ? (
-        <SecenekSecimi kriter={kriter} hedef={hedef} deger={alan?.deger ?? null} satir={satir} />
-      ) : (
-        soru &&
-        (oy.kendi ? (
-          <p className="kriter-not">{T.kendin}</p>
-        ) : (
-          <EvetHayir
-            soru={ters ? T.yanlisMi : T.dogruMu}
-            konu={konu}
-            secili={oy.benim == null ? null : ters ? !oy.benim : oy.benim}
-            cevapla={(c) => {
-              const evet = ters ? !c : c
-              t.oyla(satir, hedef, evet, { secimAc: !evet && duzenlenir })
-            }}
-          />
-        ))
-      )}
+      {acik && <SecenekSecimi kriter={kriter} hedef={hedef} deger={alan?.deger ?? null} satir={satir} />}
       <KatkiMesaji satir={satir} />
     </>
   )

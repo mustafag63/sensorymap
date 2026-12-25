@@ -361,20 +361,30 @@
 }
 
 .su-an-satiri {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--b1) var(--b3);
-  margin-top: var(--b2);
+  margin-top: var(--b3);
 }
 
 .su-an-ad {
-  min-width: 6rem;
+  display: block;
+  margin-bottom: var(--b1);
+  font-weight: 600;
 }
 
-.su-an-satiri .simdi-satiri {
-  flex-basis: 100%;
-  margin-top: 0;
+/* Üç seçenek eşit genişlikte, satırı doldurur: büyük dokunma alanı, iki satır aynı düzende. */
+.su-an-satiri .secenekler {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  max-width: 28rem;
+}
+
+.su-an-satiri .simdi-satiri,
+.su-an-satiri .simdi-dagilim,
+.su-an-satiri .katki-mesaji {
+  margin-top: var(--b2);
+}
+
+.simdi-bos {
+  color: var(--metin-ikincil);
 }
 
 .ziyaret-listesi {

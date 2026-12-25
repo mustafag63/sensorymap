@@ -73,7 +73,7 @@ export default function KriterDuzenleyici({ kriter, satir, degistir, kayitliDuru
         </label>
         <span className="kriter-durumlari">
           <span className="visually-hidden">{P.kayitliDurum} </span>
-          <DurumRozeti durum={kayitliDurum} />
+          <DurumRozeti durum={kayitliDurum} panel />
           {degisti && (
             <span className="kaydedilmedi-isareti">
               <span aria-hidden="true">● </span>

@@ -15,12 +15,12 @@ describe('eksikBilgiHedefi', () => {
     expect(eksikBilgiHedefi(filtre('asansor'), d.mekan(2), d)).toEqual({ nesne_turu: 'mekan', nesne_id: 2, alan: 'asansor_var' })
   })
 
-  it('ölçümlü filtre: ekip ölçümü yoksa kategori önerilir; ölçüm varsa kullanıcıya kapalı olduğundan null', () => {
+  it('ölçümlü filtre: ekip ölçümü olsa da olmasa da kategori önerilir (en yeni bilgi geçerli)', () => {
     const olcumsuz = structuredClone(SENTETIK)
     olcumsuz.alanlar = olcumsuz.alanlar.filter((a) => a.alan_adi !== 'gurultu_yogun_db')
     const d2 = dizinOlustur(olcumsuz)
     expect(eksikBilgiHedefi(filtre('sessiz'), d2.mekan(3), d2).alan).toBe('gurultu_yogun')
-    expect(eksikBilgiHedefi(filtre('sessiz'), d.mekan(3), d)).toBeNull()
+    expect(eksikBilgiHedefi(filtre('sessiz'), d.mekan(3), d).alan).toBe('gurultu_yogun')
   })
 
   it('girişi olmayan binada null', () => {

@@ -6,9 +6,9 @@ import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import VeriSaglayici from '../components/VeriSaglayici.jsx'
 import { dizinOlustur } from '../lib/dizin.js'
-import { eslesmeDizini, secilebilirler } from '../lib/aralik.js'
+import { eslesmeDizini } from '../lib/aralik.js'
 import { mekanEslesmesi } from '../lib/eslesme.js'
-import { duzenlemeYamasi, oyYamasi, ziyaretCevabi, ziyaretSorulari } from '../lib/topluluk.js'
+import { anlikOzet, duzenlemeYamasi, gecenDakika } from '../lib/topluluk.js'
 import * as kaynak from '../lib/veri.js'
 import BulSayfasi from '../pages/BulSayfasi.jsx'
 import MekanSayfasi from '../pages/MekanSayfasi.jsx'
@@ -17,7 +17,6 @@ import { sayfaCiz } from './ciz.jsx'
 import { SENTETIK } from './sentetik.js'
 
 const T = METIN.topluluk
-const kisi = (n) => localStorage.setItem('sensorymap.anonimKimlik', `test-${n}`)
 let kok
 let kap
 async function ac(yol) {
@@ -55,7 +54,7 @@ afterEach(() => {
 })
 
 describe('satırda düzenleme', () => {
-  it('Düzenle → seçenek tek dokunuşla kaydeder; mesaj, önceki bilgi ve Geri al görünür; odak Düzenle düğmesinde', async () => {
+  it('Düzenle → seçenek tek dokunuşla, onaysız kaydeder; mesaj ve Geri al görünür; odak Düzenle düğmesinde', async () => {
     await ac('/mekan/1')
     expect(kap.querySelector('.ilk-katki-notu').textContent).toContain(T.ilkNot)
     await tikla(dugme(satir('oturma'), T.duzenle))
@@ -63,13 +62,14 @@ describe('satırda düzenleme', () => {
     await tikla(satir('oturma').querySelector('.secenek[aria-pressed="false"]'))
     expect(satir('oturma').textContent).toContain(T.kaydedildi)
     expect(canli()).toBe(T.kaydedildi)
-    expect(satir('oturma').querySelector('[data-guven]').dataset.guven).toBe('teyitsiz')
-    expect(satir('oturma').querySelector('.onceki-bilgi').textContent).toContain(eski)
-    expect(satir('oturma').textContent).toContain(T.kendin)
+    // Doğrulama yok: etiket, "önceki bilgi" ve "doğrulama bekleniyor" notu çizilmez.
+    expect(satir('oturma').querySelector('[data-guven]')).toBeNull()
+    expect(satir('oturma').querySelector('.onceki-bilgi')).toBeNull()
+    expect(satir('oturma').textContent).not.toContain(T.kendin)
+    expect(satir('oturma').querySelector('.evet-hayir')).toBeNull()
     expect(document.activeElement).toBe(dugme(satir('oturma'), T.duzenle))
     expect(kap.querySelector('.ilk-katki-notu')).toBeNull()
     await tikla(satir('oturma').querySelector('.geri-al'))
-    expect(satir('oturma').querySelector('[data-guven]').dataset.guven).toBe('dogrulanmis')
     expect(satir('oturma').querySelector('.kriter-deger').textContent).toContain(eski)
   })
 
@@ -79,21 +79,6 @@ describe('satırda düzenleme', () => {
     await act(async () => document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })))
     expect(satir('oturma').querySelector('.secenek-secimi')).toBeNull()
     expect(document.activeElement).toBe(dugme(satir('oturma'), T.duzenle))
-  })
-
-  it('başkasının bilgisine 2 Evet → Doğrulandı', async () => {
-    const a = (await kaynak.verileriGetir()).alanlar.find((x) => x.nesne_id === 1 && x.nesne_turu === 'mekan' && x.alan_adi === 'oturma')
-    const secenek = a.deger === 'sik' ? 'seyrek' : 'sik'
-    kisi('ekleyen')
-    await kaynak.alanDuzenle({ ...a, deger: secenek })
-    for (const n of ['b', 'c']) {
-      kisi(n)
-      await ac('/mekan/1')
-      await tikla(dugme(satir('oturma').querySelector('.evet-hayir'), T.evet))
-      expect(satir('oturma').textContent).toContain(T.oyKaydedildi)
-      if (n === 'b') kapat()
-    }
-    expect(satir('oturma').querySelector('[data-guven]').dataset.guven).toBe('dogrulanmis')
   })
 
   it('hata olursa ekran eski hâline döner ve mesaj görünür', async () => {
@@ -112,13 +97,35 @@ describe('satırda düzenleme', () => {
 })
 
 describe('Şu an nasıl?, etiketler', () => {
-  it('oy "Şimdi:" satırını yazar; kayıtlı gürültü bilgisi değişmez', async () => {
+  it('oy "Şimdi:" satırını yazar ve kayıtlı gürültü bilgisini onaysız değiştirir', async () => {
     await ac('/mekan/2')
     expect(kap.textContent).not.toContain('Şimdi:')
-    const guven = [...kap.querySelectorAll('[data-guven]')].map((x) => x.dataset.guven)
+    await tikla(dugme(kap.querySelector('.su-an'), 'Sessiz'))
+    expect(satir('gurultu_yogun').querySelector('.kriter-deger').textContent).toContain('Sessiz')
     await tikla(dugme(kap.querySelector('.su-an'), 'Gürültülü'))
-    expect(kap.querySelector('.simdi-satiri').textContent).toBe('Şimdi: Gürültülü (son 2 saatte 1 kişi)')
-    expect([...kap.querySelectorAll('[data-guven]')].map((x) => x.dataset.guven)).toEqual(guven)
+    expect(satir('gurultu_yogun').querySelector('.kriter-deger').textContent).toContain('Gürültülü')
+    expect(kap.querySelector('.simdi-satiri').textContent).toMatch(/^Şimdi: Gürültülü · son 2 saatte 1 kişi · az önce \(\d{1,2} \S+ \d{4}, \d\d:\d\d\)$/)
+  })
+
+  it('cevap yoksa ilk cevaba çağırır', async () => {
+    await ac('/mekan/2')
+    expect(kap.querySelector('.su-an').textContent).toContain(T.suAn.henuzYok)
+  })
+
+  it('başka seçeneğe dokununca onaysız hemen değişir; hızlı dokunuşta en son seçim kalır', async () => {
+    await ac('/mekan/2')
+    const su = () => kap.querySelector('.su-an')
+    const basili = () => [...su().querySelectorAll('[aria-label$="Kalabalık"] .secenek[aria-pressed="true"]')].map((b) => b.textContent)
+    const grup = () => su().querySelector('[aria-label$="Kalabalık"]')
+    await act(async () => {
+      dugme(grup(), 'Az').click()
+      dugme(grup(), 'Çok').click() // ilki yoldayken
+    })
+    expect(basili()).toEqual(['Çok'])
+    expect((await kaynak.verileriGetir()).topluluk.anlik.filter((x) => x.mekan_id === 2 && x.tur === 'kalabalik')).toEqual([
+      expect.objectContaining({ deger: 'cok', kisi: 1, benim: true }),
+    ])
+    expect(grup().querySelector('.simdi-satiri').textContent).toContain('Şimdi: Çok')
   })
 
   it('etiket çipi basılı kalır ve sayısı yazar', async () => {
@@ -138,84 +145,47 @@ describe('katkı kapalıyken (migration yok)', () => {
   })
 })
 
-describe('ziyaret cevabı', () => {
-  const d = dizinOlustur(structuredClone(SENTETIK))
-  const soru = (m, f) => ziyaretSorulari(d.mekan(m), [f], d)[0]
-  it('karşılanan ihtiyaçta Evet → Evet oyu; Hayır → Hayır oyu ve seçim', () => {
-    const s = soru(2, 'basamaksiz')
-    expect(s.girisAdi).toBe('Basamaksız kapı')
-    expect(ziyaretCevabi(s, true)).toMatchObject({ oylar: [{ evet: true }], sec: null })
-    expect(ziyaretCevabi(s, false)).toMatchObject({ oylar: [{ evet: false }], sec: { alan_adi: 'basamaksiz' } })
+describe('anlık özet', () => {
+  const dizin = { anlikOylar: () => [
+    { deger: 'orta', kisi: 1, son: '2026-12-25T10:50:00Z' },
+    { deger: 'gurultulu', kisi: 3, son: '2026-12-25T10:30:00Z' },
+  ] }
+  it('en çok söyleneni, toplamı, en son cevabın zamanını ve dağılımı verir', () => {
+    expect(anlikOzet(1, 'gurultu', dizin)).toEqual({
+      deger: 'gurultulu', kisi: 3, toplam: 4, son: '2026-12-25T10:50:00Z',
+      dagilim: [{ deger: 'gurultulu', kisi: 3 }, { deger: 'orta', kisi: 1 }],
+    })
+    expect(anlikOzet(1, 'gurultu', { anlikOylar: () => [] })).toBeNull()
   })
-  it('gürültü ziyarette sorulmaz', () => {
-    expect(soru(1, 'sessiz')).toBeUndefined()
+  it('geçen süre dakika olarak; saat farkında eksiye düşmez', () => {
+    const t = Date.parse('2026-12-25T11:15:30Z')
+    expect(gecenDakika('2026-12-25T10:50:00Z', t)).toBe(25)
+    expect(gecenDakika('2026-12-25T11:20:00Z', t)).toBe(0)
+    expect(T.suAn.neZaman(0, '14:32')).toBe('az önce (14:32)')
+    expect(T.suAn.neZaman(75, '14:32')).toBe('1 sa 15 dk önce (14:32)')
   })
 })
 
-// GÖREV ŞARTI: doğrulanmamış bilgi hiçbir senaryoda "Uygun"a katkı vermez.
-describe('doğrulanmamış değer asla "Uygun"a katkı vermez', () => {
-  const saglayan = (veri) => {
-    const d = dizinOlustur(veri)
-    const uygun = new Set()
-    for (const m of d.mekanlar)
-      for (const f of d.tanim.filtreler)
-        if (mekanEslesmesi(m, [f.anahtar], eslesmeDizini(d), d.tanim).detay[0].sonuc === 'saglar') uygun.add(`${m.id}:${f.anahtar}`)
-    return uygun
-  }
-  const yalnizDogrulanmis = (veri) => ({ ...veri, alanlar: veri.alanlar.filter((a) => a.durum === 'dogrulanmis') })
-  const denetle = (veri, ne) => {
-    const temiz = saglayan(yalnizDogrulanmis(veri))
-    for (const u of saglayan(veri)) expect(temiz.has(u), `${ne}: ${u} doğrulanmamış bilgiyle Uygun oldu`).toBe(true)
-  }
-
-  it('her düzenlenebilir alanın her seçeneği, her nesnede: iyimser görünüm dahil', async () => {
+// Doğrulama yok (20261225120000): kullanıcının değişikliği hemen kesin bilgidir ve eşleşmeye yansır.
+describe('değişiklik onaysız, hemen geçerli', () => {
+  it('iyimser görünüm sunucuyla aynı: düzenlenen değer kesin ve eşleşmede hemen sayılır', async () => {
     const veri = await kaynak.verileriGetir()
-    denetle(veri, 'başlangıç')
-    const d = dizinOlustur(veri)
-    let sayi = 0
-    for (const k of d.tanim.kriterler.filter((x) => x.duzenlenebilir)) {
-      for (const n of k.nesne === 'giris' ? d.girisler : d.mekanlar) {
-        for (const s of secilebilirler(k)) {
-          const h = { nesne_turu: k.nesne, nesne_id: n.id, alan_adi: k.anahtar }
-          const yeni = duzenlemeYamasi(h, s)(veri)
-          denetle(yeni, `${k.anahtar}=${s}`)
-          denetle(oyYamasi(h, true)(yeni), `${k.anahtar}=${s} + Evet`)
-          // Eksik kalan diğer bilgiler doğrulanmış olsa bile yeni değer tek başına Uygun yapamaz.
-          const oncesi = saglayan({ ...veri, alanlar: veri.alanlar.filter((a) => !(a.nesne_turu === h.nesne_turu && a.nesne_id === h.nesne_id && a.alan_adi === h.alan_adi)) })
-          for (const u of saglayan(yeni)) expect(oncesi.has(u), `${k.anahtar}=${s}: ${u}`).toBe(true)
-          sayi++
-        }
-      }
-    }
-    expect(sayi).toBeGreaterThan(100)
+    const h = { nesne_turu: 'mekan', nesne_id: 1, alan_adi: 'oturma' }
+    const d = dizinOlustur(duzenlemeYamasi(h, 'seyrek')(veri))
+    expect(d.alan('mekan', 1, 'oturma')).toMatchObject({ deger: 'seyrek', durum: 'dogrulanmis', kaynak: 'kullanici' })
+    expect(mekanEslesmesi(d.mekan(1), ['seyrek_oturma'], eslesmeDizini(d), d.tanim).detay[0].sonuc).toBe('saglar')
+    const d2 = dizinOlustur(duzenlemeYamasi(h, 'sik')(veri))
+    expect(mekanEslesmesi(d2.mekan(1), ['seyrek_oturma'], eslesmeDizini(d2), d2.tanim).detay[0].sonuc).toBe('saglamaz')
   })
 
-  it('rastgele düzenleme, oy ve etiket dizileri (örnek kaynak): her adımda', async () => {
-    let x = 20261219
-    const rast = (n) => {
-      x = (Math.imul(x, 1103515245) + 12345) >>> 0
-      return (x >>> 8) % n
-    }
-    const basari = { duzenle: 0, oy: 0 }
-    for (let i = 0; i < 400; i++) {
-      kisi(`r${rast(60)}`)
-      const veri = await kaynak.verileriGetir()
-      const d = dizinOlustur(veri)
-      const k = d.tanim.kriterler.filter((z) => z.duzenlenebilir)[rast(17)]
-      const liste = k.nesne === 'giris' ? d.girisler : d.mekanlar
-      const n = liste[rast(liste.length)]
-      const h = { nesne_turu: k.nesne, nesne_id: n.id, alan_adi: k.anahtar, surum: d.alan(k.nesne, n.id, k.anahtar)?.surum ?? 0 }
-      const duzenlemeMi = rast(3) === 0
-      try {
-        if (duzenlemeMi) await kaynak.alanDuzenle({ ...h, deger: k.secenekler[rast(k.secenekler.length)].deger })
-        else await kaynak.oyVer({ ...h, evet: rast(3) > 0 })
-        basari[duzenlemeMi ? 'duzenle' : 'oy']++
-      } catch {
-        // kural gereği reddedildi (kendi bilgisi, boş değer, hız sınırı)
-      }
-      denetle(await kaynak.verileriGetir(), `adım ${i}`)
-    }
-    expect(basari.duzenle).toBeGreaterThan(30)
-    expect(basari.oy).toBeGreaterThan(30)
+  it('veri yüklenirken kalan "teyitsiz" satırlar da kesin gelir', async () => {
+    expect((await kaynak.verileriGetir()).alanlar.some((a) => a.durum === 'teyitsiz')).toBe(false)
+    expect(kaynak.kesinlestir({ alanlar: [{ deger: 'var', durum: 'teyitsiz' }, { deger: null, durum: 'veri_yok' }] }).alanlar.map((a) => a.durum)).toEqual(['dogrulanmis', 'veri_yok'])
+  })
+
+  it('ekip ölçümünden sonra kullanıcı gürültüyü değiştirirse eşleşme yeni bilgiye bakar', () => {
+    const veri = structuredClone(SENTETIK)
+    const d = dizinOlustur(duzenlemeYamasi({ nesne_turu: 'mekan', nesne_id: 1, alan_adi: 'gurultu_yogun' }, 'gurultulu')(veri))
+    expect(mekanEslesmesi(d.mekan(1), ['sessiz'], eslesmeDizini(d), d.tanim).detay[0].sonuc).toBe('saglamaz')
   })
 })

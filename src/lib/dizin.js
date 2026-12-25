@@ -74,3 +74,14 @@ export function dizinOlustur({
 }
 
 export const durumu = (alan) => alan?.durum ?? 'veri_yok'
+
+/**
+ * Ekip ölçümü (gurultu_yogun_db) hâlâ geçerli mi? En yeni bilgi geçerlidir: kullanıcı ölçümden sonra
+ * gürültü kategorisini değiştirdiyse (ya da "Şu an nasıl?" cevabı verdiyse) kategori esas alınır.
+ */
+export function olcumGecerli(kategori, olcum) {
+  if (olcum?.deger == null) return false
+  if (kategori?.deger == null) return true
+  const zaman = (a) => Date.parse(a.olcum_zamani ?? a.guncelleme ?? 0) || 0
+  return zaman(olcum) >= zaman(kategori)
+}

@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { dokunmaAnahtari } from '../../lib/topluluk.js'
+import { olcumGecerli } from '../../lib/dizin.js'
 import { gurultuMetni } from '../../lib/gorunenDeger.js'
 import { gurultuZamanlari } from '../../lib/kartOzeti.js'
-import { METIN, kisaTarih } from '../../sabitler.js'
+import { METIN, tamTarih } from '../../sabitler.js'
 import Ikon from '../Ikon.jsx'
 import OzellikSatiri from '../OzellikSatiri.jsx'
 import KriterSatiri, { Kaynak } from './KriterSatiri.jsx'
@@ -10,7 +11,7 @@ import { useAnlikOy } from '../../lib/useAnlikOy.js'
 import { ORTAM_KRITERLERI } from '../../lib/detayBolumleri.js'
 import SatirKatkisi, { KatkiMesaji } from './SatirKatkisi.jsx'
 import SesOlcumu from './SesOlcumu.jsx'
-import SuAn, { Simdi } from './SuAn.jsx'
+import SuAn from './SuAn.jsx'
 
 const O = METIN.mekan
 
@@ -20,6 +21,8 @@ export default function Ortam({ mekan, dizin }) {
   const oku = (a) => dizin.alan('mekan', mekan.id, a)
   const { yogun, sakin } = gurultuZamanlari(mekan, dizin)
   const db = oku('gurultu_yogun_db')
+  // En yeni bilgi geçerli: kullanıcı ölçümden sonra değiştirdiyse ölçüm gösterilmez.
+  const olcumVar = olcumGecerli(oku('gurultu_yogun'), db)
   const anlikOy = useAnlikOy(mekan.id)
   const katki = (a) => ({ yer: 'ortam', nesne_turu: 'mekan', nesne_id: mekan.id, kriter: dizin.tanim.kriterBul(a) })
   return (
@@ -28,9 +31,8 @@ export default function Ortam({ mekan, dizin }) {
       <ul className="kriter-listesi">
         <OzellikSatiri ozellik="gurultu_yogun" etiket={O.gurultuYogun} deger={yogun && gurultuMetni(yogun)} durum={yogun?.durum} ac={dokunmaAnahtari(dizin, katki('gurultu_yogun'))}>
           {/* Doğrulanmış ölçüm varsa kaynak ölçümdür; yalnızca tarihi yazılır, sayı yazılmaz. */}
-          <SatirKatkisi {...katki('gurultu_yogun')}>{yogun && <Kaynak alan={db?.durum === 'dogrulanmis' ? db : oku('gurultu_yogun')} />}</SatirKatkisi>
-          {yogun && db?.olcum_zamani && <p className="kriter-kaynak">{O.olcumTarihi(kisaTarih(db.olcum_zamani))}</p>}
-          <Simdi mekanId={mekan.id} tur="gurultu" />
+          <SatirKatkisi {...katki('gurultu_yogun')}>{yogun && <Kaynak alan={olcumVar ? db : oku('gurultu_yogun')} />}</SatirKatkisi>
+          {yogun && olcumVar && db.olcum_zamani && <p className="kriter-kaynak">{O.olcumTarihi(tamTarih(db.olcum_zamani))}</p>}
         </OzellikSatiri>
         {sakin && (
           <OzellikSatiri ozellik="gurultu_sakin" etiket={O.gurultuSakin} deger={gurultuMetni(sakin)} durum={sakin.durum} ac={dokunmaAnahtari(dizin, katki('gurultu_sakin'))}>

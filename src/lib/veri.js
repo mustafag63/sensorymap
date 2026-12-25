@@ -13,7 +13,17 @@ const ilet = (ad) => async (...args) => (await kaynak())[ad](...args)
 
 // Herkese açık
 /** @returns {Promise<{binalar, girisler, mekanlar, alanlar, topluluk, etiketTanimlari, kriterTanimlari?, filtreTanimlari?, tanimTablolari}>} */
-export const verileriGetir = ilet('verileriGetir')
+export const verileriGetir = async () => kesinlestir(await (await kaynak()).verileriGetir())
+
+/**
+ * Doğrulama yok (migration 20261225120000): değeri olan her satır kesin bilgidir. Migration canlıya
+ * uygulanmadan önce kalan "teyitsiz" satırlar da arayüze kesin olarak gelir. Eşleşme motorunun
+ * "teyitsiz asla Uygun değildir" kuralı yerinde kalır, ama ona teyitsiz değer ulaşmaz.
+ */
+export function kesinlestir(veri) {
+  if (!veri?.alanlar) return veri
+  return { ...veri, alanlar: veri.alanlar.map((a) => (a.durum === 'teyitsiz' ? { ...a, durum: 'dogrulanmis' } : a)) }
+}
 export const alanDuzenle = ilet('alanDuzenle') // ({ nesne_turu, nesne_id, alan_adi, deger, surum }) → { degisti, id, surum }
 export const duzenlemeGeriAl = ilet('duzenlemeGeriAl') // (id)
 export const oyVer = ilet('oyVer') // ({ nesne_turu, nesne_id, alan_adi, surum, evet, kaynak, mekan_id })

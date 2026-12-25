@@ -4,15 +4,15 @@ import { durumu } from '../../lib/dizin.js'
 import { degerKaynagi } from '../../lib/kartOzeti.js'
 import { dokunmaAnahtari } from '../../lib/topluluk.js'
 import { gorunenDeger } from '../../lib/gorunenDeger.js'
-import { METIN, kisaTarih, tarihMetni } from '../../sabitler.js'
+import { METIN, tamTarih, tarihMetni } from '../../sabitler.js'
 import Ikon from '../Ikon.jsx'
 import OzellikSatiri from '../OzellikSatiri.jsx'
 import SatirKatkisi from './SatirKatkisi.jsx'
 
-/** Değerin kaynağı: kim, ne zaman ("Ekip yerinde kontrol etti · 3 Ara"). */
+/** Değerin kaynağı: kim, ne zaman ("Ekip yerinde kontrol etti · 3 Aralık 2026, 14:32"). */
 export function Kaynak({ alan }) {
   const kaynak = degerKaynagi(alan)
-  return kaynak && <p className="kriter-kaynak">{METIN.kart.kaynak[kaynak](kisaTarih(alan.guncelleme))}</p>
+  return kaynak && <p className="kriter-kaynak">{METIN.kart.kaynak[kaynak](tamTarih(alan.guncelleme))}</p>
 }
 
 /**

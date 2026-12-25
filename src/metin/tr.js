@@ -19,9 +19,9 @@ export const METIN = {
   guven: { veri_yok: 'Bilgi yok', teyitsiz: 'Doğrulanmadı', dogrulanmis: 'Doğrulandı' },
   // İhtiyaca uygunluk (K-1) ve her yerde gösterilen tek cümlelik açıklama.
   uygunluk: {
-    uygun: { ad: 'Uygun', aciklama: 'Seçtiğin her ihtiyaç doğrulanmış bilgiyle karşılanıyor.' },
-    eksik: { ad: 'Bilgi eksik', aciklama: 'Bazı ihtiyaçlar için doğrulanmış bilgi yok; uygun da olabilir, olmayabilir de.' },
-    uygun_degil: { ad: 'Uygun değil', aciklama: 'Doğrulanmış bilgiye göre en az bir ihtiyaç karşılanmıyor.' },
+    uygun: { ad: 'Uygun', aciklama: 'Seçtiğin her ihtiyaç kayıtlı bilgiye göre karşılanıyor.' },
+    eksik: { ad: 'Bilgi eksik', aciklama: 'Bazı ihtiyaçlar için henüz bilgi yok; uygun da olabilir, olmayabilir de.' },
+    uygun_degil: { ad: 'Uygun değil', aciklama: 'Kayıtlı bilgiye göre en az bir ihtiyaç karşılanmıyor.' },
   },
   uygulamaAdi: 'SensoryMap',
   sayfaBasligi: 'SensoryMap – AGÜ Sümer Kampüsü Erişilebilirlik Haritası',
@@ -61,7 +61,7 @@ export const METIN = {
       eksik: 'Bilgi eksik: kesikli kenar, ?',
       uygun_degil: 'Uygun değil: ince kenar, kare içinde ✕',
       giris: 'Giriş',
-      basamaksiz: 'Doğrulanmış basamaksız giriş',
+      basamaksiz: 'Basamaksız giriş',
       onerilen: 'Önerilen giriş: kalın kenar',
     },
     yakinlastirIpucu: 'Mekânlarını görmek için bir binaya bas.',
@@ -133,7 +133,7 @@ export const METIN = {
     oran: (d, t) => `${d} / ${t} ihtiyaç karşılanıyor`,
     oranSesli: (d, t) => `${t} ihtiyaçtan ${d} tanesi karşılanıyor`,
     ihtiyaclar: 'Seçtiğin ihtiyaçlar',
-    uygunYokNotu: 'Tüm ihtiyaçlarını karşılayan doğrulanmış mekân yok.',
+    uygunYokNotu: 'Tüm ihtiyaçlarını karşılayan mekân yok.',
     enYakinlar: 'En yakın seçenekler aşağıda.',
     birIhtiyaciKaldir: 'Bir ihtiyacı kaldır:',
   },
@@ -236,12 +236,12 @@ export const METIN = {
 
   // Topluluk düzenlemesi (docs/topluluk-plan.md): satırda düzenleme, oy, anlık oy, ziyaret, etiketler.
   topluluk: {
-    ilkNot: 'Bilgiler anonimdir. Değişikliğin hemen görünür; başka iki kişi doğrulayınca kesinleşir.',
+    ilkNot: 'Bilgiler anonimdir. Değişikliğin hemen herkese görünür ve sonuçlara yansır.',
     notuKapat: 'Tamam',
     duzenle: 'Düzenle',
     sec: (etiket) => `${etiket}: doğrusunu seç`,
     vazgec: 'Vazgeç',
-    kaydedildi: 'Kaydedildi. Başka iki kişi doğrulayınca kesinleşir.',
+    kaydedildi: 'Kaydedildi; hemen herkese görünür.',
     ayniDeger: 'Bu bilgi zaten böyle; değişiklik yapılmadı.',
     geriAl: 'Geri al',
     geriAlindi: 'Geri alındı.',
@@ -256,13 +256,17 @@ export const METIN = {
     onceki: (deger, tarih) => `Önceki doğrulanmış bilgi: ${deger}${tarih ? ` (${tarih})` : ''}`,
     suAn: {
       baslik: 'Şu an nasıl?',
-      aciklama: 'Yalnızca şu anı anlatır; iki saat görünür ve yukarıdaki bilgiyi değiştirmez.',
+      aciklama: 'Oradaysan dokunman yeter. Cevabın yukarıdaki gürültü ve oturma yoğunluğu bilgisini de hemen değiştirir.',
+      henuzYok: 'Son 2 saatte cevap yok; ilk sen söyle.',
       turler: {
         gurultu: { ad: 'Gürültü', degerler: { sessiz: 'Sessiz', orta: 'Orta', gurultulu: 'Gürültülü' } },
         kalabalik: { ad: 'Kalabalık', degerler: { az: 'Az', orta: 'Orta', cok: 'Çok' } },
       },
-      simdi: (deger, n) => `Şimdi: ${deger} (son 2 saatte ${n} kişi)`,
-      kaydedildi: (deger) => `“${deger}” cevabın kaydedildi.`,
+      simdi: (deger, n, ne) => `Şimdi: ${deger} · son 2 saatte ${n} kişi · ${ne}`,
+      // dk: geçen dakika; saat: tam tarih ve saat ("25 Aralık 2026, 14:32")
+      neZaman: (dk, saat) => `${dk < 1 ? 'az önce' : dk < 60 ? `${dk} dk önce` : `${Math.floor(dk / 60)} sa ${dk % 60} dk önce`} (${saat})`,
+      dagilim: (toplam, parcalar) => `Son 2 saatte ${toplam} cevap: ${parcalar}`,
+      kaydedildi: (deger) => `“${deger}” kaydedildi; mekânın bilgisi de güncellendi.`,
     },
     ziyaret: {
       baslik: 'Buraya gittin mi?',
@@ -319,7 +323,7 @@ export const METIN = {
   kart: {
     bulunamadi: 'Mekân bulunamadı.',
     kapat: 'Kapat',
-    dogrulanmisYok: 'Bu mekân için henüz doğrulanmış bilgi yok.',
+    dogrulanmisYok: 'Bu mekân için henüz bilgi yok.',
     bilgiEkle: 'Bilgi ekle',
     tumBilgiler: (n) => `Tüm bilgiler (${n})`,
     yolTarifi: 'Girişe yol tarifi',
@@ -327,19 +331,19 @@ export const METIN = {
     konumYaklasik: 'Giriş konumu yaklaşık olabilir; yerinde tabelaları takip et.',
     dogrulama: ({ ekip, kullanici }, tarih) =>
       (ekip && kullanici
-        ? 'Ekip yerinde kontrol etti, kullanıcılar doğruladı'
+        ? 'Ekip yerinde kontrol etti, kullanıcılar güncelledi'
         : ekip
           ? 'Ekip yerinde kontrol etti'
-          : 'Kullanıcılar doğruladı (her bilgi en az 2 kişi)') + (tarih ? ` · son: ${tarih}` : ''),
+          : 'Kullanıcılar güncelledi') + (tarih ? ` · son: ${tarih}` : ''),
     // Tek bir değerin kaynağı: kim, ne zaman.
     kaynak: {
       ekip_yerinde: (t) => `Ekip yerinde kontrol etti${t ? ` · ${t}` : ''}`,
-      kullanici_teyit: (t) => `2 kişi doğruladı${t ? ` · ${t}` : ''}`,
+      kullanici_teyit: (t) => `Bir kullanıcı güncelledi${t ? ` · ${t}` : ''}`,
       ekip_girdi: () => 'Ekip girdi; yerinde bakılmadı',
-      kullanici_bildirdi: () => 'Bir kişi bildirdi; doğrulama bekliyor',
+      kullanici_bildirdi: () => 'Bir kullanıcı güncelledi',
     },
     sonGuncelleme: 'Son güncelleme',
-    dogrulanmisGirisYok: 'Bu bina için doğrulanmış erişilebilir giriş bilgisi yok',
+    dogrulanmisGirisYok: 'Bu bina için erişilebilir giriş bilgisi yok',
     olcum: 'Ölçüm',
     // Yoğun saat gürültüsü için ±3 dB notları (src/data/kriterler.js gurultuNotlari).
     gurultuNot: {
@@ -372,6 +376,8 @@ export const METIN = {
       ilerleme: (sn) => `${sn} / 10 sn`,
       sonuc: 'Yaklaşık ortam sesi',
       kategoriler: { sessiz: 'Sessiz', orta: 'Orta', gurultulu: 'Gürültülü' },
+      // baslangic: "25 Aralık 2026, 10:38"; bitis: "10:38:12"
+      olcumZamani: (baslangic, bitis, sn) => `Ölçüm: ${baslangic} – ${bitis} (${sn} saniye)`,
       sinirYakin: 'Sınıra yakın: ortam Sessiz ile Orta arasında.',
       kayitli: 'Kayıtlı bilgi (yoğun saatte)',
       kayitYok: 'kayıtlı bilgi yok',
@@ -380,9 +386,9 @@ export const METIN = {
         ayni: 'Ölçümün kayıtlı bilgiyle aynı.',
         farkli: 'Ölçümün kayıtlı bilgiden farklı. Ölçüm yalnızca şu anı, kayıtlı bilgi yoğun saati anlatır.',
       },
-      kaydedilmedi: 'Bu sonuç yalnızca sana gösterilir ve mekânın bilgisini değiştirmez.',
+      kaydedilmedi: '“Oyuma ekle”ye basmadıkça bu sonuç yalnızca sana gösterilir.',
       oyaEkle: 'Oyuma ekle',
-      oyaEkleAciklama: (k) => `İstersen yalnızca “${k}” sözcüğü ve saati “Şu an nasıl?” bölümüne eklenir; ses ve ölçüm gönderilmez.`,
+      oyaEkleAciklama: (k) => `İstersen yalnızca “${k}” sözcüğü ve saati “Şu an nasıl?” bölümüne eklenir ve mekânın gürültü bilgisi “${k}” olur; ses ve ölçüm gönderilmez.`,
       https: 'Mikrofon için sitenin güvenli bağlantıyla (https) açılması gerekir.',
       desteklenmiyor: 'Bu tarayıcı mikrofonla ses ölçümünü desteklemiyor.',
       izinYok:
@@ -787,10 +793,8 @@ export const METIN = {
     sonucBaslik: 'Sonuçlar ne demek?',
     sonucGiris: 'İhtiyaçlarını seçince her mekân şu üçünden birini alır:',
     durumBaslik: 'Bilgiler nasıl toplanıyor?',
-    durumGiris: 'Ekip mekânları yerinde kontrol eder; herkes de bir bilgiyi değiştirebilir ve başkasının eklediğini doğrulayabilir. Değişiklik hemen görünür ama başka iki kişi doğrulayana kadar sonuçlarda “Uygun” sayılmaz. Her bilginin yanında ne kadar güvenilir olduğu yazar:',
+    durumGiris: 'Ekip mekânları yerinde kontrol eder; herkes de bir bilgiyi değiştirebilir. Değişiklik onay beklemez: hemen herkese görünür ve sonuçlara yansır. Her bilginin altında kimin ve ne zaman girdiği yazar. Bilgisi olmayan satırda şu yazar:',
     durumlar: {
-      dogrulanmis: 'Ekip yerinde kontrol etti ya da başka iki kişi aynı bilgiyi doğruladı.',
-      teyitsiz: 'Bir kişi ekledi, ekip girdi ama yerinde kontrol etmedi ya da iki kişi yanlış olduğunu söyledi.',
       veri_yok: 'Bu konuda henüz bilgi yok.',
     },
     sesBaslik: 'Ses ölçümü neden yaklaşık?',
@@ -801,7 +805,7 @@ export const METIN = {
     sinirliliklar: [
       'SensoryMap tıbbi bir araç değildir; sağlıkla ilgili bir öneri ya da değerlendirme sunmaz.',
       'Bilgiler zamanla eskiyebilir. Hatalı bir bilgi görürsen mekânın sayfasından bildirebilirsin.',
-      'Doğrulamalar anonim bir tarayıcı kimliğiyle yapılır; sistem kötüye kullanıma karşı tamamen korunaklı değildir.',
+      'Değişiklikler anonim bir tarayıcı kimliğiyle ve onaysız yapılır; yanlış bir bilgi görürsen hemen düzeltebilirsin.',
       'Önerilen kapı, rampa ve eşik sınırlarını ekip henüz kesinleştirmedi.',
     ],
     ekipBaslik: 'Ekip',
@@ -849,9 +853,8 @@ export const METIN = {
         metin: 'Yalnızca sen bir katkı yaptığında şu bilgiler kaydedilir:',
         maddeler: [
           'Düzenleme: hangi mekân ya da giriş, hangi bilgi, eski ve yeni değer, tarih ve anonim kimlik. Geri alırsan bu da kaydedilir.',
-          '“Bu bilgi doğru mu?” ve “Buraya gittin mi?”: hangi bilgiye evet ya da hayır dediğin, tarih ve anonim kimlik. Cevabını değiştirirsen eskisi de kayıtta kalır.',
-          '“Bir şey mi fark ettin?”: seçtiğin hazır etiket, hangi mekân ya da giriş, tarih ve anonim kimlik.',
-          '“Şu an nasıl?”: yalnızca seçtiğin sözcük (ör. Gürültülü), mekân, saat ve anonim kimlik. Bu cevaptaki anonim kimliği 24 saat sonra sileriz.',
+                    '“Bir şey mi fark ettin?”: seçtiğin hazır etiket, hangi mekân ya da giriş, tarih ve anonim kimlik.',
+          '“Şu an nasıl?”: yalnızca seçtiğin sözcük (ör. Gürültülü), mekân, saat ve anonim kimlik. Cevap mekânın gürültü ya da oturma yoğunluğu bilgisini de değiştirir ve bu değişiklik düzenleme olarak kaydedilir. Cevaptaki anonim kimliği 24 saat sonra sileriz.',
           'Hatalı bilgi bildir: hangi mekân, yazdığın açıklama ve tarih. Bu formda anonim kimlik kullanılmaz.',
         ],
       },
@@ -859,15 +862,15 @@ export const METIN = {
         baslik: 'Anonim kimlik',
         paragraflar: [
           'İlk katkında veritabanı hizmetimiz Supabase senin için rastgele bir anonim kimlik oluşturur ve bu kimlik tarayıcında saklanır. Adın ya da e-postanla hiçbir bağlantısı yoktur.',
-          'Bu kimlik kuralları uygulamak ve kötüye kullanımı önlemek içindir: kimse kendi eklediği bilgiyi doğrulayamaz, bir bilgiye bir oy verilir, çok hızlı katkı durdurulur. Ekip, zararlı değişiklikleri geri alabilmek için aynı kimliğin katkılarını kısa bir kodla birlikte görür; kimliğin kendisi sitede kimseye gösterilmez.',
-          'Geri alınan ya da doğrulanan katkılarına göre bu kimlik için yalnızca hız sınırını belirleyen bir puan tutulur; gösterilmez.',
+          'Bu kimlik kuralları uygulamak ve kötüye kullanımı önlemek içindir: çok hızlı katkı durdurulur. Ekip, zararlı değişiklikleri geri alabilmek için aynı kimliğin katkılarını kısa bir kodla birlikte görür; kimliğin kendisi sitede kimseye gösterilmez.',
+          'Geri alınan katkılarına göre bu kimlik için yalnızca hız sınırını belirleyen bir puan tutulur; gösterilmez.',
           'Tarayıcı verilerini silersen bu kimlik de silinir; bir sonraki katkında yenisi oluşur ve eski katkılarınla bağı kalmaz.',
         ],
       },
       {
         baslik: 'Değişiklikler, cevaplar ve hatalı bilgi',
         paragraflar: [
-          'Değiştirdiğin bilgi hemen herkese görünür ama “Doğrulanmadı” olarak. Başka iki kişi “doğru” deyince “Doğrulandı” olur. Doğrulanmış bir bilgi değişirse önceki hâli küçük bir satırda gösterilir.',
+          'Değiştirdiğin bilgi onay beklemeden hemen herkese görünür ve sonuçlara yansır.',
           'Herkes yalnızca toplam sayıları görür (ör. “son 2 saatte 3 kişi”); kimin ne dediği gösterilmez.',
           'Hatalı bilgi bildirimlerini yalnızca proje ekibi görür. Açıklamaya kişisel bilgi yazma.',
         ],
@@ -877,7 +880,7 @@ export const METIN = {
         paragraflar: [
           'Mikrofon yalnızca “Ortam sesini ölç” düğmesine bastığında ve izin verdiğinde, 10 saniye açık kalır.',
           'Ses kaydedilmez ve hiçbir yere gönderilmez; yalnızca anlık ses seviyesi hesaplanır. Sonuç yalnızca Sessiz / Orta / Gürültülü olarak sana gösterilir ve kendiliğinden kaydedilmez.',
-          '“Oyuma ekle” düğmesine basarsan yalnızca bu sözcük ve saati “Şu an nasıl?” cevabın olarak kaydedilir; ses ve ölçüm gönderilmez.',
+          '“Oyuma ekle” düğmesine basarsan yalnızca bu sözcük ve saati “Şu an nasıl?” cevabın olarak kaydedilir ve mekânın gürültü bilgisini değiştirir; ses ve ölçüm gönderilmez.',
           'Sonuç yaklaşıktır. Telefon bir desibelmetre değildir.',
         ],
       },

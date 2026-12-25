@@ -26,7 +26,6 @@ import Ortam from '../components/kart/Ortam.jsx'
 import SonucKutusu from '../components/kart/SonucKutusu.jsx'
 import ToplulukSaglayici from '../components/kart/ToplulukSaglayici.jsx'
 import TumBilgiler from '../components/kart/TumBilgiler.jsx'
-import Ziyaret from '../components/kart/Ziyaret.jsx'
 
 const M = METIN.mekan
 // Asansörün kendisi her zaman; sandalyeye uygunluğu ve ölçüleri (B-07) yalnızca verisi varsa.
@@ -79,11 +78,6 @@ function Govde({ mekan, dizin, filtreler }) {
         .map((s) => ({ filtre: s.filtre, satir: eksikSatiri(s.filtre, mekan, dizin) }))
         .filter((x) => x.satir)
     : []
-  // Katlı olmadan görünen satırlar: "doğrulanmayı bekleyen diğer bilgiler" bunları tekrarlamaz.
-  const acikta = new Set([
-    ...sirali.filter((x) => x.onerilen).flatMap((x) => GIRIS_KRITERLERI.map((a) => satirAnahtari('', 'giris', x.giris.id, a))),
-    ...[...katKriterleri(mekan, dizin).map((k) => k.anahtar), ...ORTAM_KRITERLERI, 'gurultu_yogun', 'gurultu_sakin'].map((a) => satirAnahtari('', 'mekan', mekan.id, a)),
-  ])
   const ilkBilgi = girisler.length > 0 ? satirAnahtari('giris', 'giris', girisler[0].id, 'basamaksiz') : satirAnahtari('ortam', 'mekan', mekan.id, 'oturma')
 
   return (
@@ -98,8 +92,7 @@ function Govde({ mekan, dizin, filtreler }) {
       <Ortam mekan={mekan} dizin={dizin} />
       <TumBilgiler mekan={mekan} dizin={dizin} />
       <KonumOnizleme mekan={mekan} />
-      <EksikIhtiyaclar eksikler={eksikler} mekan={mekan} girisler={girisler} dizin={dizin} acikta={acikta} />
-      <Ziyaret mekan={mekan} filtreler={filtreler} />
+      <EksikIhtiyaclar eksikler={eksikler} dizin={dizin} />
       <Etiketler mekan={mekan} girisler={girisler} />
       <Katkilar mekan={mekan} />
     </>

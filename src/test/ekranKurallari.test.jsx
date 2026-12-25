@@ -9,8 +9,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { mekanEslesmesi } from '../lib/eslesme.js'
 import { METIN, SONUC_GRUPLARI } from '../sabitler.js'
 import { sayfaCiz } from './ciz.jsx'
-import { dizinOlustur } from '../lib/dizin.js'
-import { DB, SENTETIK, dizin } from './sentetik.js'
+import { DB, dizin } from './sentetik.js'
 
 const FILTRE_KUMELERI = [[], ['basamaksiz'], ['sessiz'], ['asansor'], ['floresan_yok'], ['basamaksiz', 'sessiz', 'asansor', 'seyrek_oturma']]
 const adres = (yol, f) => (f.length ? `${yol}?f=${f.join(',')}` : yol)
@@ -94,17 +93,16 @@ describe('önerilen giriş kuralı', () => {
 })
 
 describe('güvenilirlik etiketi (K-1)', () => {
-  it('hiçbir güvenilirlik etiketinde ✓ yok; metinler Doğrulandı / Doğrulanmadı / Bilgi yok', async () => {
+  it('doğrulama yok: ziyaretçi sayfasında yalnızca "Bilgi yok" etiketi kalır; ✓ yok', async () => {
     const kap = await ciz('/mekan/1')
     const etiketler = [...kap.querySelectorAll('[data-guven]')]
     expect(etiketler.length).toBeGreaterThan(0)
-    const gorulen = new Set()
     for (const e of etiketler) {
       expect(e.textContent).not.toContain('✓')
-      gorulen.add(e.dataset.guven)
-      expect(e.textContent).toMatch({ dogrulanmis: /^Doğrulandı/, teyitsiz: /^Doğrulanmadı/, veri_yok: /^Bilgi yok/ }[e.dataset.guven])
+      expect(e.dataset.guven).toBe('veri_yok')
+      expect(e.textContent).toMatch(/^Bilgi yok/)
     }
-    expect([...gorulen].sort()).toEqual(['dogrulanmis', 'teyitsiz', 'veri_yok'])
+    expect(kap.querySelector('.mekan-sayfasi').textContent).not.toMatch(/Doğrulandı|Doğrulanmadı/)
   })
 
   it('uygunluk plakasında ✓ yalnızca "Uygun" için', async () => {
@@ -147,14 +145,15 @@ function tikKontrolu(kap) {
 }
 
 describe('sonuç listesi (K-1)', () => {
-  it('ihtiyaç seçilmemişken "Uygun" sözcüğü yok; her mekânda olgu + güvenilirlik satırı var', async () => {
+  it('ihtiyaç seçilmemişken "Uygun" sözcüğü yok; her mekânda olgu satırı var, doğrulama etiketi yok', async () => {
     const kap = await ciz('/')
     const liste = kap.querySelector('.sonuc-listesi')
     expect(liste.textContent).not.toMatch(/\bUygun\b/)
     expect(liste.textContent).not.toContain('✓')
     const ogeler = liste.querySelectorAll('.sonuc-ogesi')
     expect(ogeler.length).toBe(3)
-    for (const o of ogeler) expect(o.querySelectorAll('.olgu-satiri [data-guven]').length).toBeGreaterThan(0)
+    for (const o of ogeler) expect(o.querySelectorAll('.olgu-satiri').length).toBeGreaterThan(0)
+    expect(liste.textContent).not.toMatch(/Doğrulandı|Doğrulanmadı/)
   })
 
   it('her grup başlığının altında Bilgi eksik ↔ Uygun değil farkını anlatan tek cümle var', async () => {
@@ -202,22 +201,12 @@ describe('mekân kartı (K-1)', () => {
   })
 })
 
-describe('asansör "Sığıyor / Sığmıyor" satırında güvenilirlik etiketi', () => {
+describe('asansör "Sığıyor / Sığmıyor" satırı', () => {
   const satir = (kap) => kap.querySelector('[aria-labelledby="detay-kat"] [data-ozellik="asansor_tekerlekli"]')
-  it('doğrulanmış değer: "Sığmıyor" ve "Doğrulandı" aynı satırda', async () => {
+  it('değer ve kaynağı görünür; doğrulama etiketi ve ✓ yok', async () => {
     const s = satir(await ciz('/mekan/2'))
     expect(s.textContent).toContain('Sığmıyor')
-    expect(s.querySelector('[data-guven]').dataset.guven).toBe('dogrulanmis')
-    expect(s.textContent).toContain(METIN.guven.dogrulanmis)
-  })
-  it('doğrulanmamış değer: "Doğrulanmadı" etiketi, ✓ yok', async () => {
-    const veri = structuredClone(SENTETIK)
-    veri.alanlar.find((a) => a.nesne_id === 2 && a.alan_adi === 'asansor_tekerlekli').durum = 'teyitsiz'
-    acik = await sayfaCiz(dizinOlustur(veri), '/mekan/2')
-    const s = satir(acik.kap)
-    expect(s.textContent).toContain('Sığmıyor')
-    expect(s.querySelector('[data-guven]').dataset.guven).toBe('teyitsiz')
-    expect(s.textContent).toContain(METIN.guven.teyitsiz)
+    expect(s.querySelector('[data-guven]')).toBeNull()
     expect(s.textContent).not.toContain('✓')
   })
 })
@@ -249,13 +238,13 @@ describe('listede neden satırı', () => {
 })
 
 describe('asansör ölçüleri kat erişiminde (B-07)', () => {
-  it('sandalye ve kapı ölçüsü katlı bölüme inmeden görünür; doğrulanmamış ölçü işaretli', async () => {
+  it('sandalye ve kapı ölçüsü katlı bölüme inmeden görünür', async () => {
     const kap = await ciz('/mekan/2')
     const kat = kap.querySelector('[aria-labelledby="detay-kat"]')
     expect(kat.textContent).toContain('Sığmıyor')
     const kapi = kat.querySelector('[data-ozellik="asansor_kapi_cm"]')
     expect(kapi.textContent).toContain('80 cm')
-    expect(kapi.querySelector('[data-guven]').dataset.guven).toBe('teyitsiz')
+    expect(kapi.querySelector('[data-guven]')).toBeNull()
   })
 })
 
@@ -290,32 +279,26 @@ describe('katkı eylemleri mekân sayfasında görünür (K-3)', () => {
     expect(kap.querySelector('[aria-labelledby="detay-giris"] .secenek-secimi')).not.toBeNull()
   })
 
-  it('doğrulanmamış bilgi katlı bölüme inmeden, "Bu bilgi doğru mu?" ile görünür', async () => {
+  it('doğrulama sorusu yok: "Bu bilgi doğru mu?", "Buraya gittin mi?" ve bekleyenler listesi çizilmez', async () => {
     const kap = await ciz('/mekan/1')
-    const satir = kap.querySelector('[aria-labelledby="detay-ortam"] [data-ozellik="acik_floresan"]') ?? kap.querySelector('[data-ozellik="acik_floresan"]')
-    expect(satir.closest('[hidden]')).toBeNull()
-    expect(satir.textContent).toContain(METIN.topluluk.dogruMu)
-  })
-
-  it('yalnızca katlı bölümde duran kullanıcı bilgisi "bekleyen diğer bilgiler"de açıkta görünür', async () => {
-    const veri = structuredClone(SENTETIK)
-    veri.alanlar.push({ nesne_turu: 'mekan', nesne_id: 1, alan_adi: 'muzik', deger: 'yok', durum: 'teyitsiz', kaynak: 'kullanici', guncelleme: '2026-12-03T10:00:00Z', surum: 1 })
-    acik = await sayfaCiz(dizinOlustur(veri), '/mekan/1')
-    const bolum = acik.kap.querySelector('.bekleyenler')
-    expect(bolum.closest('[hidden]')).toBeNull()
-    expect(bolum.querySelector('[data-ozellik="muzik"]').textContent).toContain(METIN.topluluk.dogruMu)
+    const sayfa = kap.querySelector('.mekan-sayfasi')
+    expect(sayfa.textContent).not.toContain(METIN.topluluk.dogruMu)
+    expect(sayfa.textContent).not.toContain(METIN.topluluk.ziyaret.baslik)
+    for (const x of ['.evet-hayir', '.bekleyenler', '.ziyaret']) expect(kap.querySelector(x), x).toBeNull()
+    // Satır doğrudan düzenlenir.
+    expect(kap.querySelector('[data-ozellik="acik_floresan"] .duzenle')).not.toBeNull()
   })
 })
 
 describe('ses ölçümü kayıtlı kategoriyle yan yana (dB yok)', () => {
-  it('ölçüm bölümünde kartta kayıtlı kategori ve güvenilirliği görünür; sayı yok', async () => {
+  it('ölçüm bölümünde kartta kayıtlı kategori görünür; sayı ve doğrulama etiketi yok', async () => {
     const kap = await ciz('/mekan/1')
     const dugme = [...kap.querySelectorAll('button')].find((b) => b.textContent === METIN.kart.ses.olc)
     await act(async () => dugme.click())
     const satir = kap.querySelector('.ses-kayitli')
     expect(satir.textContent).toContain(METIN.kart.ses.kayitli)
     expect(satir.textContent).toContain('Sessiz')
-    expect(satir.querySelector('[data-guven="dogrulanmis"]')).not.toBeNull()
+    expect(satir.querySelector('[data-guven]')).toBeNull()
     expect(satir.textContent).not.toMatch(/\d/)
     expect(kap.querySelector('.ses-olcumu').textContent).toContain('Telefon bir desibelmetre değildir')
   })
@@ -341,7 +324,7 @@ describe('bina sayfası /bina/:id (K-4)', () => {
   it('doğrulanmış erişilebilir giriş yoksa "Önerilen giriş" yok, sabit metin var', async () => {
     const sayfa = (await ciz('/bina/1')).querySelector('.bina-sayfasi')
     expect(sayfa.textContent).not.toContain(METIN.bina.onerilenGiris)
-    expect(sayfa.textContent).toContain('Bu bina için doğrulanmış erişilebilir giriş bilgisi yok')
+    expect(sayfa.textContent).toContain(METIN.kart.dogrulanmisGirisYok)
   })
 
   it('bina sayfasında ✓, dB ve "teyit" yok; mekânlar sayfalarına bağlanır', async () => {

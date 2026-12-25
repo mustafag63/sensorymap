@@ -1,7 +1,9 @@
 // Filtre motoru (SPEC §4). Saf fonksiyonlar: aynı girdi → aynı çıktı, yan etki yok.
 // Kural: yalnızca DOĞRULANMIŞ değerler bir filtreyi sağlar ya da sağlamaz;
 // teyitsiz veya eksik değer her zaman "eksik" sayılır ve asla "Uygun Eşleşme" vermez.
+// Topluluk doğrulaması kalktı (20261225120000): dizin.js değeri olan her satırı doğrulanmış sayar.
 // Filtre tanımları parametre olarak gelir (tanim: src/lib/tanimlar.js; arayüzde dizin.tanim).
+import { olcumGecerli } from './dizin.js'
 
 // Birden çok sonucu birleştirir. VE: biri sağlamıyorsa sağlamaz, hepsi sağlıyorsa sağlar.
 // VEYA: biri sağlıyorsa sağlar, hepsi sağlamıyorsa sağlamaz. Geri kalan her durum "eksik".
@@ -39,12 +41,14 @@ function mekanOkuyucu(mekan, dizin) {
  * Sayısal ölçümlü filtre (gürültü, ±3 dB kuralı; 2026-11-27):
  *  - ölçüm doğrulanmışsa karar ölçüme göre verilir; kategori ile çelişse bile sayı esastır,
  *  - ölçüm teyitsizse sonuç "eksik"tir (doğrulanmış kategori olsa bile: ölçüm sınıra yakın çıkabilir),
- *  - ölçüm yoksa kategoriye bakılır.
+ *  - ölçüm yoksa ya da kategori ölçümden yeniyse kategoriye bakılır.
  */
 function olcumluSonuc(filtre, oku) {
   const { alan, enFazla, kapsayici } = filtre.olcum
   const a = oku(alan)
-  if (!a || a.durum === 'veri_yok') return nesneSonucu(filtre.kosullar, oku)
+  // Ölçümden sonra kategori değiştiyse (kullanıcı ya da "Şu an nasıl?") kategori geçerlidir.
+  const kategori = oku(filtre.kosullar[0]?.[0]?.alan)
+  if (!olcumGecerli(kategori, a)) return nesneSonucu(filtre.kosullar, oku)
   if (a.durum !== 'dogrulanmis') return { sonuc: 'eksik', durum: a.durum }
   const n = Number(a.deger)
   const saglar = kapsayici ? n <= enFazla : n < enFazla

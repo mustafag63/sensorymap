@@ -1,7 +1,9 @@
-// Örnek modda topluluk düzenlemesi: migration 20261219120000_topluluk.sql ile aynı kurallar, bellekte.
+// Örnek modda topluluk düzenlemesi: migration 20261219120000_topluluk.sql ve 20261225120000_dogrulamasiz.sql
+// ile aynı kurallar, bellekte.
 // (SQL karşılığı olan işlev adları yorumlarda.) Testler: ornek.test.js ↔ supabase/tests/senaryolar.sql.
 import { ETIKETLER } from '../../data/etiketler.js'
 import { secenegi, secilebilirler } from '../aralik.js'
+import { ANLIK_ALANLARI } from '../anlikAlanlari.js'
 
 const DK = 60 * 1000
 const SAAT = 60 * DK
@@ -12,6 +14,7 @@ export function toplulukKur({ db, yeniId, anonimKimlik, hata, tanim, nesneVar, a
   Object.assign(db, { duzenlemeler: [], oylar: [], oyGecmisi: [], anlikOylar: [], etiketKayitlari: [], guven: new Map() })
   db.etiketTanimlari = structuredClone(ETIKETLER)
   for (const a of db.alanlar) Object.assign(a, { surum: 1, onceki_deger: null, onceki_tarih: null })
+  for (const a of db.alanlar) if (a.durum === 'teyitsiz') a.durum = 'dogrulanmis' // migration 20261225120000
 
   const simdi = () => new Date().toISOString()
   const yeni = (tarih, sure) => Date.parse(tarih) > Date.now() - sure
@@ -20,7 +23,6 @@ export function toplulukKur({ db, yeniId, anonimKimlik, hata, tanim, nesneVar, a
   const kayitlari = (a) => db.duzenlemeler.filter((d) => ayni(d, a))
   const sonKayit = (a) => kayitlari(a).at(-1) ?? null
   const sahibi = (a) => sonKayit(a)?.sahip ?? null
-  const ekipOlcumuVar = (a) => a.alan_adi === 'gurultu_yogun' && alanBul(a.nesne_turu, a.nesne_id, 'gurultu_yogun_db')?.deger != null
 
   const goruntu = (a) => ({
     deger: a?.deger ?? null, durum: a?.durum ?? 'veri_yok', kaynak: a?.kaynak ?? null, olcum_zamani: a?.olcum_zamani ?? null,
@@ -38,6 +40,7 @@ export function toplulukKur({ db, yeniId, anonimKimlik, hata, tanim, nesneVar, a
       db.alanlar.push(alan)
     }
     Object.assign(alan, degisiklik, { guncelleme: degisiklik.guncelleme ?? simdi() })
+    if (alan.deger != null) alan.durum = 'dogrulanmis' // alan_kesin(): değeri olan satır daima kesin
     const kayit = {
       id: yeniId('duzenlemeler'), nesne_turu: yer.nesne_turu, nesne_id: yer.nesne_id, alan_adi: yer.alan_adi, islem, eski,
       yeni: goruntu(alan), anonim_id: anonim, ekip, sahip, eski_sahip, geri_alinan_id: geriAlinan, geri_alindi: null, tarih: simdi(),
@@ -187,7 +190,6 @@ export function toplulukKur({ db, yeniId, anonimKimlik, hata, tanim, nesneVar, a
       if (!secilebilirler(k).includes(deger)) throw hata('gecersizDeger') // sayı ve metin yazılamaz
       if (!nesneVar(nesne_turu, nesne_id)) throw hata('kayitYok')
       const yer = { nesne_turu, nesne_id, alan_adi }
-      if (ekipOlcumuVar(yer)) throw hata('ekipOlctu')
       let a = alanBul(nesne_turu, nesne_id, alan_adi)
       if ((a?.surum ?? 0) !== (surum ?? 0)) throw hata('azOnceDegisti')
       if (alan_adi === 'mekan_turu' && a?.deger == null) {
@@ -202,7 +204,7 @@ export function toplulukKur({ db, yeniId, anonimKimlik, hata, tanim, nesneVar, a
       const kayit = yaz(
         yer,
         {
-          deger, durum: 'teyitsiz', kaynak: 'kullanici', olcum_zamani: alan_adi.startsWith('gurultu_') ? simdi() : null, olcum_cihazi: null,
+          deger, durum: 'dogrulanmis', kaynak: 'kullanici', olcum_zamani: alan_adi.startsWith('gurultu_') ? simdi() : null, olcum_cihazi: null,
           onceki_deger: dogrulanmisti ? a.deger : (a?.onceki_deger ?? null), onceki_tarih: dogrulanmisti ? a.guncelleme : (a?.onceki_tarih ?? null), surum: yeniSurum,
         },
         { islem: 'duzenle', anonim: ben, sahip: ben },
@@ -224,7 +226,7 @@ export function toplulukKur({ db, yeniId, anonimKimlik, hata, tanim, nesneVar, a
       const a = alanBul(nesne_turu, nesne_id, alan_adi)
       const k = tanim().kriterBul(alan_adi)
       if (!a || a.deger == null || !k) throw hata('kayitYok')
-      if (k.yalnizEkip || ekipOlcumuVar(a)) throw hata('ekipOlctu')
+      if (k.yalnizEkip) throw hata('ekipOlctu')
       if (a.surum !== (surum ?? 0)) throw hata('azOnceDegisti')
       if (sahibi(a) === ben) throw hata('kendiBilgin')
       hizKontrol(ben, 'oy')
@@ -240,6 +242,20 @@ export function toplulukKur({ db, yeniId, anonimKimlik, hata, tanim, nesneVar, a
       hizKontrol(ben, 'oy')
       for (const o of db.anlikOylar) if (o.anonim_id === ben && o.mekan_id === mekan_id && o.tur === tur && yeni(o.tarih, 2 * SAAT)) o.gecerli = false
       db.anlikOylar.push({ id: yeniId('anlikOylar'), mekan_id, tur, deger, kaynak, anonim_id: ben, gecerli: true, tarih: simdi() })
+      // Cevap kayıtlı bilgiyi de değiştirir.
+      const { alan: alan_adi, degerler } = ANLIK_ALANLARI[tur]
+      const yer = { nesne_turu: 'mekan', nesne_id: mekan_id, alan_adi }
+      const a = alanBul('mekan', mekan_id, alan_adi)
+      if (a?.deger !== degerler[deger]) {
+        yaz(
+          yer,
+          {
+            deger: degerler[deger], durum: 'dogrulanmis', kaynak: 'kullanici', olcum_zamani: tur === 'gurultu' ? simdi() : null, olcum_cihazi: null,
+            onceki_deger: a?.deger ?? null, onceki_tarih: a?.guncelleme ?? null, surum: (a?.surum ?? 0) + 1,
+          },
+          { islem: 'duzenle', anonim: ben, sahip: ben },
+        )
+      }
     },
 
     // etiket_sec()

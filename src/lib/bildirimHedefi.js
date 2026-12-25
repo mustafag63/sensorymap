@@ -4,10 +4,10 @@ import { girisleriSirala } from './girisSirasi.js'
 import { duzenlenebilirMi } from './topluluk.js'
 
 // Filtrenin koşullarındaki alanlardan kullanıcının düzenleyebildikleri, tanım sırasıyla ve tekrarsız.
-// 'kat' mekân sütunudur; ekip ölçümü olan mekânda yoğun saat gürültüsü de kapalıdır.
+// 'kat' mekân sütunudur. Ekip ölçümü olsa da yoğun saat gürültüsü açıktır (en yeni bilgi geçerli).
 function bildirilebilirAlanlar(filtre, nesne_id, dizin) {
   const alanlar = [...new Set(filtre.kosullar.flat().map((k) => k.alan))]
-  return alanlar.filter((a) => duzenlenebilirMi(dizin.tanim.kriterBul(a), filtre.seviye, nesne_id, dizin))
+  return alanlar.filter((a) => duzenlenebilirMi(dizin.tanim.kriterBul(a)))
 }
 
 const dogrulanmis = (a) => a?.durum === 'dogrulanmis'

@@ -61,7 +61,7 @@ describe('ilk giriş', () => {
     expect(kap.querySelector('.tercih-ozeti').textContent).toContain('Senin için: Basamaksız giriş · Sessiz · Ders çalışmak')
     expect(document.activeElement.id).toBe('ozet-baslik')
     expect(kap.querySelector('[aria-live]').textContent).toBe('Sana göre 3 mekân sıralandı; hepsini karşılayan yok.')
-    expect(kap.querySelector('.liste-notu').textContent).toContain('Tüm ihtiyaçlarını karşılayan doğrulanmış mekân yok. En yakın seçenekler aşağıda.')
+    expect(kap.querySelector('.liste-notu').textContent).toContain('Tüm ihtiyaçlarını karşılayan mekân yok. En yakın seçenekler aşağıda.')
     expect(kap.querySelector('.grup-eksik .sonuc-ogesi')).not.toBeNull()
   })
 
